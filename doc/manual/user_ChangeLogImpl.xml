@@ -89,7 +89,9 @@ Rules for adding a changelog entry to make them look more uniform:
           GPU PCI IDs and installed QEMU CPU models. Recognized x86 CPU
           brands now set the guest CPUID vendor on cold boot. All bundled
           CPU names have a vendor mapping, including synthetic labels for
-          processors without an x86 CPUID signature.</para>
+          processors without an x86 CPUID signature. Graphics profiles
+          now keep the primary PCI IDs intact. The manager can run a
+          diskless ARM or AArch64 CPU probe using QEMU TCG.</para>
       </listitem>
 
       <listitem>

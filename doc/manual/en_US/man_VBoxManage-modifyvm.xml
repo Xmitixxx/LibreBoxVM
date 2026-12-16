@@ -1364,7 +1364,7 @@ it unless this changes. -->
         </varlistentry>
         <varlistentry>
           <term><option>--gpu-pci-id=<replaceable>vvvv:dddd | default</replaceable></option></term>
-          <listitem><para>Set the hexadecimal PCI vendor and device IDs of the emulated VGA adapter. The device behavior is unchanged. An incompatible driver can prevent graphical startup. Use default to restore both IDs.</para></listitem>
+          <listitem><para>Set the hexadecimal PCI subsystem vendor and subsystem device IDs of the emulated VGA adapter. The primary PCI IDs stay unchanged for firmware and guest driver detection. Use default to restore the original subsystem.</para></listitem>
         </varlistentry>
         <varlistentry>
           <term><option>--x86-cpu-brand=<replaceable>text | default</replaceable></option></term>

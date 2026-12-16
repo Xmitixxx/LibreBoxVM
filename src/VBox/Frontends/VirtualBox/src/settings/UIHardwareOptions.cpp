@@ -340,7 +340,7 @@ private:
         m_pEfi->setText(m_machine.GetExtraData("VBoxInternal2/EfiRom"));
 
         QFormLayout *pCpu = addPage(m_pTabs, tr("CPU et GPU"),
-            tr("Ces profils changent le nom CPU ou le code PCI du GPU. Ils ne modifient ni les instructions du CPU ni le matériel graphique émulé. "
+            tr("Le nom CPU ne change pas l’architecture x86. Le profil GPU modifie le sous-système PCI et conserve le contrôleur vidéo pour son pilote. "
                "Effacez la valeur pour revenir aux identifiants d’origine."));
         if (fX86)
         {
@@ -349,13 +349,36 @@ private:
                                      tr("Profils CPU…"), pChooseCpu);
             connect(pChooseCpu, &QPushButton::clicked, this, [this]()
             {
+                const QString previous = m_pBrand->text();
                 chooseModel(m_pBrand, tr("Profils CPU — nom présenté à l’invité"), readModels("cpu-models.txt"), false);
+                const QString name = m_pBrand->text();
+                if (name != previous && name.contains(QRegularExpression("^(Ampere|Fujitsu|Microsoft|NVIDIA|Qualcomm) ")))
+                {
+                    m_pBrand->setText(previous);
+                    const bool exact = name == "Fujitsu A64FX";
+                    const QString message = exact
+                        ? tr("Tester le processeur A64FX en ARM64 avec QEMU ?")
+                        : tr("Ce modèle ARM ne fonctionne pas sur le disque x86. Ouvrir le test ARM64 avec un processeur QEMU générique ? Le modèle exact n’est pas émulé.");
+                    if (QMessageBox::question(this, tr("Processeur ARM"), message) == QMessageBox::Yes)
+                    {
+                        m_pArch->setCurrentText("aarch64");
+                        m_pCpu->setText(exact ? "a64fx" : "max");
+                        m_pTabs->setCurrentIndex(3);
+                    }
+                }
+            });
+            QPushButton *pArm = new QPushButton(tr("Tester un processeur ARM avec QEMU…"));
+            pCpu->addRow(QString(), pArm);
+            connect(pArm, &QPushButton::clicked, this, [this]()
+            {
+                m_pArch->setCurrentText("aarch64");
+                m_pTabs->setCurrentIndex(3);
             });
             m_pBrand->setMaxLength(48);
             m_pBrand->setText(readBrand(m_machine.GetPlatform().GetX86()));
         }
         QPushButton *pChooseGpu;
-        m_pGpu = addModelField(pCpu, tr("Identifiant PCI du GPU"), tr("Exemple : 1234:abcd"), tr("Profils GPU…"), pChooseGpu);
+        m_pGpu = addModelField(pCpu, tr("Sous-système PCI du GPU"), tr("Exemple : 1234:abcd"), tr("Profils GPU…"), pChooseGpu);
         QStringList gpuModels;
         QHash<QString, QString> gpuNames;
         for (const QString &line : readModels("gpu-models.txt"))
@@ -365,7 +388,7 @@ private:
         }
         connect(pChooseGpu, &QPushButton::clicked, this, [this, gpuModels]()
         {
-            chooseModel(m_pGpu, tr("Profils GPU — identifiant PCI"), gpuModels, true);
+            chooseModel(m_pGpu, tr("Profils GPU — sous-système PCI"), gpuModels, true);
         });
         QLabel *pGpuName = new QLabel;
         pGpuName->setTextFormat(Qt::PlainText);
@@ -502,6 +525,15 @@ private:
                     models << match.captured(1);
             }
             models.removeDuplicates();
+            if ((arch == "arm" || arch == "aarch64") && (m_pBoard->text().isEmpty() || m_pBoard->text() == "virt"))
+            {
+                /* -cpu help mixes 32/64-bit models and CPUs for unrelated boards. */
+                const QStringList supported = arch == "arm"
+                    ? QStringList{"cortex-a7", "cortex-a15", "max"}
+                    : QStringList{"a64fx", "cortex-a35", "cortex-a53", "cortex-a55", "cortex-a57", "cortex-a72",
+                                  "cortex-a76", "cortex-a710", "neoverse-n1", "neoverse-n2", "neoverse-v1", "max"};
+                models.removeIf([&supported](const QString &model) { return !supported.contains(model); });
+            }
             chooseModel(m_pCpu, tr("Modèles QEMU — %1").arg(arch), models, false);
         });
 #ifdef Q_OS_LINUX
@@ -519,7 +551,16 @@ private:
         m_pLean = new QCheckBox(tr("Profil léger (1 CPU et 512 Mio)"));
         m_pSerial = new QCheckBox(tr("Console série interactive"));
         m_pHeadless = new QCheckBox(tr("Sans fenêtre graphique"));
-        pBoard->addRow(QString(), m_pLean);
+        QPushButton *pProbe = new QPushButton(tr("Tester le CPU ARM sans disque"));
+        pProbe->setToolTip(tr("QEMU virt, TCG, 1 CPU et 256 Mio. Lit le registre MIDR sans ouvrir les supports de la VM."));
+        pBoard->addRow(pProbe, m_pLean);
+        connect(pProbe, &QPushButton::clicked, this, [this]()
+        {
+            QStringList args = {"--test-arm", "--arch", m_pArch->currentText().trimmed()};
+            if (!m_pCpu->text().isEmpty())
+                args << "--cpu=" + m_pCpu->text();
+            run("VBoxEmulate.py", args, false, false);
+        });
         pBoard->addRow(m_pHeadless, m_pSerial);
 
         QFormLayout *pMedia = addPage(m_pTabs, tr("Disques et VirtIO"),
@@ -540,6 +581,21 @@ private:
             else if (attachment.GetType() == KDeviceType_DVD && m_pIso->text().isEmpty())
                 m_pIso->setText(strPath);
         }
+        const QString strAttachedIso = m_pIso->text();
+        auto updateArch = [this, pProbe, strAttachedIso](const QString &arch)
+        {
+            const bool arm = arch == "arm" || arch == "aarch64";
+            pProbe->setVisible(arm);
+            if (arm)
+            {
+                m_pAccel->setCurrentIndex(0);
+                if (m_machine.GetPlatform().GetArchitecture() == KPlatformArchitecture_x86 && m_pIso->text() == strAttachedIso)
+                    m_pIso->clear();
+            }
+            m_pCpu->setPlaceholderText(arch == "arm" ? "cortex-a15" : arch == "aarch64" ? "max" : tr("Automatique"));
+        };
+        connect(m_pArch, &QComboBox::currentTextChanged, this, updateArch);
+        updateArch(m_pArch->currentText());
         m_pDisplay = addChoice(pMedia, tr("Carte graphique QEMU"), {});
         m_pDisplay->addItem(tr("Par défaut"), "default");
         m_pDisplay->addItem(tr("Aucune"), "none");
@@ -564,6 +620,10 @@ private:
 
     void launch(bool fCheck)
     {
+        const QString arch = m_pArch->currentText().trimmed();
+        if ((arch == "arm" || arch == "aarch64") && (m_pBoard->text().isEmpty() || m_pBoard->text() == "virt")
+            && m_pKernel->text().isEmpty() && m_pRom->text().isEmpty())
+            return warn(tr("Choisissez un noyau ou un firmware ARM compatible pour démarrer un système. Pour un essai sans image, cliquez sur « Tester le CPU ARM sans disque » dans Émulation QEMU."));
         if (nativeValues() != m_initial)
             return warn(tr("Enregistrez d’abord les changements des réglages VirtualBox."));
         if (m_pMedium->currentIndex() > 0 && !m_pDisk->text().isEmpty())

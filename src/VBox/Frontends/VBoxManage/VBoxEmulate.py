@@ -9,6 +9,7 @@ Read selected settings from VBoxManage and build a shell-free QEMU command.
 import argparse
 import json
 import os
+import platform
 from pathlib import Path
 import re
 import shutil
@@ -90,6 +91,7 @@ def vfio_device(address):
 def parser():
     """Define the independent emulation front end."""
     p = argparse.ArgumentParser(description='Launch QEMU with temporary writes by default. Native VBoxHeadless uses the real VM disks.')
+    p.add_argument('--test-arm', action='store_true', help='probe an ARM CPU on QEMU virt in isolation without VM disks')
     p.add_argument('--native', action='store_true', help='start --vm in VBoxHeadless with optional host affinity')
     p.add_argument('--vm', help='powered-off VirtualBox VM to read RAM and CPU count from')
     p.add_argument('--arch', default='x86_64', help='installed qemu-system target, e.g. aarch64')
@@ -148,6 +150,14 @@ def command(args, temporary):
     cmd = ['qemu-system-' + args.arch, '-machine', board, '-accel', accel,
            '-m', str(memory), '-smp', str(cpus), '-nic', 'user,model=virtio-net-pci' if args.virtio_net else 'none']
     cpu = args.cpu
+    gpu = args.gpu
+    if args.arch in ('aarch64', 'arm') and board == 'virt':
+        if args.accel != 'tcg' and platform.machine().lower() in ('x86_64', 'i386', 'i686', 'amd64'):
+            raise ValueError('Use TCG for ARM emulation on an x86 host')
+        if not args.kernel and not args.firmware and not args.dry_run:
+            raise ValueError('ARM virt requires a matching kernel or firmware. Use --test-arm for a diskless CPU test.')
+        if not args.headless and gpu == 'default':
+            gpu = 'virtio'
     if not cpu and args.accel in ('hvf', 'kvm'):
         cpu = 'host'
     if not cpu and args.arch == 'aarch64' and board == 'virt':
@@ -186,11 +196,11 @@ def command(args, temporary):
         cmd.extend(['-device', 'virtio-scsi-pci,id=scsi0', '-drive',
                     'if=none,id=cd0,media=cdrom,format=raw,readonly=on,file=' + regular(args.iso).replace(',', ',,'),
                     '-device', 'scsi-cd,bus=scsi0.0,drive=cd0'])
-    if args.gpu != 'default':
+    if gpu != 'default':
         cmd.extend(['-vga', 'none'])
-        if args.gpu != 'none':
-            cmd.extend(['-device', 'virtio-gpu-gl-pci' if args.gpu == 'virtio-gl' else 'virtio-gpu-pci'])
-    if args.gpu == 'virtio-gl':
+        if gpu != 'none':
+            cmd.extend(['-device', 'virtio-gpu-gl-pci' if gpu == 'virtio-gl' else 'virtio-gpu-pci'])
+    if gpu == 'virtio-gl':
         if args.headless:
             raise ValueError('virtio-gl requires a graphical display')
         cmd.extend(['-display', 'gtk,gl=on'])
@@ -205,12 +215,51 @@ def command(args, temporary):
     return cmd, export
 
 
+# Encoded from tstArmProbe.S. A single CPU writes MIDR to PL011 and powers
+# off via PSCI. No disk, firmware image, network or host device is needed.
+ARM_PROBES = {
+    'arm': bytes.fromhex('102f10ee0914a0e30020c1e52224a0e10020c1e52224a0e10020c1e5'
+                          '2224a0e10020c1e52224a0e10800a0e3000448e3700040e1feffffea'),
+    'aarch64': bytes.fromhex('020038d50120a1d222000039427c085322000039427c085322000039'
+                              '427c085322000039427c0853000180d20080b0f2020000d400000014'),
+}
+
+
+def test_arm(args, temporary):
+    """Run a bounded, diskless test independent of the selected VirtualBox VM."""
+    if args.arch not in ARM_PROBES:
+        raise ValueError('--test-arm requires --arch arm or aarch64')
+    defaults = vars(parser().parse_args([]))
+    if any(value != defaults[key] for key, value in vars(args).items()
+           if key not in ('arch', 'cpu', 'test_arm')):
+        raise ValueError('--test-arm accepts only --arch and --cpu')
+    cpu = args.cpu or ('cortex-a15' if args.arch == 'arm' else 'max')
+    if not re.fullmatch('[A-Za-z0-9_.-]+', cpu):
+        raise ValueError('Invalid CPU model')
+    probe = temporary / 'midr.bin'
+    probe.write_bytes(ARM_PROBES[args.arch])
+    cmd = ['qemu-system-' + args.arch, '-machine', 'virt', '-accel', 'tcg', '-cpu', cpu,
+           '-m', '256', '-nic', 'none', '-display', 'none', '-monitor', 'none',
+           '-serial', 'stdio', '-kernel', str(probe)]
+    try:
+        result = subprocess.run(cmd, capture_output=True, timeout=8)
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError(f'{cpu}: ARM probe timed out. Check the CPU architecture.') from exc
+    if result.returncode or len(result.stdout) != 4:
+        raise ValueError(result.stderr.decode(errors='replace').strip() or 'ARM probe failed')
+    midr = int.from_bytes(result.stdout, 'little')
+    print(f'ARM OK  |  {args.arch}  |  {cpu}  |  MIDR = 0x{midr:08x}')
+    return 0
+
+
 def main():
     """Launch the emulator and clean up temporary disk copies on exit."""
     p = parser()
     args = p.parse_args()
     try:
         with tempfile.TemporaryDirectory(prefix='VBoxEmulate-') as td:
+            if args.test_arm:
+                return test_arm(args, Path(td))
             cmd, export = command(args, Path(td))
             selected = None
             if args.affinity:

@@ -39,6 +39,31 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(cmd[:3], ['qemu-system-aarch64', '-machine', 'virt'])
         self.assertIn('max', cmd)
 
+    def test_arm_display(self):
+        cmd, _ = self.build('--arch', 'aarch64', '--kernel', str(self.disk))
+        self.assertIn('virtio-gpu-pci', cmd)
+        cmd, _ = self.build('--arch', 'arm', '--kernel', str(self.disk), '--headless')
+        self.assertNotIn('virtio-gpu-pci', cmd)
+        with self.assertRaises(ValueError):
+            self.build('--arch', 'aarch64')
+
+    @patch('VBoxEmulate.subprocess.run')
+    def test_arm_probe(self, run):
+        run.return_value.returncode = 0
+        run.return_value.stdout = bytes.fromhex('83d00f41')
+        for arch in ('arm', 'aarch64'):
+            args = emulator.parser().parse_args(['--arch', arch, '--test-arm'])
+            self.assertEqual(emulator.test_arm(args, self.root), 0)
+            cmd = run.call_args.args[0]
+            self.assertEqual(cmd[0], 'qemu-system-' + arch)
+            self.assertNotIn('-drive', cmd)
+            self.assertIn('tcg', cmd)
+            self.assertEqual(cmd[cmd.index('-nic') + 1], 'none')
+            args.disk = str(self.disk)
+            with self.assertRaises(ValueError):
+                emulator.test_arm(args, self.root)
+        self.assertEqual(run.call_count, 2)
+
     def test_board(self):
         cmd, _ = self.build('--arch', 'ppc64', '--machine', 'pseries')
         self.assertEqual(cmd[:3], ['qemu-system-ppc64', '-machine', 'pseries'])

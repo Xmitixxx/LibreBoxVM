@@ -2,6 +2,14 @@
 
 Cette préversion de VirtualBox OSE 7.2.97 comprend le gestionnaire Qt, VBoxManage, VBoxHeadless et le lanceur QEMU. Utiliser un compte ordinaire et des machines de test. L’archive alpha.1 reste limitée à la ligne de commande. Les Additions invité et les pilotes noyau ne sont pas inclus.
 
+## Test ARM et affichage (alpha.6)
+
+Dans **CPU et GPU**, cliquer sur **Tester un processeur ARM avec QEMU…**, puis sur **Modèles QEMU…** et **Tester le CPU ARM sans disque**. Le test démarre un petit programme ARM sur une machine QEMU virt avec TCG, lit le registre MIDR, puis s’arrête. Il utilise un cœur, 256 Mio, aucun réseau et aucun disque. Le résultat apparaît dans le journal. Le modèle générique `max` ne reproduit pas une puce commerciale précise.
+
+En ligne de commande, utiliser `./vbox emulate --test-arm --arch aarch64 --cpu cortex-a72` ou `./vbox emulate --test-arm --arch arm --cpu cortex-a15`. Pour installer un système complet sur virt, choisir un noyau ou un firmware correspondant à l’architecture et un support ARM. Une installation Debian x86-64 reste liée à x86-64. En cas de démarrage bloqué après un changement de nom CPU, vider ce champ et enregistrer avant de redémarrer à froid.
+
+Les profils graphiques renseignent désormais les identifiants PCI du sous-système. VMSVGA et VBoxVGA conservent leurs identifiants principaux pour le firmware et le pilote. Sous Linux, consulter la ligne Subsystem dans `lspci -nnv`. Les profils existants sont appliqués au prochain démarrage à froid.
+
 ## Catalogue complet et Vendor ID (alpha.5)
 
 Les 6 437 profils fournis ont une correspondance. Pour les familles sans signature CPUID x86 native, le moteur emploie le nom du fabricant complété par des espaces sur 12 octets. Par exemple, « IBM Xenon (Xbox 360) » affiche `IBM`. Le profil commun Motorola/IBM affiche `Motorola/IBM` et Texas Instruments est abrégé en `Texas Instr.`. Ces identifiants sont synthétiques. La VM conserve son architecture x86 et ses instructions. Pour appliquer le correctif à une VM existante, éteindre complètement le système invité puis redémarrer la VM.
@@ -57,7 +65,7 @@ Appliquer les options avec `./vbox modifyvm Essai` lorsque la VM est éteinte.
 | `--firmware bios --bios-rom /chemin/bios.bin` | BIOS système x86 personnalisé |
 | `--firmware efi64 --efi-rom /chemin/efi.fd` | Firmware EFI compatible avec le format VirtualBox, selon l'architecture |
 | `--x86-cpu-brand "CPU de test"` | Remplace les 48 octets de marque CPUID sur x86 sans modifier les instructions disponibles |
-| `--gpu-pci-id 1234:abcd` | Change les identifiants PCI du contrôleur VGA. Le pilote de l'invité risque de ne plus reconnaître le matériel |
+| `--gpu-pci-id 1234:abcd` | Renseigne le sous-système PCI du contrôleur VGA en conservant ses identifiants principaux |
 | `--serial-console "$PWD/machines/com1.sock"` | Active COM1 sur un socket serveur. Configurer la console série dans l'invité et protéger le répertoire |
 | `--lean` | 1 vCPU, 512 Mio de RAM, 16 Mio de VRAM et 3D désactivée. Les arguments suivants peuvent ajuster ces valeurs |
 
