@@ -15081,4 +15081,437 @@
         <translation>Лицензия VirtualBox</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Обзор…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>Каталог недоступен. Значение можно ввести вручную.</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>Расширенные — Идентификатор производителя · Система может не загрузиться. (kernel panic) Выбрать → Исходный (Только название)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Стандартные</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Расширенные</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>Поиск · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>Поиск · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Выбрать</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>Версия UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>Встроенный BIOS</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>Встроенный EFI</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>Название процессора</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>По умолчанию · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>Профили CPU…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>Профили CPU</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>Идентификатор производителя</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>Автоматически (динамически для стандартных профилей)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>Динамический</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>Исходный (Только название)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>Расширенные · Идентификатор производителя (Исходный) · Динамический → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>Исходный производитель сохранён.</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>Расширенные · %1 · Система может не загрузиться. (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>Стандартные · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>Лёгкий профиль · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D Выкл.</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Автоматически</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>Прошивка</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>Выбрать · Файл (Абсолютный путь) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Процессор</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>Название процессора · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>Профили CPU · Расширенные</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>Идентификатор производителя %1 — Система может не загрузиться. (kernel panic)
+Выключите виртуальную машину. Выбрать → Исходный (Только название)
+Продолжить?</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>Название видеокарты</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · По умолчанию</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>Профили GPU…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>Имя SMBIOS не влияет на графический контроллер или идентификаторы PCI.</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>Профили GPU — Название видеокарты</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>Сеанс QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>Системная плата / Загрузка</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Дисплей</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>Диски / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>QEMU использует объём памяти и количество процессоров, сохранённые в настройках виртуальной машины.</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>Проверьте команду для просмотра настроек QEMU в разделах «Система», «Дисплей» и «Носители».</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>Последовательная консоль · Команда (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>Проверить команду</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>Запустить QEMU</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>Остановить QEMU</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>Остановить QEMU — При выключении изменения будут потеряны. Продолжить?</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>Команда проверена без запуска виртуальной машины.</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>Сеанс QEMU · Завершено</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>Сеанс QEMU · Выкл.</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · Завершить (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (Временный сеанс)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>Архитектура</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Ускорение</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (программная эмуляция)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>Системная плата</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>Автоматически · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>Модель процессора</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>Модели QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>Архитектура — Ошибка</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>Ошибка · Модели QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>Модели QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>Привязка к CPU</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>Ядра (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>Ядра (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>Ядра · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>Ядра · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>Прошивка QEMU</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>Системная плата · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>Ядро</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>Необязательно</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>Параметры ядра</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>Лёгкий профиль (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>Последовательная консоль</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>Без графического окна</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>При выключении изменения будут потеряны. Требуется место для полной копии.</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>Диск (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>Нет / Внешний образ</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>Внешний образ</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>Необязательно · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>Формат образа</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>Образ ISO</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>Оптический привод VirtIO SCSI</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>Видеокарта QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>По умолчанию</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>Сеть VirtIO в пользовательском режиме</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>Только KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>Выберите совместимое ядро или прошивку ARM для запуска системы.</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>Выбрать · Диск (VM) / Внешний образ</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>Прямой доступ к устройству PCI</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — Возможно изменение физического устройства. Продолжить?</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>Выключите виртуальную машину.</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>Запустить QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>Сеанс QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>Сеанс QEMU</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>Сохраните изменения виртуальной машины перед настройкой временного сеанса.</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>Ошибка · Сохранить — Профили CPU / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>Название видеокарты · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

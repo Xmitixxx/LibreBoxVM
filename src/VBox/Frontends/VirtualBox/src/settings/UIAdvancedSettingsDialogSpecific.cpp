@@ -344,6 +344,9 @@ void UIAdvancedSettingsDialogMachine::setNewMachineId(const QUuid &uMachineId,
 
 void UIAdvancedSettingsDialogMachine::sltRetranslateUI()
 {
+    if (m_pConsoleButton)
+        m_pConsoleButton->setText(UIHardwareOptions::tr("QEMU session…"));
+
     /* Selector itself: */
     m_pSelector->widget()->setWhatsThis(tr("Allows to navigate through VM Settings categories"));
 
@@ -779,13 +782,13 @@ void UIAdvancedSettingsDialogMachine::prepare()
 
     if (QIDialogButtonBox *pBox = centralWidget()->findChild<QIDialogButtonBox *>(QString(), Qt::FindDirectChildrenOnly))
     {
-        m_pConsoleButton = pBox->addButton(tr("Session QEMU…"), QDialogButtonBox::ActionRole);
+        m_pConsoleButton = pBox->addButton(QString(), QDialogButtonBox::ActionRole);
         m_pConsoleButton->hide();
         connect(m_pConsoleButton, &QPushButton::clicked, this, [this]()
         {
             if (isSerializationInProgress() || isSettingsChanged())
             {
-                QMessageBox::information(this, tr("Session QEMU"), tr("Enregistrez les modifications de la VM avant de configurer une session temporaire."));
+                QMessageBox::information(this, UIHardwareOptions::tr("QEMU session"), UIHardwareOptions::tr("Save VM changes before configuring a temporary session."));
                 return;
             }
             if (m_pEmulation)

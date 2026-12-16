@@ -22381,4 +22381,437 @@
         <translation type="vanished">호스트 PC에 사용 가능한 장치가 연결되지 않았습니다</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>찾아보기…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>카탈로그는 사용할 수 없습니다.당신은 수동으로 값을 입력할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>고급 — 제조사 ID · 시스템이 부팅되지 않을 수 있습니다. (kernel panic) 선택 → 원본 (이름만)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>표준</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>고급</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>검색 · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>검색 · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>선택</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>BIOS · 기본값</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>EFI · 기본값</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>프로세서 이름</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>기본값 · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>CPU 프로필…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>CPU 프로필</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>제조사 ID</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>자동 (표준 → 동적)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>동적</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>원본 (이름만)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>고급 · 제조사 ID (원본) · 동적 → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>제조사 ID (원본)</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>고급 · %1 · 시스템이 부팅되지 않을 수 있습니다. (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>표준 · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>경량 프로필 · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D 꺼짐</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>자동</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>펌웨어</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>선택 · 파일 (절대 경로) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>프로세서</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>프로세서 이름 · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>CPU 프로필 · 고급</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>제조사 ID %1 — 시스템이 부팅되지 않을 수 있습니다. (kernel panic)
+가상 머신의 전원을 끄십시오. 선택 → 원본 (이름만)
+계속하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>그래픽 카드 이름</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · 기본값</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>GPU 프로필…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>SMBIOS 이름은 그래픽 컨트롤러 또는 PCI ID를 변경하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>GPU 프로필 — 그래픽 카드 이름</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>QEMU 세션 — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>마더보드 / 부팅</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>디스플레이</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>디스크 / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>QEMU는 가상 머신 설정에 저장된 메모리 크기와 프로세서 수를 사용합니다.</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>시스템, 디스플레이 및 스토리지에서 QEMU 설정을 미리 볼 수 있는 명령을 확인합니다.</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>직렬 콘솔 · 명령 (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>명령 확인</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>QEMU 시작</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>QEMU 중지</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>QEMU 중지 — 종료하면 변경 사항이 사라집니다. 계속하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>명령 확인 · 완료 (QEMU — 꺼짐)</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>QEMU 세션 · 완료</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>QEMU 세션 · 꺼짐</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · 종료 (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (임시 세션)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>아키텍처</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>가속</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (QEMU)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>마더보드</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>자동 · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>모델 CPU</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>모델 QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>아키텍처 — 오류</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>오류 · 모델 QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>모델 QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>CPU 선호도</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>코어 (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>코어 (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>코어 · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>코어 · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU · 펌웨어</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>마더보드 · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>커널</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>선택 사항</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>커널 · 매개변수</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>경량 프로필 (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>직렬 콘솔</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>그래픽 창 없음</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>종료하면 변경 사항이 사라집니다. 전체 복사본을 위한 공간이 필요합니다.</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>디스크 (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>없음 / 외부 이미지</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>외부 이미지</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>선택 사항 · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>이미지 형식</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>ISO 이미지</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI (CD/DVD)</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>그래픽 카드 QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>기본값</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>없음</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>네트워크 VirtIO (user)</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>전용 KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>호환되는 ARM 커널이나 펌웨어를 선택하십시오.</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>선택 · 디스크 (VM) / 외부 이미지</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI · VFIO</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — 물리 장치가 변경될 수 있습니다. 계속하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>가상 머신의 전원을 끄십시오.</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>QEMU 시작…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>QEMU 세션…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>QEMU 세션</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>일시적인 세션을 설정하기 전에 VM 변경 사항을 저장합니다.</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>오류 · 저장 — CPU 프로필 / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>그래픽 카드 이름 · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

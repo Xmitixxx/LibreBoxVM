@@ -16853,4 +16853,437 @@
         <translation>Ik ga &amp;niet akkoord</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Bladeren…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>Catalog niet beschikbaar. u kunt een waarde handmatig invoeren.</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>Geavanceerd — Fabrikant-ID · Het systeem start mogelijk niet op. (kernel panic) Selecteren → Origineel (Alleen naam)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Standaard</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Geavanceerd</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>Zoeken · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>Zoeken · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Selecteren</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>BIOS · Standaard</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>EFI · Standaard</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>Processornaam</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>Standaard · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>CPU-profielen…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>CPU-profielen</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>Fabrikant-ID</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>Automatisch (Standaard → Dynamisch)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>Dynamisch</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>Origineel (Alleen naam)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>Geavanceerd · Fabrikant-ID (Origineel) · Dynamisch → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>Fabrikant-ID (Origineel)</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>Geavanceerd · %1 · Het systeem start mogelijk niet op. (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>Standaard · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>Licht profiel · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D Uit</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatisch</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>Selecteren · Bestand (Absoluut pad) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Processor</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>Processornaam · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>CPU-profielen · Geavanceerd</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>Fabrikant-ID %1 — Het systeem start mogelijk niet op. (kernel panic)
+Schakel de virtuele machine uit. Selecteren → Origineel (Alleen naam)
+Doorgaan?</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>Naam van de grafische kaart</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · Standaard</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>GPU-profielen…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>De naam SMBIOS verandert niet de grafische controller of PCI-ID's.</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>GPU-profielen — Naam van de grafische kaart</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>QEMU-sessie — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>Moederbord / Opstarten</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Beeldscherm</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>Schijven / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>QEMU gebruikt de hoeveelheid geheugen en het aantal processors uit de VM-instellingen.</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>Controleer de opdracht om de instellingen van Systeem, Beeldscherm en Opslag te bekijken.</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>Seriële console · Opdracht (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>Opdracht controleren</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Sluiten</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>QEMU starten</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>QEMU stoppen</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>QEMU stoppen — Wijzigingen gaan verloren bij het afsluiten. Doorgaan?</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>Opdracht controleren · Voltooid (QEMU — Uit)</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>QEMU-sessie · Voltooid</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>QEMU-sessie · Uit</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · Beëindigen (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (Tijdelijke sessie)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>Architectuur</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Versnelling</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (QEMU)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>Moederbord</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>Automatisch · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>Model CPU</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>Modellen QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>Architectuur — Fout</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>Fout · Modellen QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>Modellen QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>CPU-affiniteit</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>Kernen (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>Kernen (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>Kernen · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>Kernen · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU · Firmware</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>Moederbord · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>Kernel</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>Optioneel</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>Kernel · Parameters</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>Licht profiel (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>Seriële console</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>Zonder grafisch venster</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>Wijzigingen gaan verloren bij het afsluiten. Er is ruimte nodig voor een volledige kopie.</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>Schijf (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>Geen / Extern schijfbestand</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>Extern schijfbestand</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>Optioneel · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>Bestandsindeling</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>ISO-bestand</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI (CD/DVD)</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>Grafische kaart QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Standaard</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Geen</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>Netwerk VirtIO (user)</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>Alleen KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>Selecteer een compatibele ARM kernel of firmware om het systeem te starten.</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>Selecteren · Schijf (VM) / Extern schijfbestand</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI · VFIO</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — Het fysieke apparaat kan worden gewijzigd. Doorgaan?</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>Schakel de virtuele machine uit.</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>QEMU starten…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>QEMU-sessie…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>QEMU-sessie</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>Sla de wijzigingen aan de VM op voordat u een tijdelijke sessie instelt.</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>Fout · Opslaan — CPU-profielen / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>Naam van de grafische kaart · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

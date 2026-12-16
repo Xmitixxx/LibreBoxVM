@@ -955,7 +955,7 @@ bool UIMachineSettingsDisplay::confirmGpuName() const
     const QString name = m_pGpuName->text();
     if (!isMachineOffline() || (name.toUtf8().size() <= 192 && !name.contains('\t') && !name.contains('\r') && !name.contains('\n')))
         return true;
-    QMessageBox::warning(window(), tr("Affichage"), tr("Utilisez une seule ligne de 192 octets UTF-8 maximum pour le nom du GPU."));
+    QMessageBox::warning(window(), UIHardwareOptions::tr("Display"), UIHardwareOptions::tr("Use a single line of up to 192 UTF-8 bytes for the GPU name."));
     return false;
 }
 

@@ -25214,4 +25214,437 @@ details report (VRDP server port)</comment>
         <translation type="obsolete">អ្នកបាន​បើក​បង្កើនល្បឿន​​វី​ដេអូ​​ទ្វេ​​មាត្រ​ ។ បង្កើនល្បឿន​វីដេអូ​​ទ្វេ​មាត្រ​​ត្រូវ​បាន​គាំ​ទ្រ​សម្រាប់​​​ម៉ាស៊ីន​វីនដូ​តែ​ប៉ុ​ណ្ណោះ​ លក្ខណៈ​ពិសេសនេះ​​នឹង​​មិន​ត្រូវ​បាន​អនុញ្ញាត​ ។​</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>រកមើល…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>បញ្ជីមិនអាចប្រើបានទេ។ អ្នកអាចបញ្ចូលតម្លៃដោយដៃ។</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>កម្រិតខ្ពស់ — លេខសម្គាល់ក្រុមហ៊ុនផលិត · ប្រព័ន្ធអាចមិនចាប់ផ្ដើម។ (kernel panic) ជ្រើសរើស → ដើម (តែឈ្មោះ)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>ស្តង់ដារ</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>កម្រិតខ្ពស់</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>ស្វែងរក · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>ស្វែងរក · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>ជ្រើសរើស</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>BIOS · លំនាំដើម</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>EFI · លំនាំដើម</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>ឈ្មោះអង្គដំណើរការ</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>លំនាំដើម · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>ទម្រង់ CPU…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>ទម្រង់ CPU</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>លេខសម្គាល់ក្រុមហ៊ុនផលិត</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>ស្វ័យប្រវត្តិ (ស្តង់ដារ → ថាមវន្ត)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>ថាមវន្ត</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>ដើម (តែឈ្មោះ)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>កម្រិតខ្ពស់ · លេខសម្គាល់ក្រុមហ៊ុនផលិត (ដើម) · ថាមវន្ត → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>លេខសម្គាល់ក្រុមហ៊ុនផលិត (ដើម)</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>កម្រិតខ្ពស់ · %1 · ប្រព័ន្ធអាចមិនចាប់ផ្ដើម។ (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>ស្តង់ដារ · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>ទម្រង់ស្រាល · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D បិទ</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>ស្វ័យប្រវត្តិ</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>ជ្រើសរើស · ឯកសារ (ផ្លូវពេញលេញ) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>អង្គដំណើរការ</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>ឈ្មោះអង្គដំណើរការ · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>ទម្រង់ CPU · កម្រិតខ្ពស់</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>លេខសម្គាល់ក្រុមហ៊ុនផលិត %1 — ប្រព័ន្ធអាចមិនចាប់ផ្ដើម។ (kernel panic)
+បិទម៉ាស៊ីននិម្មិត។ ជ្រើសរើស → ដើម (តែឈ្មោះ)
+បន្តឬទេ?</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>ឈ្មោះកាតក្រាហ្វិក</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · លំនាំដើម</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>ទម្រង់ GPU…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>ឈ្មោះ SMBIOS មិនផ្លាស់ប្ដូរឧបករណ៍បញ្ជាក្រាហ្វិក ឬលេខសម្គាល់ PCI ទេ។</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>ទម្រង់ GPU — ឈ្មោះកាតក្រាហ្វិក</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>សម័យ QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>បន្ទះមេ / ការចាប់ផ្ដើម</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>ការបង្ហាញ</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>ថាស / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>QEMU ប្រើទំហំអង្គចងចាំ និងចំនួនអង្គដំណើរការដែលបានរក្សាទុកក្នុងការកំណត់ម៉ាស៊ីននិម្មិត។</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>ពិនិត្យពាក្យបញ្ជាដើម្បីមើលការកំណត់ប្រព័ន្ធ ការបង្ហាញ និងកន្លែងផ្ទុក។</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>កុងសូលសៀរៀល · ពាក្យបញ្ជា (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>ពិនិត្យពាក្យបញ្ជា</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>បិទ</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>ចាប់ផ្ដើម QEMU</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>បញ្ឈប់ QEMU</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>បញ្ឈប់ QEMU — ការផ្លាស់ប្ដូរនឹងបាត់បង់នៅពេលបិទ។ បន្តឬទេ?</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>ពិនិត្យពាក្យបញ្ជា · បានបញ្ចប់ (QEMU — បិទ)</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>សម័យ QEMU · បានបញ្ចប់</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>សម័យ QEMU · បិទ</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · បញ្ចប់ (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (សម័យបណ្ដោះអាសន្ន)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>ស្ថាបត្យកម្ម</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>ការបង្កើនល្បឿន</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (QEMU)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>បន្ទះមេ</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>ស្វ័យប្រវត្តិ · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>ម៉ូដែល CPU</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>ម៉ូដែល QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>ស្ថាបត្យកម្ម — កំហុស</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>កំហុស · ម៉ូដែល QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>ម៉ូដែល QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>ការកំណត់ CPU</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>ស្នូល (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>ស្នូល (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>ស្នូល · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>ស្នូល · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU · Firmware</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>បន្ទះមេ · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>ខឺណែល</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>ជាជម្រើស</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>ខឺណែល · ប៉ារ៉ាម៉ែត្រ</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>ទម្រង់ស្រាល (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>កុងសូលសៀរៀល</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>គ្មានបង្អួចក្រាហ្វិក</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>ការផ្លាស់ប្ដូរនឹងបាត់បង់នៅពេលបិទ។ ត្រូវការទំហំសម្រាប់ច្បាប់ចម្លងពេញលេញ។</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>ថាស (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>គ្មាន / រូបភាពខាងក្រៅ</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>រូបភាពខាងក្រៅ</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>ជាជម្រើស · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>ទ្រង់ទ្រាយរូបភាព</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>រូបភាព ISO</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI (CD/DVD)</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>កាតក្រាហ្វិក QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>លំនាំដើម</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>គ្មាន</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>បណ្ដាញ VirtIO (user)</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>តែប៉ុណ្ណោះ KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>ជ្រើសរើសខឺណែល ឬកម្មវិធីបង្កប់ដែលត្រូវគ្នានឹង ARM។</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>ជ្រើសរើស · ថាស (VM) / រូបភាពខាងក្រៅ</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI · VFIO</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — ឧបករណ៍ពិតអាចត្រូវបានកែប្រែ។ បន្តឬទេ?</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>បិទម៉ាស៊ីននិម្មិត។</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>ចាប់ផ្ដើម QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>សម័យ QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>សម័យ QEMU</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>រក្សាទុកការផ្លាស់ប្ដូរមុនពេលកំណត់សម័យបណ្ដោះអាសន្ន។</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>កំហុស · រក្សាទុក — ទម្រង់ CPU / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>ឈ្មោះកាតក្រាហ្វិក · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

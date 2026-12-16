@@ -19638,4 +19638,437 @@
         <translation>Συμφωνώ</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Αναζήτηση…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>Ο κατάλογος δεν είναι διαθέσιμος. Εισαγάγετε μια τιμή με το χέρι.</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>Για προχωρημένους — ID κατασκευαστή · Το σύστημα ενδέχεται να μην εκκινήσει. (kernel panic) Επιλογή → Αρχικό (Μόνο όνομα)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Τυπικά</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Για προχωρημένους</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>Αναζήτηση · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>Αναζήτηση · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Επιλογή</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>BIOS · Προεπιλογή</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>EFI · Προεπιλογή</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>Όνομα επεξεργαστή</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>Προεπιλογή · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>Προφίλ CPU…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>Προφίλ CPU</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>ID κατασκευαστή</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>Αυτόματο (Τυπικά → Δυναμικό)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>Δυναμικό</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>Αρχικό (Μόνο όνομα)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>Για προχωρημένους · ID κατασκευαστή (Αρχικό) · Δυναμικό → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>ID κατασκευαστή (Αρχικό)</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>Για προχωρημένους · %1 · Το σύστημα ενδέχεται να μην εκκινήσει. (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>Τυπικά · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>Ελαφρύ προφίλ · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D Ανενεργό</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Αυτόματο</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>Επιλογή · Αρχείο (Απόλυτη διαδρομή) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Επεξεργαστής</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>Όνομα επεξεργαστή · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>Προφίλ CPU · Για προχωρημένους</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>ID κατασκευαστή %1 — Το σύστημα ενδέχεται να μην εκκινήσει. (kernel panic)
+Απενεργοποιήστε την εικονική μηχανή. Επιλογή → Αρχικό (Μόνο όνομα)
+Συνέχεια;</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>Όνομα κάρτας γραφικών</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · Προεπιλογή</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>Προφίλ GPU…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>Το όνομα του SMBIOS δεν αλλάζει τον διαχειριστή γραφικών ή τα αναγνωριστικά PCI.</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>Προφίλ GPU — Όνομα κάρτας γραφικών</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>Συνεδρία QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>Μητρική πλακέτα / Εκκίνηση</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Οθόνη</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>Δίσκοι / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>Το QEMU χρησιμοποιεί το μέγεθος μνήμης και τον αριθμό επεξεργαστή που αποθηκεύονται στις ρυθμίσεις VM.</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>Ελέγξτε την εντολή για να προβλέψετε τις ρυθμίσεις QEMU από το Σύστημα, την προβολή και την αποθήκευση.</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>Σειριακή κονσόλα · Εντολή (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>Έλεγχος εντολής</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Κλείσιμο</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>Εκκίνηση QEMU</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>Διακοπή QEMU</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>Διακοπή QEMU — Οι αλλαγές χάνονται κατά τον τερματισμό. Συνέχεια;</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>Έλεγχος εντολής · Ολοκληρώθηκε (QEMU — Ανενεργό)</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>Συνεδρία QEMU · Ολοκληρώθηκε</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>Συνεδρία QEMU · Ανενεργό</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · Τερματισμός (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (Προσωρινή συνεδρία)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>Αρχιτεκτονική</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Επιτάχυνση</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (QEMU)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>Μητρική πλακέτα</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>Αυτόματο · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>Μοντέλο CPU</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>Μοντέλα QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>Αρχιτεκτονική — Σφάλμα</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>Σφάλμα · Μοντέλα QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>Μοντέλα QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>Συνάφεια CPU</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>Πυρήνες (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>Πυρήνες (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>Πυρήνες · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>Πυρήνες · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU · Firmware</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>Μητρική πλακέτα · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>Πυρήνας</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>Προαιρετικό</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>Πυρήνας · Παράμετροι</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>Ελαφρύ προφίλ (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>Σειριακή κονσόλα</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>Χωρίς γραφικό παράθυρο</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>Οι αλλαγές χάνονται κατά τον τερματισμό. Απαιτείται χώρος για πλήρες αντίγραφο.</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>Δίσκος (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>Καμία / Εξωτερική εικόνα</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>Εξωτερική εικόνα</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>Προαιρετικό · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>Μορφή εικόνας</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>Εικόνα ISO</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI (CD/DVD)</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>Κάρτα γραφικών QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Προεπιλογή</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Καμία</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>Δίκτυο VirtIO (user)</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>Μόνο KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>Επιλέξτε ένα συμβατό kernel ARM ή firmware για να ξεκινήσετε το σύστημα.</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>Επιλογή · Δίσκος (VM) / Εξωτερική εικόνα</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI · VFIO</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — Η φυσική συσκευή μπορεί να τροποποιηθεί. Συνέχεια;</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>Απενεργοποιήστε την εικονική μηχανή.</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>Εκκίνηση QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>Συνεδρία QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>Συνεδρία QEMU</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>Αποθηκεύστε τις αλλαγές του VM πριν από τη διαμόρφωση μιας προσωρινής συνεδρίας.</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>Σφάλμα · Αποθήκευση — Προφίλ CPU / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>Όνομα κάρτας γραφικών · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

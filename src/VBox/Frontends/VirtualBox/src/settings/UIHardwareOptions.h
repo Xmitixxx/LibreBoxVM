@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <QCoreApplication>
 #include <QWidget>
 #include "KFirmwareType.h"
 
@@ -37,6 +38,7 @@ public:
     QPushButton *leanButton() const { return m_pLean; }
 
 private:
+    void populateFirmware();
     QLineEdit *m_pBrand, *m_pBios, *m_pEfi;
     QComboBox *m_pVendorMode, *m_pFirmware;
     QPushButton *m_pLean;
@@ -44,11 +46,15 @@ private:
     bool m_fX86 = false;
 };
 
-namespace UIHardwareOptions
+/** Shared translation context for the hardware controls on all VM settings pages. */
+class UIHardwareOptions
 {
-    QLineEdit *addGpuEditor(QWidget *pParent);
-    QString gpuName(CMachine &machine, bool &fLegacy);
-    int alignLabels(QWidget *pEditor, int iWidth);
-    QDialog *createSession(QWidget *pParent, CMachine machine, QWidget *pBoard, QWidget *pProcessor,
-                           QWidget *pScreen, QWidget *pStorage);
-}
+    Q_DECLARE_TR_FUNCTIONS(UIHardwareOptions)
+
+public:
+    static QLineEdit *addGpuEditor(QWidget *pParent);
+    static QString gpuName(CMachine &machine, bool &fLegacy);
+    static int alignLabels(QWidget *pEditor, int iWidth);
+    static QDialog *createSession(QWidget *pParent, CMachine machine, QWidget *pBoard, QWidget *pProcessor,
+                                  QWidget *pScreen, QWidget *pStorage);
+};

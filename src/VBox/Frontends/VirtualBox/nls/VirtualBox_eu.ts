@@ -26689,4 +26689,437 @@
         <translation type="obsolete">Arrastatu-eta-Askatu Modua</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Arakatu…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>Katalogoa ez dago erabilgarri. Sartu balioa eskuz.</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>Aurreratua — Fabrikatzailearen IDa · Baliteke sistema ez abiaraztea. (kernel panic) Hautatu → Jatorrizkoa (Izena soilik)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Estandarra</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Aurreratua</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>Bilatu · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>Bilatu · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Hautatu</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>BIOS · Lehenetsia</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>EFI · Lehenetsia</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>Prozesadorearen izena</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>Lehenetsia · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>CPU profilak…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>CPU profilak</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>Fabrikatzailearen IDa</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>Automatikoa (Estandarra → Dinamikoa)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>Dinamikoa</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>Jatorrizkoa (Izena soilik)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>Aurreratua · Fabrikatzailearen IDa (Jatorrizkoa) · Dinamikoa → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>Fabrikatzailearen IDa (Jatorrizkoa)</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>Aurreratua · %1 · Baliteke sistema ez abiaraztea. (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>Estandarra · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>Profil arina · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D Desaktibatuta</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatikoa</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>Hautatu · Fitxategia (Bide absolutua) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Prozesadorea</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>Prozesadorearen izena · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>CPU profilak · Aurreratua</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>Fabrikatzailearen IDa %1 — Baliteke sistema ez abiaraztea. (kernel panic)
+Itzali makina birtuala. Hautatu → Jatorrizkoa (Izena soilik)
+Jarraitu?</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>Txartel grafikoaren izena</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · Lehenetsia</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>GPU profilak…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>SMBIOS izenak ez du kontrolagailu grafikoa edo PCI IDa aldatzen.</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>GPU profilak — Txartel grafikoaren izena</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>QEMU saioa — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>Plaka nagusia / Abioa</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Pantaila</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>Diskoak / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>QEMUk makina birtualean gordetako memoria eta prozesadore kopurua erabiltzen ditu.</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>Egiaztatu komandoa sistemaren, pantailaren eta biltegiratzearen ezarpenak ikusteko.</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>Serieko kontsola · Komandoa (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>Egiaztatu komandoa</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Itxi</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>Abiarazi QEMU</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>Gelditu QEMU</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>Gelditu QEMU — Aldaketak itzaltzean galduko dira. Jarraitu?</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>Egiaztatu komandoa · Amaituta (QEMU — Desaktibatuta)</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>QEMU saioa · Amaituta</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>QEMU saioa · Desaktibatuta</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · Amaitu (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (Aldi baterako saioa)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>Arkitektura</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Azelerazioa</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (QEMU)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>Plaka nagusia</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>Automatikoa · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>Eredua CPU</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>Ereduak QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>Arkitektura — Errorea</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>Errorea · Ereduak QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>Ereduak QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>CPU afinitatea</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>Nukleoak (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>Nukleoak (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>Nukleoak · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>Nukleoak · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU · Firmware</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>Plaka nagusia · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>Nukleoa</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>Aukerakoa</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>Nukleoa · Parametroak</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>Profil arina (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>Serieko kontsola</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>Leiho grafikorik gabe</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>Aldaketak itzaltzean galduko dira. Kopia oso baterako lekua behar da.</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>Diskoa (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>Bat ere ez / Kanpoko irudia</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>Kanpoko irudia</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>Aukerakoa · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>Irudiaren formatua</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>ISO irudia</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI (CD/DVD)</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>Txartel grafikoa QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Lehenetsia</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Bat ere ez</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>Sarea VirtIO (user)</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>Soilik KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>Hautatu ARM nukleo edo firmware bateragarri bat.</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>Hautatu · Diskoa (VM) / Kanpoko irudia</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI · VFIO</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — Gailu fisikoa alda daiteke. Jarraitu?</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>Itzali makina birtuala.</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>Abiarazi QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>QEMU saioa…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>QEMU saioa</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>Gorde makinaren aldaketak aldi baterako saioa konfiguratu aurretik.</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>Errorea · Gorde — CPU profilak / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>Txartel grafikoaren izena · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

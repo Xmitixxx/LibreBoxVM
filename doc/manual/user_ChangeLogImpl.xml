@@ -80,6 +80,12 @@ Rules for adding a changelog entry to make them look more uniform:
     <itemizedlist>
 
       <listitem>
+        <para>Hardware profiles, firmware, disk settings and QEMU controls now
+          follow the VirtualBox interface language. Open settings and profile
+          pickers update without losing edits or search text.</para>
+      </listitem>
+
+      <listitem>
         <para>Moved firmware settings to Motherboard, CPU profiles to Processor,
           GPU labels to Screen and QEMU disk options to Storage. The VM settings
           dialog saves or discards hardware edits together. QEMU options remain temporary. CPU presets offer standard and advanced

@@ -39178,4 +39178,437 @@ USB フィルターを追加または除去するにはコンテキストメニ�
         <translation type="obsolete">ゲスト認証のタイムアウト値をミリ秒単位で指定します。</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>参照…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>カタログを利用できません。値を手動で入力できます。</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>詳細 — ベンダー ID · システムが起動しない可能性があります。 (kernel panic) 選択 → 元の値 (名前のみ)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>標準</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>詳細</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>検索 · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>検索 · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>選択</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI バージョン</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>内蔵 BIOS</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>内蔵 EFI</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>プロセッサー名</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>デフォルト · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>CPU プロファイル…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>CPU プロファイル</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>ベンダー ID</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>自動（標準プロファイルでは動的）</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>動的</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>元の値 (名前のみ)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>詳細 · ベンダー ID (元の値) · 動的 → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>元のベンダー ID を保持します。</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>詳細 · %1 · システムが起動しない可能性があります。 (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>標準 · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>軽量プロファイル · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D オフ</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>自動</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>ファームウェア</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>選択 · ファイル (絶対パス) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>プロセッサー</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>プロセッサー名 · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>CPU プロファイル · 詳細</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>ベンダー ID %1 — システムが起動しない可能性があります。 (kernel panic)
+仮想マシンの電源を切ってください。 選択 → 元の値 (名前のみ)
+続行しますか？</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>グラフィックスカード名</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · デフォルト</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>GPU プロファイル…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>SMBIOS 名はグラフィックスコントローラーや PCI ID に影響しません。</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>GPU プロファイル — グラフィックスカード名</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>QEMU セッション — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>マザーボード / 起動</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>ディスプレイ</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>ディスク / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>QEMU は仮想マシンに保存されたメモリー容量とプロセッサー数を使用します。</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>コマンドを確認してシステム、ディスプレイ、ストレージの QEMU 設定をプレビューします。</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>シリアルコンソール · コマンド (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>コマンドを確認</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>QEMU を起動</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>QEMU を停止</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>QEMU を停止 — 電源を切ると変更は失われます。 続行しますか？</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>コマンドを確認しました。仮想マシンは起動していません。</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>QEMU セッション · 完了</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>QEMU セッション · オフ</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · 終了 (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (一時セッション)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>アーキテクチャ</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>アクセラレーション</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG（ソフトウェアエミュレーション）</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>マザーボード</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>自動 · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>プロセッサーモデル</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>QEMU モデル…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>アーキテクチャ — エラー</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>エラー · モデル QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>QEMU モデル — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>CPU アフィニティ</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>コア (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>コア (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>コア · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>コア · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU ファームウェア</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>マザーボード · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>カーネル</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>任意</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>カーネルパラメーター</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>軽量プロファイル (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>シリアルコンソール</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>ウィンドウなし</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>電源を切ると変更は失われます。 完全なコピー用に空き容量が必要です。</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>ディスク (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>なし / 外部イメージ</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>外部イメージ</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>任意 · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>イメージ形式</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>ISO イメージ</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI 光学ドライブ</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>QEMU グラフィックスカード</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>デフォルト</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>ユーザーモードの VirtIO ネットワーク</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>限定 KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>互換性のある ARM カーネルまたはファームウェアを選択してください。</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>選択 · ディスク (VM) / 外部イメージ</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI デバイスへの直接アクセス</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — 物理デバイスが変更される可能性があります。 続行しますか？</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>仮想マシンの電源を切ってください。</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>QEMU を起動…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>QEMU セッション…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>QEMU セッション</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>一時セッションを設定する前に仮想マシンの変更を保存してください。</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>エラー · 保存 — CPU プロファイル / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>グラフィックスカード名 · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

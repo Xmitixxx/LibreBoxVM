@@ -34447,4 +34447,437 @@ ukáže hostovanému OS zvukovou kartu, ale každý přístup bude ignorován.&l
         <translation type="obsolete">Určuje čas vypršení autentizace hosta v milisekundách.</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Procházet…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>Katalog není k dispozici. hodnotu můžete zadat ručně.</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>Pokročilé — ID výrobce · Systém se nemusí spustit. (kernel panic) Vybrat → Původní (Pouze název)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Standardní</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Pokročilé</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>Hledat · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>Hledat · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Vybrat</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>BIOS · Výchozí</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>EFI · Výchozí</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>Název procesoru</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>Výchozí · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>Profily CPU…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>Profily CPU</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>ID výrobce</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>Automaticky (Standardní → Dynamické)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>Dynamické</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>Původní (Pouze název)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>Pokročilé · ID výrobce (Původní) · Dynamické → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>ID výrobce (Původní)</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>Pokročilé · %1 · Systém se nemusí spustit. (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>Standardní · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>Úsporný profil · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D Vypnuto</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automaticky</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>Vybrat · Soubor (Absolutní cesta) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Procesor</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>Název procesoru · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>Profily CPU · Pokročilé</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>ID výrobce %1 — Systém se nemusí spustit. (kernel panic)
+Vypněte virtuální stroj. Vybrat → Původní (Pouze název)
+Pokračovat?</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>Název grafické karty</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · Výchozí</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>Profily GPU…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>Název SMBIOS nemění grafický ovladač ani ID PCI.</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>Profily GPU — Název grafické karty</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>Relace QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>Základní deska / Spuštění</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Obrazovka</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>Disky / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>QEMU používá velikost paměti a počet procesorů uložený v nastavení virtuálního stroje.</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>Zkontrolujte příkaz a zobrazte nastavení systému, obrazovky a úložiště.</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>Sériová konzole · Příkaz (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>Zkontrolovat příkaz</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Zavřít</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>Spustit QEMU</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>Zastavit QEMU</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>Zastavit QEMU — Při vypnutí budou změny ztraceny. Pokračovat?</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>Zkontrolovat příkaz · Dokončeno (QEMU — Vypnuto)</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>Relace QEMU · Dokončeno</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>Relace QEMU · Vypnuto</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · Ukončit (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (Dočasná relace)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>Architektura</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Akcelerace</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (QEMU)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>Základní deska</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>Automaticky · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>Model CPU</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>Modely QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>Architektura — Chyba</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>Chyba · Modely QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>Modely QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>Afinita CPU</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>Jádra (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>Jádra (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>Jádra · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>Jádra · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU · Firmware</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>Základní deska · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>Jádro</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>Volitelné</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>Jádro · Parametry</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>Úsporný profil (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>Sériová konzole</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>Bez grafického okna</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>Při vypnutí budou změny ztraceny. Je třeba místo na úplnou kopii.</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>Disk (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>Žádná / Externí obraz</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>Externí obraz</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>Volitelné · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>Formát obrazu</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>Obraz ISO</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI (CD/DVD)</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>Grafická karta QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Výchozí</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Žádná</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>Síť VirtIO (user)</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>Pouze KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>Vyberte kompatibilní ARM jádro nebo firmware pro spuštění systému.</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>Vybrat · Disk (VM) / Externí obraz</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI · VFIO</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — Fyzické zařízení může být změněno. Pokračovat?</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>Vypněte virtuální stroj.</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>Spustit QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>Relace QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>Relace QEMU</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>Uložte změny VM před nastavením dočasné sezení.</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>Chyba · Uložit — Profily CPU / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>Název grafické karty · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

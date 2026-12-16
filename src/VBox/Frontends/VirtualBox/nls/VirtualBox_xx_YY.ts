@@ -15042,4 +15042,435 @@
         <translation type="unfinished"></translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>

@@ -37619,4 +37619,437 @@ hatására a virtuális gép látni fogja a hangkártyát, de nem szólal meg a 
         <translation type="obsolete">Időkorlát a vendég hitelesítéséhez, ezredmásodpercben.</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Tallózás…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>Katalógus nem elérhető. manuálisan adhat be értéket.</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>Speciális — Gyártóazonosító · Előfordulhat, hogy a rendszer nem indul el. (kernel panic) Kiválasztás → Eredeti (Csak név)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Normál</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Speciális</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>Keresés · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>Keresés · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Kiválasztás</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>BIOS · Alapértelmezett</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>EFI · Alapértelmezett</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>Processzor neve</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>Alapértelmezett · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>CPU-profilok…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>CPU-profilok</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>Gyártóazonosító</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>Automatikus (Normál → Dinamikus)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>Dinamikus</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>Eredeti (Csak név)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>Speciális · Gyártóazonosító (Eredeti) · Dinamikus → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>Gyártóazonosító (Eredeti)</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>Speciális · %1 · Előfordulhat, hogy a rendszer nem indul el. (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>Normál · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>Könnyű profil · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D Ki</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatikus</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>Kiválasztás · Fájl (Abszolút útvonal) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Processzor</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>Processzor neve · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>CPU-profilok · Speciális</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>Gyártóazonosító %1 — Előfordulhat, hogy a rendszer nem indul el. (kernel panic)
+Kapcsolja ki a virtuális gépet. Kiválasztás → Eredeti (Csak név)
+Folytatja?</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>Videokártya neve</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · Alapértelmezett</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>GPU-profilok…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>Az SMBIOS név nem változtatja meg a grafikai vezérlőket vagy a PCI azonosítókat.</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>GPU-profilok — Videokártya neve</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>QEMU-munkamenet — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>Alaplap / Indítás</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Képernyő</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>Lemezek / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>A QEMU a virtuális gép beállításaiban mentett memóriaméretet és processzorszámot használja.</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>Ellenőrizze a parancsot, hogy előnézze a QEMU beállításokat a Rendszerből, a kijelzőből és a tárolásból.</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>Soros konzol · Parancs (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>Parancs ellenőrzése</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Bezárás</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>QEMU indítása</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>QEMU leállítása</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>QEMU leállítása — Leállításkor a módosítások elvesznek. Folytatja?</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>Parancs ellenőrzése · Kész (QEMU — Ki)</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>QEMU-munkamenet · Kész</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>QEMU-munkamenet · Ki</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · Befejezés (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (Ideiglenes munkamenet)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>Architektúra</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Gyorsítás</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (QEMU)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>Alaplap</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>Automatikus · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>Modell CPU</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>Modellek QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>Architektúra — Hiba</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>Hiba · Modellek QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>Modellek QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>CPU-affinitás</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>Magok (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>Magok (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>Magok · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>Magok · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU · Firmware</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>Alaplap · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>Kernel</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>Opcionális</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>Kernel · Paraméterek</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>Könnyű profil (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>Soros konzol</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>Grafikus ablak nélkül</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>Leállításkor a módosítások elvesznek. Elegendő hely kell egy teljes másolathoz.</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>Lemez (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>Nincs / Külső lemezkép</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>Külső lemezkép</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>Opcionális · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>Lemezképformátum</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>ISO-lemezkép</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI (CD/DVD)</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>Videokártya QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Alapértelmezett</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Nincs</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>Hálózat VirtIO (user)</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>Csak KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>Válasszon egy kompatibilis ARM kernelt vagy firmware-t a rendszer indításához.</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>Kiválasztás · Lemez (VM) / Külső lemezkép</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI · VFIO</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — A fizikai eszköz módosulhat. Folytatja?</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>Kapcsolja ki a virtuális gépet.</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>QEMU indítása…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>QEMU-munkamenet…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>QEMU-munkamenet</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>Mentse a VM változásait az ideiglenes ülés beállítása előtt.</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>Hiba · Mentés — CPU-profilok / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>Videokártya neve · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

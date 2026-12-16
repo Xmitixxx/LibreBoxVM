@@ -2,7 +2,11 @@
 
 Cette préversion de VirtualBox OSE 7.2.97 comprend le gestionnaire Qt, VBoxManage, VBoxHeadless et le lanceur QEMU. Utiliser un compte ordinaire et des machines de test. L’archive alpha.1 reste limitée à la ligne de commande. Les Additions invité et les pilotes noyau ne sont pas inclus.
 
-## Profils CPU et GPU (alpha.9)
+## Langue de l’interface (alpha.10)
+
+Dans le gestionnaire, choisir **Fichier → Préférences → Langue**. Les options CPU, GPU, BIOS, EFI, stockage et QEMU suivent la langue de VirtualBox, y compris dans une fenêtre de configuration ouverte. Les noms de modèles, les identifiants techniques, les commandes et les sorties des outils externes gardent leur forme d’origine.
+
+## Profils CPU et GPU
 
 Sélectionner une VM éteinte et ouvrir **Configuration** en mode **Expert**. Dans **Système → Processeur** ou **Affichage → Écran**, choisir un profil ou taper un nom. Valider avec **OK**. Vider le champ pour rétablir la valeur d’origine.
 

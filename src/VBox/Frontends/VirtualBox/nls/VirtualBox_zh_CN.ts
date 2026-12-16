@@ -32500,4 +32500,435 @@
         <translation type="obsolete">关闭</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>浏览…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>目录不可用。您可以手动输入值。</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>高级 — 非标准厂商 ID 可能导致内核崩溃。若只修改 CPU 名称，请选择“原始”。</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>标准</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>高级</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>搜索 GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>搜索处理器…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>选择</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI 版本</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>内置 BIOS</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>内置 EFI</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>处理器名称</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>默认 · 最多 48 个 ASCII 字符</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>CPU 配置文件…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>CPU 配置文件</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>厂商 ID</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>自动（标准配置使用动态模式）</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>动态</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>原始 (仅名称)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>高级 · 保留原始厂商。选择“动态”以使用 %1。</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>保留原始厂商。</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>高级 · %1 · 可能导致内核崩溃。</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>标准 · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>轻量配置 · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D 关闭</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>固件</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>请使用绝对路径选择现有文件。%1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>处理器</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>CPU 名称只能使用可打印的 ASCII 字符。</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>高级 CPU 配置文件</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>使用厂商 ID %1 可能导致内核崩溃，使系统无法启动。如需撤销，请关闭虚拟机并选择“原始”。是否继续？</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>显卡名称</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>默认 SMBIOS 名称</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>GPU 配置文件…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>SMBIOS 名称不会更改图形控制器或 PCI 标识符。</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>GPU 配置文件 — 显卡名称</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>QEMU 会话 — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>主板 / 启动</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>显示</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>磁盘 / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>QEMU 使用虚拟机设置中保存的内存大小和处理器数量。</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>检查命令以预览系统、显示和存储中的 QEMU 设置。</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>串口控制台 · 命令 (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>检查命令</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>启动 QEMU</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>停止 QEMU</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>强制停止会话并丢弃临时更改吗？</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>已检查命令，未启动虚拟机。</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>会话已结束。</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>会话已停止。</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>进程已退出，退出代码为 %1。</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (临时会话)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>架构</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>加速</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG（软件模拟）</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>主板</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>自动 · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>处理器型号</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>QEMU 型号…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>架构 — 错误</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>错误 · 型号 QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>QEMU 型号 — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>主机 CPU 亲和性</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>性能核心 (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>能效核心 (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>共享 L3 缓存的核心</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>核心 · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU 固件</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>主板 · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>内核</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>可选</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>内核参数</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>轻量配置 (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>串口控制台</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>无图形窗口</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>关机后将丢失所有更改。 请预留完整复制所需的空间。</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>虚拟机磁盘</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>无 / 外部镜像</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>外部镜像</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>可选 · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>镜像格式</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>ISO 镜像</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI 光驱</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>QEMU 显卡</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>默认</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>用户模式 VirtIO 网络</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI 直通 (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>仅限 KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>请选择兼容的 ARM 内核或固件来启动系统。</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>选择 · 磁盘 (VM) / 外部镜像</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>直接访问 PCI 设备</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — 此操作可能会更改物理设备。 是否继续？</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>请关闭虚拟机。</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>启动 QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>QEMU 会话…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>QEMU 会话</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>请先保存虚拟机更改，再配置临时会话。</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>错误 · 保存 — CPU 配置文件 / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>显卡名称 · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

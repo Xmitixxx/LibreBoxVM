@@ -15044,4 +15044,437 @@
         <translation>VirtualBox Lisansı</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Göz at…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>Katalog kullanılamaz. bir değer manuel olarak girebilirsiniz.</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>Gelişmiş — Üretici kimliği · Sistem önyükleme yapamayabilir. (kernel panic) Seç → Özgün (Yalnızca ad)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Standart</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Gelişmiş</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>Ara · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>Ara · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Seç</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>BIOS · Varsayılan</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>EFI · Varsayılan</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>İşlemci adı</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>Varsayılan · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>CPU profilleri…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>CPU profilleri</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>Üretici kimliği</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>Otomatik (Standart → Dinamik)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>Dinamik</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>Özgün (Yalnızca ad)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>Gelişmiş · Üretici kimliği (Özgün) · Dinamik → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>Üretici kimliği (Özgün)</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>Gelişmiş · %1 · Sistem önyükleme yapamayabilir. (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>Standart · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>Hafif profil · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D Kapalı</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Otomatik</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>Seç · Dosya (Mutlak yol) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>İşlemci</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>İşlemci adı · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>CPU profilleri · Gelişmiş</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>Üretici kimliği %1 — Sistem önyükleme yapamayabilir. (kernel panic)
+Sanal makineyi kapatın. Seç → Özgün (Yalnızca ad)
+Devam edilsin mi?</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>Ekran kartı adı</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · Varsayılan</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>GPU profilleri…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>SMBIOS adı, grafik denetleyicisi veya PCI kimliklerini değiştirmez.</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>GPU profilleri — Ekran kartı adı</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>QEMU oturumu — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>Anakart / Önyükleme</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Ekran</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>Diskler / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>QEMU, VM ayarlarında kaydedilen hafıza boyutunu ve işlemci sayısını kullanır.</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>Sistem, Ekran ve Depolama'dan QEMU ayarlarını önceden görüntülemek için komutu kontrol edin.</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>Seri konsol · Komut (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>Komutu denetle</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Kapat</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>QEMU başlat</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>QEMU durdur</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>QEMU durdur — Kapatıldığında değişiklikler kaybolur. Devam edilsin mi?</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>Komutu denetle · Tamamlandı (QEMU — Kapalı)</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>QEMU oturumu · Tamamlandı</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>QEMU oturumu · Kapalı</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · Sonlandır (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (Geçici oturum)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>Mimari</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Hızlandırma</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (QEMU)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>Anakart</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>Otomatik · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>Model CPU</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>Modeller QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>Mimari — Hata</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>Hata · Modeller QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>Modeller QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>CPU benzeşimi</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>Çekirdekler (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>Çekirdekler (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>Çekirdekler · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>Çekirdekler · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU · Firmware</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>Anakart · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>Çekirdek</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>İsteğe bağlı</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>Çekirdek · Parametreler</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>Hafif profil (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>Seri konsol</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>Grafik penceresi olmadan</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>Kapatıldığında değişiklikler kaybolur. Tam kopya için yeterli alan gereklidir.</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>Disk (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>Yok / Harici kalıp</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>Harici kalıp</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>İsteğe bağlı · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>Kalıp biçimi</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>ISO kalıbı</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI (CD/DVD)</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>Ekran kartı QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Varsayılan</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Yok</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>Ağ VirtIO (user)</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>Yalnızca KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>Sistemi başlatmak için uyumlu bir ARM çekirdek veya firmware seçin.</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>Seç · Disk (VM) / Harici kalıp</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI · VFIO</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — Fiziksel aygıt değiştirilebilir. Devam edilsin mi?</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>Sanal makineyi kapatın.</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>QEMU başlat…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>QEMU oturumu…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>QEMU oturumu</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>Geçici bir oturum ayarlamadan önce VM değişikliklerini kaydedin.</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>Hata · Kaydet — CPU profilleri / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>Ekran kartı adı · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

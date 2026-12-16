@@ -24612,4 +24612,437 @@ p, li { white-space: pre-wrap; }
         <translation type="obsolete">Abre o xestor de medios virtuais para seleccionar unha imaxe de disquete que montar.</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Examinar…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>Catálogo non dispoñible. Pode introducir un valor manualmente.</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>Avanzado — ID do fabricante · O sistema pode non arrancar. (kernel panic) Seleccionar → Orixinal (Só o nome)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Estándar</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Avanzado</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>Buscar · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>Buscar · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Seleccionar</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>BIOS · Predeterminado</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>EFI · Predeterminado</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>Nome do procesador</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>Predeterminado · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>Perfís de CPU…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>Perfís de CPU</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>ID do fabricante</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>Automático (Estándar → Dinámico)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>Dinámico</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>Orixinal (Só o nome)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>Avanzado · ID do fabricante (Orixinal) · Dinámico → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>ID do fabricante (Orixinal)</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>Avanzado · %1 · O sistema pode non arrancar. (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>Estándar · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>Perfil lixeiro · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D Desactivado</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automático</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>Seleccionar · Ficheiro (Ruta absoluta) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Procesador</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>Nome do procesador · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>Perfís de CPU · Avanzado</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>ID do fabricante %1 — O sistema pode non arrancar. (kernel panic)
+Apague a máquina virtual. Seleccionar → Orixinal (Só o nome)
+Continuar?</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>Nome da tarxeta gráfica</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · Predeterminado</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>Perfís de GPU…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>O nome SMBIOS non cambia o controlador gráfico nin os identificadores PCI.</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>Perfís de GPU — Nome da tarxeta gráfica</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>Sesión de QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>Placa base / Arranque</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Pantalla</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>Discos / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>QEMU usa a memoria e o número de procesadores gardados na configuración da máquina.</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>Comprobe a orde para ver as opcións de sistema, pantalla e almacenamento.</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>Consola serie · Orde (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>Comprobar a orde</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Pechar</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>Iniciar QEMU</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>Deter QEMU</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>Deter QEMU — Os cambios perderanse ao apagar. Continuar?</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>Comprobar a orde · Rematado (QEMU — Desactivado)</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>Sesión de QEMU · Rematado</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>Sesión de QEMU · Desactivado</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · Rematar (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (Sesión temporal)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>Arquitectura</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Aceleración</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (QEMU)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>Placa base</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>Automático · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>Modelo CPU</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>Modelos QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>Arquitectura — Erro</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>Erro · Modelos QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>Modelos QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>Afinidade de CPU</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>Núcleos (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>Núcleos (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>Núcleos · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>Núcleos · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU · Firmware</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>Placa base · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>Núcleo</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>Opcional</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>Núcleo · Parámetros</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>Perfil lixeiro (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>Consola serie</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>Sen xanela gráfica</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>Os cambios perderanse ao apagar. Precísase espazo para unha copia completa.</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>Disco (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>Ningunha / Imaxe externa</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>Imaxe externa</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>Opcional · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>Formato da imaxe</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>Imaxe ISO</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI (CD/DVD)</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>Tarxeta gráfica QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Predeterminado</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ningunha</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>Rede VirtIO (user)</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>Só KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>Seleccione un núcleo ou firmware ARM compatible.</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>Seleccionar · Disco (VM) / Imaxe externa</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI · VFIO</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — Pódese modificar o dispositivo físico. Continuar?</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>Apague a máquina virtual.</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>Iniciar QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>Sesión de QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>Sesión de QEMU</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>Garde os cambios da máquina antes de configurar unha sesión temporal.</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>Erro · Gardar — Perfís de CPU / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>Nome da tarxeta gráfica · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

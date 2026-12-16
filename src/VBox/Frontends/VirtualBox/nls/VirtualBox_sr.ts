@@ -28311,4 +28311,437 @@ p, li { white-space: pre-wrap; }
         <translation type="obsolete">Дефификује тајмаут (милисекунде) за аутентификацију госта.</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Прегледај…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>Каталог није доступан. Вредност можете унети ручно.</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>Напредни — ИД произвођача · Систем се можда неће покренути. (kernel panic) Изабери → Изворни (Само назив)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Стандардни</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Напредни</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>Претрага · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>Претрага · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Изабери</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>BIOS · Подразумевано</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>EFI · Подразумевано</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>Назив процесора</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>Подразумевано · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>CPU профили…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>CPU профили</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>ИД произвођача</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>Аутоматски (Стандардни → Динамички)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>Динамички</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>Изворни (Само назив)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>Напредни · ИД произвођача (Изворни) · Динамички → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>ИД произвођача (Изворни)</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>Напредни · %1 · Систем се можда неће покренути. (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>Стандардни · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>Лаки профил · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D Искљ.</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Аутоматски</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>Изабери · Датотека (Апсолутна путања) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Процесор</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>Назив процесора · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>CPU профили · Напредни</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>ИД произвођача %1 — Систем се можда неће покренути. (kernel panic)
+Искључите виртуелну машину. Изабери → Изворни (Само назив)
+Наставити?</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>Назив графичке картице</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · Подразумевано</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>GPU профили…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>Назив SMBIOS не мења графички контролер ни PCI идентификаторе.</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>GPU профили — Назив графичке картице</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>QEMU сесија — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>Матична плоча / Покретање</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Екран</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>Дискови / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>QEMU користи количину меморије и број процесора из подешавања виртуелне машине.</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>Проверите наредбу за преглед подешавања система, екрана и складишта.</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>Серијска конзола · Наредба (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>Провери наредбу</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Затвори</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>Покрени QEMU</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>Заустави QEMU</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>Заустави QEMU — Измене се губе при искључивању. Наставити?</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>Провери наредбу · Завршено (QEMU — Искљ.)</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>QEMU сесија · Завршено</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>QEMU сесија · Искљ.</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · Заврши (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (Привремена сесија)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>Архитектура</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Убрзање</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (QEMU)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>Матична плоча</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>Аутоматски · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>Модел CPU</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>Модели QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>Архитектура — Грешка</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>Грешка · Модели QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>Модели QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>Афинитет процесора</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>Језгра (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>Језгра (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>Језгра · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>Језгра · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU · Firmware</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>Матична плоча · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>Језгро</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>Опционо</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>Језгро · Параметри</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>Лаки профил (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>Серијска конзола</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>Без графичког прозора</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>Измене се губе при искључивању. Потребан је простор за потпуну копију.</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>Диск (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>Ништа / Спољна слика</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>Спољна слика</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>Опционо · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>Формат слике</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>ISO слика</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI (CD/DVD)</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>Графичка картица QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Подразумевано</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ништа</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>Мрежа VirtIO (user)</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>Само KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>Изаберите компатибилно ARM језгро или фирмвер.</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>Изабери · Диск (VM) / Спољна слика</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI · VFIO</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — Физички уређај може бити измењен. Наставити?</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>Искључите виртуелну машину.</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>Покрени QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>QEMU сесија…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>QEMU сесија</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>Сачувајте измене пре подешавања привремене сесије.</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>Грешка · Сачувај — CPU профили / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>Назив графичке картице · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

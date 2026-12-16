@@ -31792,4 +31792,437 @@ konkrečių nuostatų, matysite paaiškinimus&lt;i&gt;.</translation>
         <translation type="obsolete">USB filtro detalės</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Naršyti…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>Katalogas nepasiekiamas. Reikšmę galite įvesti rankiniu būdu.</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>Išplėstiniai — Gamintojo ID · Sistema gali nepasileisti. (kernel panic) Pasirinkti → Pradinis (Tik pavadinimas)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Standartiniai</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Išplėstiniai</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>Ieškoti · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>Ieškoti · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Pasirinkti</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>BIOS · Numatytoji</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>EFI · Numatytoji</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>Procesoriaus pavadinimas</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>Numatytoji · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>CPU profiliai…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>CPU profiliai</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>Gamintojo ID</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>Automatinis (Standartiniai → Dinaminis)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>Dinaminis</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>Pradinis (Tik pavadinimas)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>Išplėstiniai · Gamintojo ID (Pradinis) · Dinaminis → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>Gamintojo ID (Pradinis)</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>Išplėstiniai · %1 · Sistema gali nepasileisti. (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>Standartiniai · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>Lengvas profilis · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D Išjungta</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatinis</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>Pasirinkti · Failas (Absoliutusis kelias) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Procesorius</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>Procesoriaus pavadinimas · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>CPU profiliai · Išplėstiniai</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>Gamintojo ID %1 — Sistema gali nepasileisti. (kernel panic)
+Išjunkite virtualiąją mašiną. Pasirinkti → Pradinis (Tik pavadinimas)
+Tęsti?</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>Vaizdo plokštės pavadinimas</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · Numatytoji</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>GPU profiliai…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>SMBIOS pavadinimas nekeičia grafikos valdiklio ar PCI identifikatorių.</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>GPU profiliai — Vaizdo plokštės pavadinimas</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>QEMU seansas — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>Pagrindinė plokštė / Paleidimas</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Ekranas</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>Diskai / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>QEMU naudoja virtualiosios mašinos nustatymuose įrašytą atminties dydį ir procesorių skaičių.</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>Patikrinkite komandą, kad peržiūrėtumėte sistemos, ekrano ir saugyklos nustatymus.</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>Nuoseklioji konsolė · Komanda (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>Tikrinti komandą</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Užverti</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>Paleisti QEMU</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>Stabdyti QEMU</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>Stabdyti QEMU — Išjungus pakeitimai bus prarasti. Tęsti?</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>Tikrinti komandą · Baigta (QEMU — Išjungta)</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>QEMU seansas · Baigta</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>QEMU seansas · Išjungta</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · Baigti (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (Laikinas seansas)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>Architektūra</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Spartinimas</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (QEMU)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>Pagrindinė plokštė</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>Automatinis · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>Modelis CPU</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>Modeliai QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>Architektūra — Klaida</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>Klaida · Modeliai QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>Modeliai QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>CPU priskyrimas</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>Branduoliai (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>Branduoliai (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>Branduoliai · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>Branduoliai · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU · Firmware</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>Pagrindinė plokštė · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>Branduolys</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>Nebūtina</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>Branduolys · Parametrai</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>Lengvas profilis (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>Nuoseklioji konsolė</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>Be grafinio lango</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>Išjungus pakeitimai bus prarasti. Reikia vietos visai kopijai.</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>Diskas (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>Nėra / Išorinis atvaizdis</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>Išorinis atvaizdis</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>Nebūtina · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>Atvaizdžio formatas</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>ISO atvaizdis</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI (CD/DVD)</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>Vaizdo plokštė QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Numatytoji</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Nėra</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>Tinklas VirtIO (user)</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>Tik KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>Pasirinkite suderinamą ARM branduolį arba programinę aparatinę įrangą.</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>Pasirinkti · Diskas (VM) / Išorinis atvaizdis</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI · VFIO</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — Fizinis įrenginys gali būti pakeistas. Tęsti?</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>Išjunkite virtualiąją mašiną.</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>Paleisti QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>QEMU seansas…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>QEMU seansas</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>Prieš konfigūruodami laikiną seansą įrašykite pakeitimus.</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>Klaida · Įrašyti — CPU profiliai / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>Vaizdo plokštės pavadinimas · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

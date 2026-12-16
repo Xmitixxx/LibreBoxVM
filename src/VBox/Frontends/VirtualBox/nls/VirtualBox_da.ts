@@ -23952,4 +23952,437 @@
         <translation type="vanished">Ingen understøttede enheder forbundet til værtsmaskinen</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>Gennemse…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>Katalog ikke tilgængelig. Du kan indtaste en værdi manuelt.</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>Avanceret — Producent-id · Systemet kan muligvis ikke starte. (kernel panic) Vælg → Oprindelig (Kun navn)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Avanceret</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>Søg · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>Søg · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Vælg</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>BIOS · Standard</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>EFI · Standard</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>Processornavn</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>Standard · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>CPU-profiler…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>CPU-profiler</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>Producent-id</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>Automatisk (Standard → Dynamisk)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>Dynamisk</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>Oprindelig (Kun navn)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>Avanceret · Producent-id (Oprindelig) · Dynamisk → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>Producent-id (Oprindelig)</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>Avanceret · %1 · Systemet kan muligvis ikke starte. (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>Standard · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>Let profil · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D Fra</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatisk</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>Vælg · Fil (Absolut sti) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>Processor</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>Processornavn · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>CPU-profiler · Avanceret</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>Producent-id %1 — Systemet kan muligvis ikke starte. (kernel panic)
+Sluk den virtuelle maskine. Vælg → Oprindelig (Kun navn)
+Fortsæt?</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>Grafikkortets navn</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · Standard</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>GPU-profiler…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>SMBIOS-navnet ændrer ikke grafikkontrolleren eller PCI-ID'erne.</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>GPU-profiler — Grafikkortets navn</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>QEMU-session — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>Bundkort / Opstart</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Skærm</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>Diske / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>QEMU bruger hukommelsen og antallet af processorer fra maskinens indstillinger.</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>Kontrollér kommandoen for at se indstillinger for system, skærm og lager.</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>Seriel konsol · Kommando (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>Kontrollér kommando</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Luk</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>Start QEMU</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>Stop QEMU</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>Stop QEMU — Ændringer går tabt ved nedlukning. Fortsæt?</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>Kontrollér kommando · Fuldført (QEMU — Fra)</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>QEMU-session · Fuldført</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>QEMU-session · Fra</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · Afslut (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (Midlertidig session)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>Arkitektur</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>Acceleration</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (QEMU)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>Bundkort</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>Automatisk · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>Model CPU</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>Modeller QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>Arkitektur — Fejl</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>Fejl · Modeller QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>Modeller QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>CPU-tilknytning</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>Kerner (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>Kerner (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>Kerner · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>Kerner · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU · Firmware</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>Bundkort · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>Kerne</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>Valgfrit</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>Kerne · Parametre</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>Let profil (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>Seriel konsol</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>Uden grafisk vindue</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>Ændringer går tabt ved nedlukning. Der kræves plads til en fuld kopi.</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>Disk (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>Ingen / Eksternt diskaftryk</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>Eksternt diskaftryk</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>Valgfrit · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>Aftryksformat</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>ISO-aftryk</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI (CD/DVD)</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>Grafikkort QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ingen</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>Netværk VirtIO (user)</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>Kun KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>Vælg en kompatibel ARM kernel eller firmware til at starte systemet.</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>Vælg · Disk (VM) / Eksternt diskaftryk</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI · VFIO</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — Den fysiske enhed kan blive ændret. Fortsæt?</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>Sluk den virtuelle maskine.</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>Start QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>QEMU-session…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>QEMU-session</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>Gem ændringerne, før du konfigurerer en midlertidig session.</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>Fejl · Gem — CPU-profiler / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>Grafikkortets navn · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

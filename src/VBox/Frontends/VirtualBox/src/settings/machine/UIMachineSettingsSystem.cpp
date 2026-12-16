@@ -989,7 +989,7 @@ bool UIMachineSettingsSystem::saveData()
         {
             fSuccess = m_pCache->data().m_overrides.save(m_machine, m_pCache->base().m_overrides);
             if (!fSuccess)
-                notifyOperationProgressError(tr("Impossible d’enregistrer le profil CPU ou les ROM."));
+                notifyOperationProgressError(UIHardwareOptions::tr("Failed to save the CPU profile or ROMs."));
         }
     }
     /* Return result: */

@@ -19743,4 +19743,437 @@
         <translation type="obsolete">לא זמין</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>עיון…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>הקטלוג אינו זמין. אפשר להזין ערך ידנית.</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>מתקדם — מזהה יצרן · ייתכן שהמערכת לא תאתחל. (kernel panic) בחירה → מקורי (שם בלבד)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>רגיל</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>מתקדם</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>חיפוש · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>חיפוש · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>בחירה</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>BIOS · ברירת מחדל</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>EFI · ברירת מחדל</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>שם המעבד</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>ברירת מחדל · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>פרופילי CPU…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>פרופילי CPU</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>מזהה יצרן</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>אוטומטי (רגיל → דינמי)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>דינמי</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>מקורי (שם בלבד)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>מתקדם · מזהה יצרן (מקורי) · דינמי → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>מזהה יצרן (מקורי)</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>מתקדם · %1 · ייתכן שהמערכת לא תאתחל. (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>רגיל · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>פרופיל קל · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D כבוי</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>אוטומטי</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>קושחה</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>בחירה · קובץ (נתיב מוחלט) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>מעבד</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>שם המעבד · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>פרופילי CPU · מתקדם</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>מזהה יצרן %1 — ייתכן שהמערכת לא תאתחל. (kernel panic)
+יש לכבות את המכונה הווירטואלית. בחירה → מקורי (שם בלבד)
+להמשיך?</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>שם כרטיס המסך</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · ברירת מחדל</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>פרופילי GPU…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>שם SMBIOS אינו משנה את הבקר הגרפי או את מזהי PCI.</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>פרופילי GPU — שם כרטיס המסך</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>הפעלת QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>לוח אם / אתחול</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>תצוגה</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>דיסקים / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>מערכת QEMU משתמשת בגודל הזיכרון ובמספר המעבדים שנשמרו בהגדרות המכונה.</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>יש לבדוק את הפקודה כדי לראות את הגדרות המערכת, התצוגה והאחסון.</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>מסוף טורי · פקודה (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>בדיקת הפקודה</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>סגירה</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>הפעלת QEMU</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>עצירת QEMU</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>עצירת QEMU — השינויים יאבדו בכיבוי. להמשיך?</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>בדיקת הפקודה · הושלם (QEMU — כבוי)</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>הפעלת QEMU · הושלם</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>הפעלת QEMU · כבוי</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · סיום (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (הפעלה זמנית)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>ארכיטקטורה</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>האצה</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (QEMU)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>לוח אם</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>אוטומטי · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>דגם CPU</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>דגמים QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>ארכיטקטורה — שגיאה</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>שגיאה · דגמים QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>דגמים QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>זיקת מעבד</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>ליבות (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>ליבות (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>ליבות · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>ליבות · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU · קושחה</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>לוח אם · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>ליבה</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>רשות</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>ליבה · פרמטרים</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>פרופיל קל (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>מסוף טורי</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>ללא חלון גרפי</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>השינויים יאבדו בכיבוי. נדרש מקום לעותק מלא.</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>דיסק (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>ללא / דמות חיצונית</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>דמות חיצונית</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>רשות · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>תבנית הדמות</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>דמות ISO</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI (CD/DVD)</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>כרטיס מסך QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>ברירת מחדל</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>ללא</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>רשת VirtIO (user)</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>רק KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>יש לבחור ליבה או קושחה תואמת ARM.</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>בחירה · דיסק (VM) / דמות חיצונית</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI · VFIO</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — ייתכן שההתקן הפיזי ישתנה. להמשיך?</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>יש לכבות את המכונה הווירטואלית.</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>הפעלת QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>הפעלת QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>הפעלת QEMU</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>יש לשמור את השינויים במכונה לפני הגדרת הפעלה זמנית.</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>שגיאה · שמירה — פרופילי CPU / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>שם כרטיס המסך · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>

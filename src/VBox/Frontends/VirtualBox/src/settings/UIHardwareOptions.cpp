@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 #include "UIHardwareOptions.h"
+#include "UITranslationEventListener.h"
 #include "CMachine.h"
 #include "CFirmwareSettings.h"
 #include "CMedium.h"
@@ -63,27 +64,71 @@ static QString readBrand(CPlatformX86 cpu)
     return QString::fromLatin1(bytes);
 }
 
-static QLineEdit *addField(QFormLayout *pForm, const QString &strName, const QString &strHint, bool fFile = false)
+/** Update only UI text on a language change, keeping edits and selected IDs intact. */
+template<typename Callback>
+static void translateWith(QObject *pOwner, Callback callback)
+{
+    callback();
+    QObject::connect(&translationEventListener(), &UITranslationEventListener::sigRetranslateUI, pOwner, callback);
+}
+
+static QLabel *fieldLabel(QWidget *pField, const char *pszName, const char *pszHint = nullptr)
+{
+    QLabel *pLabel = new QLabel;
+    pLabel->setBuddy(pField);
+    translateWith(pField, [pField, pLabel, pszName, pszHint]()
+    {
+        const QString name = UIHardwareOptions::tr(pszName);
+        pLabel->setText(name);
+        pField->setAccessibleName(name);
+        if (pszHint)
+            qobject_cast<QLineEdit *>(pField)->setPlaceholderText(UIHardwareOptions::tr(pszHint));
+    });
+    return pLabel;
+}
+
+static void translateItem(QComboBox *pCombo, int iIndex, const char *pszText)
+{
+    translateWith(pCombo, [pCombo, iIndex, pszText]()
+    {
+        const bool custom = pCombo->isEditable() && pCombo->currentText() != pCombo->itemText(pCombo->currentIndex());
+        const QString text = pCombo->currentText();
+        pCombo->setItemText(iIndex, UIHardwareOptions::tr(pszText));
+        if (custom && pCombo->currentText() != text)
+            pCombo->setEditText(text);
+    });
+}
+
+static void addItem(QComboBox *pCombo, const char *pszText, const QString &value)
+{
+    pCombo->addItem(QString(), value);
+    translateItem(pCombo, pCombo->count() - 1, pszText);
+}
+
+static QLineEdit *addField(QFormLayout *pForm, const char *strName, const char *strHint, bool fFile = false)
 {
     QLineEdit *pEdit = new QLineEdit;
-    pEdit->setAccessibleName(strName);
+    QLabel *pLabel = fieldLabel(pEdit, strName, strHint);
     pEdit->setClearButtonEnabled(true);
-    pEdit->setPlaceholderText(strHint);
     if (!fFile)
-        pForm->addRow(strName, pEdit);
+        pForm->addRow(pLabel, pEdit);
     else
     {
         QHBoxLayout *pLine = new QHBoxLayout;
         pLine->addWidget(pEdit);
-        QPushButton *pBrowse = new QPushButton(QObject::tr("Parcourir…"));
+        QPushButton *pBrowse = new QPushButton;
+        translateWith(pBrowse, [pBrowse]()
+        {
+            pBrowse->setText(UIHardwareOptions::tr("Browse…"));
+        });
         pLine->addWidget(pBrowse);
         QObject::connect(pBrowse, &QPushButton::clicked, pEdit, [pEdit, strName]()
         {
-            const QString strPath = QFileDialog::getOpenFileName(pEdit, strName, pEdit->text());
+            const QString strPath = QFileDialog::getOpenFileName(pEdit, UIHardwareOptions::tr(strName), pEdit->text());
             if (!strPath.isEmpty())
                 pEdit->setText(strPath);
         });
-        pForm->addRow(strName, pLine);
+        pForm->addRow(pLabel, pLine);
     }
     return pEdit;
 }
@@ -111,26 +156,33 @@ static QString vendorFor(const QString &name, bool &fAdvanced)
 }
 
 /** Filter names without changing the editable field until accepted. */
-static bool chooseModel(QLineEdit *pEdit, const QString &strTitle, const QStringList &models, bool fGpu, bool fProfiles = false)
+static bool chooseModel(QLineEdit *pEdit, const QStringList &models, bool fGpu, bool fProfiles = false,
+                        const QString &arch = QString())
 {
+    auto title = [&]()
+    {
+        if (fGpu)
+            return UIHardwareOptions::tr("GPU profiles — Graphics card name");
+        if (fProfiles)
+            return UIHardwareOptions::tr("CPU profiles");
+        return UIHardwareOptions::tr("QEMU models — %1").arg(arch);
+    };
     if (models.isEmpty())
     {
-        QMessageBox::warning(pEdit, strTitle, QObject::tr("Catalogue indisponible. Vous pouvez saisir une valeur manuellement."));
+        QMessageBox::warning(pEdit, title(), UIHardwareOptions::tr("Catalog unavailable. You can enter a value manually."));
         return false;
     }
     QDialog dialog(pEdit->window());
-    dialog.setWindowTitle(strTitle);
     dialog.resize(690, 480);
     QVBoxLayout layout(&dialog);
     QTabBar categories;
-    QLabel warning(QObject::tr("Avancé — Un Vendor ID inhabituel peut provoquer un kernel panic. "
-                               "Choisissez « D’origine » pour garder uniquement le nom du CPU."));
+    QLabel warning;
     warning.setWordWrap(true);
     QStringList standard, advanced;
     if (fProfiles)
     {
-        categories.addTab(QObject::tr("Standard"));
-        categories.addTab(QObject::tr("Avancé"));
+        categories.addTab(QString());
+        categories.addTab(QString());
         layout.addWidget(&categories);
         layout.addWidget(&warning);
         for (const QString &model : models)
@@ -143,8 +195,6 @@ static bool chooseModel(QLineEdit *pEdit, const QString &strTitle, const QString
     }
     QLineEdit search;
     search.setClearButtonEnabled(true);
-    search.setPlaceholderText(fGpu ? QObject::tr("Rechercher un GPU…")
-                                   : QObject::tr("Rechercher un processeur…"));
     layout.addWidget(&search);
     QLabel count;
     layout.addWidget(&count);
@@ -160,12 +210,26 @@ static bool chooseModel(QLineEdit *pEdit, const QString &strTitle, const QString
     QDialogButtonBox buttons(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
     layout.addWidget(&buttons);
     QPushButton *pOk = buttons.button(QDialogButtonBox::Ok);
-    pOk->setText(QObject::tr("Choisir"));
+    translateWith(&dialog, [&]()
+    {
+        dialog.setWindowTitle(title());
+        if (fProfiles)
+        {
+            categories.setTabText(0, UIHardwareOptions::tr("Standard"));
+            categories.setTabText(1, UIHardwareOptions::tr("Advanced"));
+            warning.setText(UIHardwareOptions::tr("Advanced — An unusual vendor ID can cause a kernel panic. "
+                                                  "Select Original to change only the CPU name."));
+        }
+        search.setPlaceholderText(fGpu ? UIHardwareOptions::tr("Search for a GPU…")
+                                       : UIHardwareOptions::tr("Search for a processor…"));
+        count.setText(UIHardwareOptions::tr("%1 of %2").arg(filter.rowCount()).arg(source.rowCount()));
+        pOk->setText(UIHardwareOptions::tr("Select"));
+    });
     pOk->setDefault(true);
     auto refresh = [&]()
     {
         filter.setFilterFixedString(search.text().trimmed());
-        count.setText(QObject::tr("%1 résultat(s) sur %2").arg(filter.rowCount()).arg(source.rowCount()));
+        count.setText(UIHardwareOptions::tr("%1 of %2").arg(filter.rowCount()).arg(source.rowCount()));
         list.setCurrentIndex(filter.index(0, 0));
         pOk->setEnabled(filter.rowCount() > 0);
     };
@@ -195,26 +259,27 @@ static bool chooseModel(QLineEdit *pEdit, const QString &strTitle, const QString
     return false;
 }
 
-static QLineEdit *addModelField(QFormLayout *pForm, const QString &strName, const QString &strHint,
-                                const QString &strButton, QPushButton *&pButton)
+static QLineEdit *addModelField(QFormLayout *pForm, const char *strName, const char *strHint,
+                                const char *strButton, QPushButton *&pButton)
 {
     QLineEdit *pEdit = new QLineEdit;
     pEdit->setClearButtonEnabled(true);
-    pEdit->setAccessibleName(strName);
-    pEdit->setPlaceholderText(strHint);
+    QLabel *pLabel = fieldLabel(pEdit, strName, strHint);
     QHBoxLayout *pRow = new QHBoxLayout;
     pRow->addWidget(pEdit);
-    pButton = new QPushButton(strButton);
+    pButton = new QPushButton;
+    translateWith(pButton, [pButton, strButton]() { pButton->setText(UIHardwareOptions::tr(strButton)); });
     pRow->addWidget(pButton);
-    pForm->addRow(strName, pRow);
+    pForm->addRow(pLabel, pRow);
     return pEdit;
 }
 
-static QComboBox *addChoice(QFormLayout *pForm, const QString &strName, const QStringList &items)
+static QComboBox *addChoice(QFormLayout *pForm, const char *strName, const QStringList &items)
 {
     QComboBox *pCombo = new QComboBox;
+    QLabel *pLabel = fieldLabel(pCombo, strName);
     pCombo->addItems(items);
-    pForm->addRow(strName, pCombo);
+    pForm->addRow(pLabel, pCombo);
     return pCombo;
 }
 
@@ -284,20 +349,29 @@ UIProcessorOptions::UIProcessorOptions(QWidget *pParent, QWidget *pBoard)
     : QWidget(pParent)
 {
     QFormLayout *pBoot = newForm(pBoard);
-    m_pFirmware = addChoice(pBoot, tr("Version UEFI"), {});
-    m_pBios = addField(pBoot, tr("ROM BIOS"), tr("BIOS intégré"), true);
-    m_pEfi = addField(pBoot, tr("ROM EFI"), tr("EFI intégré"), true);
+    m_pFirmware = addChoice(pBoot, QT_TRANSLATE_NOOP("UIHardwareOptions", "UEFI version"), {});
+    connect(&translationEventListener(), &UITranslationEventListener::sigRetranslateUI, this, [this]()
+    {
+        const int index = m_pFirmware->currentIndex();
+        populateFirmware();
+        m_pFirmware->setCurrentIndex(index);
+    });
+    m_pBios = addField(pBoot, QT_TRANSLATE_NOOP("UIHardwareOptions", "BIOS ROM"),
+                       QT_TRANSLATE_NOOP("UIHardwareOptions", "Built-in BIOS"), true);
+    m_pEfi = addField(pBoot, QT_TRANSLATE_NOOP("UIHardwareOptions", "EFI ROM"),
+                      QT_TRANSLATE_NOOP("UIHardwareOptions", "Built-in EFI"), true);
     QVBoxLayout *pLayout = new QVBoxLayout(this);
     pLayout->setContentsMargins(0, 0, 0, 0);
     m_pIdentity = new QWidget;
     pLayout->addWidget(m_pIdentity);
     QFormLayout *pCpu = newForm(m_pIdentity);
     QPushButton *pChooseCpu;
-    m_pBrand = addModelField(pCpu, tr("Nom du processeur"), tr("Par défaut · 48 caractères ASCII maximum"),
-                             tr("Profils CPU…"), pChooseCpu);
+    m_pBrand = addModelField(pCpu, QT_TRANSLATE_NOOP("UIHardwareOptions", "Processor name"),
+                             QT_TRANSLATE_NOOP("UIHardwareOptions", "Default · Up to 48 ASCII characters"),
+                             QT_TRANSLATE_NOOP("UIHardwareOptions", "CPU profiles…"), pChooseCpu);
     connect(pChooseCpu, &QPushButton::clicked, this, [this]()
     {
-        if (chooseModel(m_pBrand, tr("Profils CPU"), readModels("cpu-models.txt"), false, true)
+        if (chooseModel(m_pBrand, readModels("cpu-models.txt"), false, true)
             && m_pVendorMode->currentIndex() == 0)
         {
             bool fAdvanced;
@@ -307,10 +381,10 @@ UIProcessorOptions::UIProcessorOptions(QWidget *pParent, QWidget *pBoard)
         }
     });
     m_pBrand->setMaxLength(48);
-    m_pVendorMode = addChoice(pCpu, tr("Vendor ID"), {});
-    m_pVendorMode->addItem(tr("Automatique (dynamique pour les profils standard)"), "");
-    m_pVendorMode->addItem(tr("Dynamique"), "dynamic");
-    m_pVendorMode->addItem(tr("D’origine (nom uniquement)"), "original");
+    m_pVendorMode = addChoice(pCpu, QT_TRANSLATE_NOOP("UIHardwareOptions", "Vendor ID"), {});
+    addItem(m_pVendorMode, QT_TRANSLATE_NOOP("UIHardwareOptions", "Automatic (dynamic for standard profiles)"), "");
+    addItem(m_pVendorMode, QT_TRANSLATE_NOOP("UIHardwareOptions", "Dynamic"), "dynamic");
+    addItem(m_pVendorMode, QT_TRANSLATE_NOOP("UIHardwareOptions", "Original (name only)"), "original");
     QLabel *pVendor = new QLabel;
     pVendor->setWordWrap(true);
     pCpu->addRow(QString(), pVendor);
@@ -321,17 +395,32 @@ UIProcessorOptions::UIProcessorOptions(QWidget *pParent, QWidget *pBoard)
         const int mode = m_pVendorMode->currentIndex();
         if (vendor.isEmpty() || mode == 2 || (mode == 0 && fAdvanced))
             pVendor->setText(mode == 0 && fAdvanced && !vendor.isEmpty()
-                ? tr("Avancé · Fabricant d’origine conservé. Sélectionnez Dynamique pour utiliser %1.").arg(vendor)
-                : tr("Fabricant d’origine conservé."));
+                ? UIHardwareOptions::tr("Advanced · Original vendor retained. Select Dynamic to use %1.").arg(vendor)
+                : UIHardwareOptions::tr("Original vendor retained."));
         else
-            pVendor->setText(fAdvanced ? tr("Avancé · %1 · Risque de kernel panic.").arg(vendor)
-                                       : tr("Standard · %1").arg(vendor));
+            pVendor->setText(fAdvanced ? UIHardwareOptions::tr("Advanced · %1 · Risk of kernel panic.").arg(vendor)
+                                       : UIHardwareOptions::tr("Standard · %1").arg(vendor));
     };
     connect(m_pBrand, &QLineEdit::textChanged, this, updateVendor);
     connect(m_pVendorMode, &QComboBox::currentIndexChanged, this, updateVendor);
-    updateVendor();
-    m_pLean = new QPushButton(tr("Profil léger · 1 CPU, 512 Mio, 16 Mio vidéo, sans 3D"));
+    translateWith(this, updateVendor);
+    m_pLean = new QPushButton;
+    translateWith(m_pLean, [this]()
+    {
+        m_pLean->setText(UIHardwareOptions::tr("Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off"));
+    });
     pLayout->addWidget(m_pLean, 0, Qt::AlignLeft);
+}
+
+void UIProcessorOptions::populateFirmware()
+{
+    m_pFirmware->clear();
+    m_pFirmware->addItem(UIHardwareOptions::tr("Automatic"), KFirmwareType_EFI);
+    if (m_fX86)
+        m_pFirmware->addItem(UIHardwareOptions::tr("32-bit"), KFirmwareType_EFI32);
+    m_pFirmware->addItem(UIHardwareOptions::tr("64-bit"), KFirmwareType_EFI64);
+    if (m_fX86)
+        m_pFirmware->addItem(UIHardwareOptions::tr("32-bit and 64-bit"), KFirmwareType_EFIDUAL);
 }
 
 void UIProcessorOptions::enableEfi(bool enabled)
@@ -343,13 +432,7 @@ void UIProcessorOptions::setValues(const UISystemOverrides &data)
 {
     m_fX86 = data.x86;
     m_pIdentity->setVisible(data.x86);
-    m_pFirmware->clear();
-    m_pFirmware->addItem(tr("Automatique"), KFirmwareType_EFI);
-    if (data.x86)
-        m_pFirmware->addItem("32 bits", KFirmwareType_EFI32);
-    m_pFirmware->addItem("64 bits", KFirmwareType_EFI64);
-    if (data.x86)
-        m_pFirmware->addItem("32 + 64 bits", KFirmwareType_EFIDUAL);
+    populateFirmware();
     m_pFirmware->setCurrentIndex(qMax(0, m_pFirmware->findData(data.firmware)));
     qobject_cast<QFormLayout *>(m_pBios->parentWidget()->layout())->setRowVisible(1, data.x86);
     m_pBios->setText(data.bios);
@@ -381,12 +464,12 @@ bool UIProcessorOptions::confirmChanges(const UISystemOverrides &old) const
     for (const QString &path : changes)
         if (!path.isEmpty() && (!QDir::isAbsolutePath(path) || !QFileInfo(path).isFile()))
         {
-            QMessageBox::warning(window(), tr("Firmware"), tr("Choisissez un fichier existant avec un chemin absolu. %1").arg(path));
+            QMessageBox::warning(window(), UIHardwareOptions::tr("Firmware"), UIHardwareOptions::tr("Select an existing file using an absolute path. %1").arg(path));
             return false;
         }
     if (!QRegularExpression("^[ -~]{0,48}\\z").match(data.brand).hasMatch())
     {
-        QMessageBox::warning(window(), tr("Processeur"), tr("Utilisez des caractères ASCII imprimables pour le nom du CPU."));
+        QMessageBox::warning(window(), UIHardwareOptions::tr("Processor"), UIHardwareOptions::tr("Use printable ASCII characters for the CPU name."));
         return false;
     }
     if (data.vendorMode == "dynamic" && (data.brand != old.brand || data.vendorMode != old.vendorMode))
@@ -394,9 +477,9 @@ bool UIProcessorOptions::confirmChanges(const UISystemOverrides &old) const
         bool fAdvanced;
         const QString vendor = vendorFor(data.brand, fAdvanced);
         if (fAdvanced && !vendor.isEmpty())
-            return QMessageBox::warning(window(), tr("Profil CPU avancé"),
-                tr("Utiliser le Vendor ID %1 peut empêcher le démarrage (kernel panic). "
-                   "Pour revenir en arrière, éteignez la VM et sélectionnez « D’origine ». Continuer ?").arg(vendor),
+            return QMessageBox::warning(window(), UIHardwareOptions::tr("Advanced CPU profile"),
+                UIHardwareOptions::tr("Using vendor ID %1 may prevent the system from booting (kernel panic). "
+                                      "To undo this change, power off the VM and select Original. Continue?").arg(vendor),
                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
     }
     return true;
@@ -436,16 +519,21 @@ QString UIHardwareOptions::gpuName(CMachine &machine, bool &fLegacy)
 QLineEdit *UIHardwareOptions::addGpuEditor(QWidget *pParent)
 {
     QPushButton *pChoose;
-    QLineEdit *pGpu = addModelField(newForm(pParent), QObject::tr("Nom de la carte graphique"), QObject::tr("Nom SMBIOS par défaut"),
-                                    QObject::tr("Profils GPU…"), pChoose);
-    pGpu->setToolTip(QObject::tr("Le nom SMBIOS ne change ni le contrôleur graphique ni les identifiants PCI."));
+    QLineEdit *pGpu = addModelField(newForm(pParent),
+                                    QT_TRANSLATE_NOOP("UIHardwareOptions", "Graphics card name"),
+                                    QT_TRANSLATE_NOOP("UIHardwareOptions", "Default SMBIOS name"),
+                                    QT_TRANSLATE_NOOP("UIHardwareOptions", "GPU profiles…"), pChoose);
+    translateWith(pGpu, [pGpu]()
+    {
+        pGpu->setToolTip(UIHardwareOptions::tr("The SMBIOS name does not change the graphics controller or PCI IDs."));
+    });
     QObject::connect(pChoose, &QPushButton::clicked, pGpu, [pGpu]()
     {
         QStringList models;
         for (const QString &line : readModels("gpu-models.txt"))
             models << line.mid(10);
         models.removeDuplicates();
-        chooseModel(pGpu, QObject::tr("Profils GPU — nom de la carte graphique"), models, true);
+        chooseModel(pGpu, models, true);
     });
     return pGpu;
 }
@@ -460,22 +548,39 @@ public:
                        QWidget *pScreen, QWidget *pStorage)
         : QDialog(pParent), m_machine(machine), m_strId(machine.GetId().toString(QUuid::WithoutBraces))
     {
-        setWindowTitle(tr("Session QEMU — %1").arg(machine.GetName()));
+        translateWith(this, [this, name = machine.GetName()]()
+        {
+            setWindowTitle(UIHardwareOptions::tr("QEMU session — %1").arg(name));
+        });
         resize(700, 330);
         QVBoxLayout *pLayout = new QVBoxLayout(this);
-        prepareEmulation(section(pBoard, tr("Carte mère et démarrage")), section(pProcessor, tr("Processeur")),
-                         section(pScreen, tr("Affichage")), section(pStorage, tr("Disques et VirtIO")));
-        pLayout->addWidget(new QLabel(tr("QEMU utilise la mémoire et le nombre de processeurs enregistrés dans la VM.")));
+        prepareEmulation(section(pBoard, QT_TRANSLATE_NOOP("UIHardwareOptions", "Motherboard and boot")),
+                         section(pProcessor, QT_TRANSLATE_NOOP("UIHardwareOptions", "Processor")),
+                         section(pScreen, QT_TRANSLATE_NOOP("UIHardwareOptions", "Display")),
+                         section(pStorage, QT_TRANSLATE_NOOP("UIHardwareOptions", "Disks and VirtIO")));
+        QLabel *pInfo = new QLabel;
+        translateWith(pInfo, [pInfo]()
+        {
+            pInfo->setText(UIHardwareOptions::tr("QEMU uses the memory size and processor count saved in the VM settings."));
+        });
+        pInfo->setWordWrap(true);
+        pLayout->addWidget(pInfo);
         pLayout->addWidget(m_pNet);
         pLayout->addWidget(m_pSerial);
         m_pOutput = new QPlainTextEdit;
         m_pOutput->setReadOnly(true);
         m_pOutput->setMaximumBlockCount(1000);
         m_pOutput->setMinimumHeight(140);
-        m_pOutput->setPlaceholderText(tr("Vérifiez la commande pour prévisualiser les réglages QEMU de Système, Affichage et Stockage."));
+        translateWith(m_pOutput, [this]()
+        {
+            m_pOutput->setPlaceholderText(UIHardwareOptions::tr("Check the command to preview QEMU settings from System, Display and Storage."));
+        });
         pLayout->addWidget(m_pOutput);
         m_pInput = new QLineEdit;
-        m_pInput->setPlaceholderText(tr("Commande série — Entrée pour envoyer"));
+        translateWith(m_pInput, [this]()
+        {
+            m_pInput->setPlaceholderText(UIHardwareOptions::tr("Serial command — Press Enter to send"));
+        });
         m_pInput->hide();
         pLayout->addWidget(m_pInput);
         connect(m_pInput, &QLineEdit::returnPressed, this, [this]()
@@ -486,9 +591,17 @@ public:
 
         QHBoxLayout *pButtons = new QHBoxLayout;
         pLayout->addLayout(pButtons);
-        m_pPreview = new QPushButton(tr("Vérifier la commande"));
-        m_pClose = new QPushButton(tr("Fermer"));
-        m_pRun = new QPushButton(tr("Démarrer QEMU"));
+        m_pPreview = new QPushButton;
+        translateWith(m_pPreview, [this]()
+        {
+            m_pPreview->setText(UIHardwareOptions::tr("Check command"));
+        });
+        m_pClose = new QPushButton;
+        translateWith(m_pClose, [this]()
+        {
+            m_pClose->setText(UIHardwareOptions::tr("Close"));
+        });
+        m_pRun = new QPushButton;
         pButtons->addWidget(m_pPreview);
         pButtons->addStretch();
         pButtons->addWidget(m_pClose);
@@ -501,8 +614,8 @@ public:
         {
             if (m_process.state() == QProcess::NotRunning)
                 launch(false);
-            else if (QMessageBox::question(this, tr("Arrêter QEMU"),
-                                           tr("Forcer l’arrêt de la session et perdre ses écritures temporaires ?"),
+            else if (QMessageBox::question(this, UIHardwareOptions::tr("Stop QEMU"),
+                                           UIHardwareOptions::tr("Force the session to stop and discard temporary writes?"),
                                            QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes)
                 m_process.terminate();
         });
@@ -524,15 +637,15 @@ public:
         {
             if (iCode == 0 && enmStatus == QProcess::NormalExit)
             {
-                m_pOutput->appendPlainText(m_fChecking ? tr("Commande vérifiée. Aucun démarrage effectué.") : tr("Session terminée."));
+                m_pOutput->appendPlainText(m_fChecking ? UIHardwareOptions::tr("Command checked. No machine was started.") : UIHardwareOptions::tr("Session finished."));
             }
             else if (iCode == 143)
-                m_pOutput->appendPlainText(tr("Session arrêtée."));
+                m_pOutput->appendPlainText(UIHardwareOptions::tr("Session stopped."));
             else
-                m_pOutput->appendPlainText(tr("Fin du processus (code %1).").arg(iCode));
+                m_pOutput->appendPlainText(UIHardwareOptions::tr("Process exited with code %1.").arg(iCode));
             updateButtons();
         });
-        updateButtons();
+        translateWith(this, [this]() { updateButtons(); });
     }
 
     void reject() RT_OVERRIDE
@@ -548,7 +661,7 @@ public:
     }
 
 private:
-    QFormLayout *section(QWidget *pHost, const QString &title)
+    QFormLayout *section(QWidget *pHost, const char *title)
     {
         QWidget *pPanel = new QWidget;
         m_panels << pPanel;
@@ -557,7 +670,10 @@ private:
         pLayout->setContentsMargins(0, 0, 0, 0);
         QToolButton *pToggle = new QToolButton;
         pToggle->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-        pToggle->setText(tr("QEMU · %1 (session temporaire)").arg(title));
+        translateWith(pToggle, [pToggle, title]()
+        {
+            pToggle->setText(UIHardwareOptions::tr("QEMU · %1 (temporary session)").arg(UIHardwareOptions::tr(title)));
+        });
         pToggle->setAutoRaise(true);
         pToggle->setCheckable(true);
         pToggle->setArrowType(Qt::RightArrow);
@@ -575,12 +691,13 @@ private:
 
     void prepareEmulation(QFormLayout *pBoard, QFormLayout *pProcessor, QFormLayout *pScreen, QFormLayout *pMedia)
     {
-        m_pArch = addChoice(pBoard, tr("Architecture"), {"x86_64", "i386", "aarch64", "arm", "riscv64", "riscv32"});
+        m_pArch = addChoice(pBoard, QT_TRANSLATE_NOOP("UIHardwareOptions", "Architecture"),
+                            {"x86_64", "i386", "aarch64", "arm", "riscv64", "riscv32"});
         m_pArch->setEditable(true);
         if (m_machine.GetPlatform().GetArchitecture() == KPlatformArchitecture_ARM)
             m_pArch->setCurrentText("aarch64");
-        m_pAccel = addChoice(pProcessor, tr("Accélération"), {});
-        m_pAccel->addItem(tr("TCG (émulation logicielle)"), "tcg");
+        m_pAccel = addChoice(pProcessor, QT_TRANSLATE_NOOP("UIHardwareOptions", "Acceleration"), {});
+        addItem(m_pAccel, QT_TRANSLATE_NOOP("UIHardwareOptions", "TCG (software emulation)"), "tcg");
 #ifdef Q_OS_LINUX
         m_pAccel->addItem("KVM", "kvm");
 #elif defined(Q_OS_MACOS)
@@ -588,20 +705,23 @@ private:
 #elif defined(Q_OS_WIN)
         m_pAccel->addItem("Windows Hypervisor Platform (WHPX)", "whpx");
 #endif
-        m_pBoard = addField(pBoard, tr("Carte mère"), tr("Automatique pour PC, ARM et RISC-V"));
+        m_pBoard = addField(pBoard, QT_TRANSLATE_NOOP("UIHardwareOptions", "Motherboard"),
+                            QT_TRANSLATE_NOOP("UIHardwareOptions", "Automatic for PC, ARM and RISC-V"));
         QPushButton *pChoose;
-        m_pCpu = addModelField(pProcessor, tr("Modèle de processeur"), tr("Automatique"), tr("Modèles QEMU…"), pChoose);
+        m_pCpu = addModelField(pProcessor, QT_TRANSLATE_NOOP("UIHardwareOptions", "Processor model"),
+                               QT_TRANSLATE_NOOP("UIHardwareOptions", "Automatic"),
+                               QT_TRANSLATE_NOOP("UIHardwareOptions", "QEMU models…"), pChoose);
         connect(m_pArch, &QComboBox::currentTextChanged, m_pCpu, &QLineEdit::clear);
         connect(pChoose, &QPushButton::clicked, this, [this]()
         {
             const QString arch = m_pArch->currentText().trimmed();
             if (!QRegularExpression("^[a-z0-9_][a-z0-9_-]*$").match(arch).hasMatch())
-                return warn(tr("Architecture invalide."));
+                return warn(UIHardwareOptions::tr("Invalid architecture."));
             QProcess query;
             query.setProcessChannelMode(QProcess::MergedChannels);
             query.start("qemu-system-" + arch, {"-cpu", "help"});
             if (!query.waitForFinished(3000) || query.exitCode() != 0)
-                return warn(tr("Impossible de lire les modèles QEMU pour %1. Vérifiez l’installation de l’émulateur.").arg(arch));
+                return warn(UIHardwareOptions::tr("Cannot read QEMU models for %1. Check the emulator installation.").arg(arch));
             QStringList models;
             const QRegularExpression pattern("^\\s+(?:x86\\s+)?([a-zA-Z0-9_.-]+)(?:\\s|$)");
             for (const QString &line : QString::fromLocal8Bit(query.readAllStandardOutput()).split('\n'))
@@ -622,36 +742,62 @@ private:
                                   "cortex-a76", "cortex-a710", "neoverse-n1", "neoverse-n2", "neoverse-v1", "max"};
                 models.removeIf([&supported](const QString &model) { return !supported.contains(model); });
             }
-            chooseModel(m_pCpu, tr("Modèles QEMU — %1").arg(arch), models, false);
+            chooseModel(m_pCpu, models, false, false, arch);
         });
 #ifdef Q_OS_LINUX
-        m_pAffinity = addChoice(pProcessor, tr("Affinité CPU de l’hôte"), {});
-        m_pAffinity->addItem(tr("Automatique"), "");
-        m_pAffinity->addItem(tr("Cœurs de performance (P-cores)"), "performance");
-        m_pAffinity->addItem(tr("Cœurs économes (E-cores)"), "efficiency");
-        m_pAffinity->addItem(tr("Cœurs partageant le cache L3"), "shared-l3");
+        m_pAffinity = addChoice(pProcessor, QT_TRANSLATE_NOOP("UIHardwareOptions", "Host CPU affinity"), {});
+        addItem(m_pAffinity, QT_TRANSLATE_NOOP("UIHardwareOptions", "Automatic"), "");
+        addItem(m_pAffinity, QT_TRANSLATE_NOOP("UIHardwareOptions", "Performance cores (P-cores)"), "performance");
+        addItem(m_pAffinity, QT_TRANSLATE_NOOP("UIHardwareOptions", "Efficiency cores (E-cores)"), "efficiency");
+        addItem(m_pAffinity, QT_TRANSLATE_NOOP("UIHardwareOptions", "Cores sharing the L3 cache"), "shared-l3");
         m_pAffinity->setEditable(true);
-        m_pAffinity->setToolTip(tr("Vous pouvez saisir une liste de cœurs, par exemple 0-3,6."));
+        translateWith(m_pAffinity, [this]()
+        {
+            m_pAffinity->setToolTip(UIHardwareOptions::tr("Enter a list of cores, for example 0-3,6."));
+        });
 #endif
-        m_pRom = addField(pBoard, tr("Firmware QEMU"), tr("Image BIOS ou EFI de la carte choisie"), true);
-        m_pKernel = addField(pBoard, tr("Noyau"), tr("Facultatif"), true);
-        m_pAppend = addField(pBoard, tr("Paramètres du noyau"), tr("Facultatif"));
-        m_pLean = new QCheckBox(tr("Profil léger (1 CPU et 512 Mio)"));
-        m_pSerial = new QCheckBox(tr("Console série interactive"));
-        m_pHeadless = new QCheckBox(tr("Sans fenêtre graphique"));
+        m_pRom = addField(pBoard, QT_TRANSLATE_NOOP("UIHardwareOptions", "QEMU firmware"),
+                          QT_TRANSLATE_NOOP("UIHardwareOptions", "BIOS or EFI image for the selected board"), true);
+        m_pKernel = addField(pBoard, QT_TRANSLATE_NOOP("UIHardwareOptions", "Kernel"),
+                             QT_TRANSLATE_NOOP("UIHardwareOptions", "Optional"), true);
+        m_pAppend = addField(pBoard, QT_TRANSLATE_NOOP("UIHardwareOptions", "Kernel parameters"),
+                             QT_TRANSLATE_NOOP("UIHardwareOptions", "Optional"));
+        m_pLean = new QCheckBox;
+        translateWith(m_pLean, [this]()
+        {
+            m_pLean->setText(UIHardwareOptions::tr("Lightweight profile (1 CPU and 512 MiB)"));
+        });
+        m_pSerial = new QCheckBox;
+        translateWith(m_pSerial, [this]()
+        {
+            m_pSerial->setText(UIHardwareOptions::tr("Interactive serial console"));
+        });
+        m_pHeadless = new QCheckBox;
+        translateWith(m_pHeadless, [this]()
+        {
+            m_pHeadless->setText(UIHardwareOptions::tr("No graphical window"));
+        });
         pProcessor->addRow(QString(), m_pLean);
         pScreen->addRow(QString(), m_pHeadless);
 
-
-        QLabel *pNote = new QLabel(tr("Les écritures sont perdues à l’arrêt. Prévoyez assez d’espace pour la copie complète du disque de la VM."));
+        QLabel *pNote = new QLabel;
+        translateWith(pNote, [pNote]()
+        {
+            pNote->setText(UIHardwareOptions::tr("Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk."));
+        });
         pNote->setWordWrap(true);
         pMedia->addRow(pNote);
-        m_pMedium = addChoice(pMedia, tr("Disque de la VM"), {tr("Aucun ou image externe")});
+        m_pMedium = addChoice(pMedia, QT_TRANSLATE_NOOP("UIHardwareOptions", "VM disk"), {QString()});
+        translateItem(m_pMedium, 0, QT_TRANSLATE_NOOP("UIHardwareOptions", "None or external image"));
         m_pMedium->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
         m_pMedium->setMinimumContentsLength(18);
-        m_pDisk = addField(pMedia, tr("Image externe"), tr("Facultative, connectée en VirtIO"), true);
-        m_pFormat = addChoice(pMedia, tr("Format de l’image"), {tr("Automatique"), "raw", "qcow2", "vdi", "vmdk", "vpc", "vhdx", "qed"});
-        m_pIso = addField(pMedia, tr("Image ISO"), tr("Lecteur optique VirtIO SCSI"), true);
+        m_pDisk = addField(pMedia, QT_TRANSLATE_NOOP("UIHardwareOptions", "External image"),
+                           QT_TRANSLATE_NOOP("UIHardwareOptions", "Optional, attached via VirtIO"), true);
+        m_pFormat = addChoice(pMedia, QT_TRANSLATE_NOOP("UIHardwareOptions", "Image format"),
+                              {QString(), "raw", "qcow2", "vdi", "vmdk", "vpc", "vhdx", "qed"});
+        translateItem(m_pFormat, 0, QT_TRANSLATE_NOOP("UIHardwareOptions", "Automatic"));
+        m_pIso = addField(pMedia, QT_TRANSLATE_NOOP("UIHardwareOptions", "ISO image"),
+                          QT_TRANSLATE_NOOP("UIHardwareOptions", "VirtIO SCSI optical drive"), true);
         for (const CMediumAttachment &attachment : m_machine.GetMediumAttachments())
         {
             const CMedium medium = attachment.GetMedium();
@@ -673,19 +819,30 @@ private:
                 if (m_machine.GetPlatform().GetArchitecture() == KPlatformArchitecture_x86 && m_pIso->text() == strAttachedIso)
                     m_pIso->clear();
             }
-            m_pCpu->setPlaceholderText(arch == "arm" ? "cortex-a15" : arch == "aarch64" ? "max" : tr("Automatique"));
+            m_pCpu->setPlaceholderText(arch == "arm" ? "cortex-a15" : arch == "aarch64" ? "max" : UIHardwareOptions::tr("Automatic"));
         };
         connect(m_pArch, &QComboBox::currentTextChanged, this, updateArch);
         updateArch(m_pArch->currentText());
-        m_pDisplay = addChoice(pScreen, tr("Carte graphique QEMU"), {});
-        m_pDisplay->addItem(tr("Par défaut"), "default");
-        m_pDisplay->addItem(tr("Aucune"), "none");
+        connect(&translationEventListener(), &UITranslationEventListener::sigRetranslateUI, this, [this]()
+        {
+            const QString arch = m_pArch->currentText();
+            if (arch == "arm" || arch == "aarch64")
+                m_pCpu->setPlaceholderText(arch == "arm" ? "cortex-a15" : "max");
+        });
+        m_pDisplay = addChoice(pScreen, QT_TRANSLATE_NOOP("UIHardwareOptions", "QEMU graphics card"), {});
+        addItem(m_pDisplay, QT_TRANSLATE_NOOP("UIHardwareOptions", "Default"), "default");
+        addItem(m_pDisplay, QT_TRANSLATE_NOOP("UIHardwareOptions", "None"), "none");
         m_pDisplay->addItem("VirtIO GPU", "virtio");
         m_pDisplay->addItem("VirtIO GPU 3D (VirGL)", "virtio-gl");
-        m_pNet = new QCheckBox(tr("Réseau VirtIO en mode utilisateur"));
+        m_pNet = new QCheckBox;
+        translateWith(m_pNet, [this]()
+        {
+            m_pNet->setText(UIHardwareOptions::tr("User-mode VirtIO networking"));
+        });
 
 #ifdef Q_OS_LINUX
-        m_pVfio = addField(pBoard, tr("Passthrough PCI (VFIO)"), tr("Avec KVM uniquement, ex. 0000:01:00.0"));
+        m_pVfio = addField(pBoard, QT_TRANSLATE_NOOP("UIHardwareOptions", "PCI passthrough (VFIO)"),
+                           QT_TRANSLATE_NOOP("UIHardwareOptions", "KVM only, e.g. 0000:01:00.0"));
         m_pVfio->setEnabled(false);
         connect(m_pAccel, &QComboBox::currentIndexChanged, this, [this]()
         {
@@ -704,9 +861,9 @@ private:
         const QString arch = m_pArch->currentText().trimmed();
         if ((arch == "arm" || arch == "aarch64") && (m_pBoard->text().isEmpty() || m_pBoard->text() == "virt")
             && m_pKernel->text().isEmpty() && m_pRom->text().isEmpty())
-            return warn(tr("Choisissez un noyau ou un firmware ARM compatible pour démarrer un système."));
+            return warn(UIHardwareOptions::tr("Select a compatible ARM kernel or firmware to boot the system."));
         if (m_pMedium->currentIndex() > 0 && !m_pDisk->text().isEmpty())
-            return warn(tr("Choisissez soit un disque de la VM, soit une image externe."));
+            return warn(UIHardwareOptions::tr("Select either a VM disk or an external image."));
         QStringList args = {"--vm", m_strId, "--arch", m_pArch->currentText().trimmed(),
                             "--accel", m_pAccel->currentData().toString(), "--gpu", m_pDisplay->currentData().toString()};
         auto add = [&args](const QString &strFlag, const QString &strValue)
@@ -729,8 +886,8 @@ private:
         add("--affinity", iAffinity >= 0 ? m_pAffinity->itemData(iAffinity).toString() : m_pAffinity->currentText());
         if (m_pVfio->isEnabled() && !m_pVfio->text().isEmpty())
         {
-            if (!fCheck && QMessageBox::warning(this, tr("Accès direct au périphérique PCI"),
-                 tr("La session pourra modifier le matériel réel %1. Continuer ?").arg(m_pVfio->text()),
+            if (!fCheck && QMessageBox::warning(this, UIHardwareOptions::tr("Direct PCI device access"),
+                 UIHardwareOptions::tr("This session can modify the physical device %1. Continue?").arg(m_pVfio->text()),
                  QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
                 return;
             add("--vfio", m_pVfio->text());
@@ -752,12 +909,12 @@ private:
     void run(const QStringList &args, bool fCheck)
     {
         if (m_machine.GetState() != KMachineState_PoweredOff)
-            return warn(tr("Éteignez la machine virtuelle avant de continuer."));
+            return warn(UIHardwareOptions::tr("Power off the virtual machine before continuing."));
         m_fChecking = fCheck;
         m_pOutput->clear();
         m_pOutput->show();
         if (!fCheck)
-            m_pOutput->appendPlainText(tr("Démarrage de QEMU…") + "\n");
+            m_pOutput->appendPlainText(UIHardwareOptions::tr("Starting QEMU…") + "\n");
         const QString strBin = QCoreApplication::applicationDirPath();
         QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
         env.insert("PATH", strBin + QDir::listSeparator() + env.value("PATH"));
@@ -780,7 +937,7 @@ private:
         m_pSerial->setEnabled(!fBusy);
         m_pPreview->setEnabled(!fBusy);
         m_pRun->setEnabled(!fBusy || fRunning);
-        m_pRun->setText(fRunning ? tr("Arrêter QEMU") : tr("Démarrer QEMU"));
+        m_pRun->setText(fRunning ? UIHardwareOptions::tr("Stop QEMU") : UIHardwareOptions::tr("Start QEMU"));
         m_pInput->setVisible(fRunning && m_pSerial->isChecked());
     }
 

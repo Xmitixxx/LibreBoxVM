@@ -28179,4 +28179,437 @@
         <translation type="vanished">&amp;اطلاعات زمان اِجرا</translation>
     </message>
 </context>
+<context>
+    <name>UIHardwareOptions</name>
+    <message>
+        <source>Browse…</source>
+        <translation>مرور…</translation>
+    </message>
+    <message>
+        <source>Catalog unavailable. You can enter a value manually.</source>
+        <translation>فهرست در دسترس نیست. مقدار را دستی وارد کنید.</translation>
+    </message>
+    <message>
+        <source>Advanced — An unusual vendor ID can cause a kernel panic. Select Original to change only the CPU name.</source>
+        <translation>پیشرفته — شناسه سازنده · ممکن است سیستم راه‌اندازی نشود. (kernel panic) انتخاب → اصلی (فقط نام)</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>استاندارد</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>پیشرفته</translation>
+    </message>
+    <message>
+        <source>Search for a GPU…</source>
+        <translation>جستجو · GPU…</translation>
+    </message>
+    <message>
+        <source>Search for a processor…</source>
+        <translation>جستجو · CPU…</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>انتخاب</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>UEFI version</source>
+        <translation>UEFI</translation>
+    </message>
+    <message>
+        <source>BIOS ROM</source>
+        <translation>BIOS ROM</translation>
+    </message>
+    <message>
+        <source>Built-in BIOS</source>
+        <translation>BIOS · پیش‌فرض</translation>
+    </message>
+    <message>
+        <source>EFI ROM</source>
+        <translation>EFI ROM</translation>
+    </message>
+    <message>
+        <source>Built-in EFI</source>
+        <translation>EFI · پیش‌فرض</translation>
+    </message>
+    <message>
+        <source>Processor name</source>
+        <translation>نام پردازنده</translation>
+    </message>
+    <message>
+        <source>Default · Up to 48 ASCII characters</source>
+        <translation>پیش‌فرض · ASCII ≤ 48</translation>
+    </message>
+    <message>
+        <source>CPU profiles…</source>
+        <translation>نمایه‌های CPU…</translation>
+    </message>
+    <message>
+        <source>CPU profiles</source>
+        <translation>نمایه‌های CPU</translation>
+    </message>
+    <message>
+        <source>Vendor ID</source>
+        <translation>شناسه سازنده</translation>
+    </message>
+    <message>
+        <source>Automatic (dynamic for standard profiles)</source>
+        <translation>خودکار (استاندارد → پویا)</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation>پویا</translation>
+    </message>
+    <message>
+        <source>Original (name only)</source>
+        <translation>اصلی (فقط نام)</translation>
+    </message>
+    <message>
+        <source>Advanced · Original vendor retained. Select Dynamic to use %1.</source>
+        <translation>پیشرفته · شناسه سازنده (اصلی) · پویا → %1</translation>
+    </message>
+    <message>
+        <source>Original vendor retained.</source>
+        <translation>شناسه سازنده (اصلی)</translation>
+    </message>
+    <message>
+        <source>Advanced · %1 · Risk of kernel panic.</source>
+        <translation>پیشرفته · %1 · ممکن است سیستم راه‌اندازی نشود. (kernel panic)</translation>
+    </message>
+    <message>
+        <source>Standard · %1</source>
+        <translation>استاندارد · %1</translation>
+    </message>
+    <message>
+        <source>Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off</source>
+        <translation>نمایه سبک · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D خاموش</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>خودکار</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>میان‌افزار</translation>
+    </message>
+    <message>
+        <source>Select an existing file using an absolute path. %1</source>
+        <translation>انتخاب · پرونده (مسیر مطلق) — %1</translation>
+    </message>
+    <message>
+        <source>Processor</source>
+        <translation>پردازنده</translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters for the CPU name.</source>
+        <translation>نام پردازنده · ASCII (32–126)</translation>
+    </message>
+    <message>
+        <source>Advanced CPU profile</source>
+        <translation>نمایه‌های CPU · پیشرفته</translation>
+    </message>
+    <message>
+        <source>Using vendor ID %1 may prevent the system from booting (kernel panic). To undo this change, power off the VM and select Original. Continue?</source>
+        <translation>شناسه سازنده %1 — ممکن است سیستم راه‌اندازی نشود. (kernel panic)
+ماشین مجازی را خاموش کنید. انتخاب → اصلی (فقط نام)
+ادامه می‌دهید؟</translation>
+    </message>
+    <message>
+        <source>Graphics card name</source>
+        <translation>نام کارت گرافیک</translation>
+    </message>
+    <message>
+        <source>Default SMBIOS name</source>
+        <translation>SMBIOS · پیش‌فرض</translation>
+    </message>
+    <message>
+        <source>GPU profiles…</source>
+        <translation>نمایه‌های GPU…</translation>
+    </message>
+    <message>
+        <source>The SMBIOS name does not change the graphics controller or PCI IDs.</source>
+        <translation>نام SMBIOS کنترلگر گرافیکی یا شناسه‌های PCI را تغییر نمی‌دهد.</translation>
+    </message>
+    <message>
+        <source>GPU profiles — Graphics card name</source>
+        <translation>نمایه‌های GPU — نام کارت گرافیک</translation>
+    </message>
+    <message>
+        <source>QEMU session — %1</source>
+        <translation>نشست QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Motherboard and boot</source>
+        <translation>مادربرد / راه‌اندازی</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>نمایشگر</translation>
+    </message>
+    <message>
+        <source>Disks and VirtIO</source>
+        <translation>دیسک‌ها / VirtIO</translation>
+    </message>
+    <message>
+        <source>QEMU uses the memory size and processor count saved in the VM settings.</source>
+        <translation>QEMU از میزان حافظه و تعداد پردازنده‌های ذخیره‌شده در تنظیمات ماشین استفاده می‌کند.</translation>
+    </message>
+    <message>
+        <source>Check the command to preview QEMU settings from System, Display and Storage.</source>
+        <translation>برای دیدن تنظیمات سیستم، نمایشگر و ذخیره‌سازی فرمان را بررسی کنید.</translation>
+    </message>
+    <message>
+        <source>Serial command — Press Enter to send</source>
+        <translation>کنسول سریال · فرمان (Enter ↵)</translation>
+    </message>
+    <message>
+        <source>Check command</source>
+        <translation>بررسی فرمان</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>بستن</translation>
+    </message>
+    <message>
+        <source>Start QEMU</source>
+        <translation>اجرای QEMU</translation>
+    </message>
+    <message>
+        <source>Stop QEMU</source>
+        <translation>توقف QEMU</translation>
+    </message>
+    <message>
+        <source>Force the session to stop and discard temporary writes?</source>
+        <translation>توقف QEMU — با خاموش شدن تغییرات از بین می‌روند. ادامه می‌دهید؟</translation>
+    </message>
+    <message>
+        <source>Command checked. No machine was started.</source>
+        <translation>بررسی فرمان · انجام شد (QEMU — خاموش)</translation>
+    </message>
+    <message>
+        <source>Session finished.</source>
+        <translation>نشست QEMU · انجام شد</translation>
+    </message>
+    <message>
+        <source>Session stopped.</source>
+        <translation>نشست QEMU · خاموش</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>QEMU · پایان (%1)</translation>
+    </message>
+    <message>
+        <source>QEMU · %1 (temporary session)</source>
+        <translation>QEMU · %1 (نشست موقت)</translation>
+    </message>
+    <message>
+        <source>Architecture</source>
+        <translation>معماری</translation>
+    </message>
+    <message>
+        <source>Acceleration</source>
+        <translation>شتاب‌دهی</translation>
+    </message>
+    <message>
+        <source>TCG (software emulation)</source>
+        <translation>TCG (QEMU)</translation>
+    </message>
+    <message>
+        <source>Motherboard</source>
+        <translation>مادربرد</translation>
+    </message>
+    <message>
+        <source>Automatic for PC, ARM and RISC-V</source>
+        <translation>خودکار · PC, ARM, RISC-V</translation>
+    </message>
+    <message>
+        <source>Processor model</source>
+        <translation>مدل CPU</translation>
+    </message>
+    <message>
+        <source>QEMU models…</source>
+        <translation>مدل‌ها QEMU…</translation>
+    </message>
+    <message>
+        <source>Invalid architecture.</source>
+        <translation>معماری — خطا</translation>
+    </message>
+    <message>
+        <source>Cannot read QEMU models for %1. Check the emulator installation.</source>
+        <translation>خطا · مدل‌ها QEMU — %1</translation>
+    </message>
+    <message>
+        <source>QEMU models — %1</source>
+        <translation>مدل‌ها QEMU — %1</translation>
+    </message>
+    <message>
+        <source>Host CPU affinity</source>
+        <translation>وابستگی پردازنده</translation>
+    </message>
+    <message>
+        <source>Performance cores (P-cores)</source>
+        <translation>هسته‌ها (P-cores)</translation>
+    </message>
+    <message>
+        <source>Efficiency cores (E-cores)</source>
+        <translation>هسته‌ها (E-cores)</translation>
+    </message>
+    <message>
+        <source>Cores sharing the L3 cache</source>
+        <translation>هسته‌ها · L3</translation>
+    </message>
+    <message>
+        <source>Enter a list of cores, for example 0-3,6.</source>
+        <translation>هسته‌ها · 0-3,6</translation>
+    </message>
+    <message>
+        <source>QEMU firmware</source>
+        <translation>QEMU · میان‌افزار</translation>
+    </message>
+    <message>
+        <source>BIOS or EFI image for the selected board</source>
+        <translation>مادربرد · BIOS / EFI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>هسته</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>اختیاری</translation>
+    </message>
+    <message>
+        <source>Kernel parameters</source>
+        <translation>هسته · پارامترها</translation>
+    </message>
+    <message>
+        <source>Lightweight profile (1 CPU and 512 MiB)</source>
+        <translation>نمایه سبک (1 CPU, 512 MiB)</translation>
+    </message>
+    <message>
+        <source>Interactive serial console</source>
+        <translation>کنسول سریال</translation>
+    </message>
+    <message>
+        <source>No graphical window</source>
+        <translation>بدون پنجره گرافیکی</translation>
+    </message>
+    <message>
+        <source>Changes are lost at shutdown. Allow enough space for a full copy of the virtual disk.</source>
+        <translation>با خاموش شدن تغییرات از بین می‌روند. فضای کافی برای یک نسخه کامل لازم است.</translation>
+    </message>
+    <message>
+        <source>VM disk</source>
+        <translation>دیسک (VM)</translation>
+    </message>
+    <message>
+        <source>None or external image</source>
+        <translation>هیچ‌کدام / تصویر خارجی</translation>
+    </message>
+    <message>
+        <source>External image</source>
+        <translation>تصویر خارجی</translation>
+    </message>
+    <message>
+        <source>Optional, attached via VirtIO</source>
+        <translation>اختیاری · VirtIO</translation>
+    </message>
+    <message>
+        <source>Image format</source>
+        <translation>قالب تصویر</translation>
+    </message>
+    <message>
+        <source>ISO image</source>
+        <translation>تصویر ISO</translation>
+    </message>
+    <message>
+        <source>VirtIO SCSI optical drive</source>
+        <translation>VirtIO SCSI (CD/DVD)</translation>
+    </message>
+    <message>
+        <source>QEMU graphics card</source>
+        <translation>کارت گرافیک QEMU</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>پیش‌فرض</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>هیچ‌کدام</translation>
+    </message>
+    <message>
+        <source>User-mode VirtIO networking</source>
+        <translation>شبکه VirtIO (user)</translation>
+    </message>
+    <message>
+        <source>PCI passthrough (VFIO)</source>
+        <translation>PCI (VFIO)</translation>
+    </message>
+    <message>
+        <source>KVM only, e.g. 0000:01:00.0</source>
+        <translation>فقط KVM · 0000:01:00.0</translation>
+    </message>
+    <message>
+        <source>Select a compatible ARM kernel or firmware to boot the system.</source>
+        <translation>هسته یا میان‌افزار سازگار با ARM را انتخاب کنید.</translation>
+    </message>
+    <message>
+        <source>Select either a VM disk or an external image.</source>
+        <translation>انتخاب · دیسک (VM) / تصویر خارجی</translation>
+    </message>
+    <message>
+        <source>Direct PCI device access</source>
+        <translation>PCI · VFIO</translation>
+    </message>
+    <message>
+        <source>This session can modify the physical device %1. Continue?</source>
+        <translation>%1 — دستگاه فیزیکی ممکن است تغییر کند. ادامه می‌دهید؟</translation>
+    </message>
+    <message>
+        <source>Power off the virtual machine before continuing.</source>
+        <translation>ماشین مجازی را خاموش کنید.</translation>
+    </message>
+    <message>
+        <source>Starting QEMU…</source>
+        <translation>اجرای QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session…</source>
+        <translation>نشست QEMU…</translation>
+    </message>
+    <message>
+        <source>QEMU session</source>
+        <translation>نشست QEMU</translation>
+    </message>
+    <message>
+        <source>Save VM changes before configuring a temporary session.</source>
+        <translation>پیش از تنظیم نشست موقت، تغییرات ماشین را ذخیره کنید.</translation>
+    </message>
+    <message>
+        <source>Failed to save the CPU profile or ROMs.</source>
+        <translation>خطا · ذخیره — نمایه‌های CPU / ROM</translation>
+    </message>
+    <message>
+        <source>Use a single line of up to 192 UTF-8 bytes for the GPU name.</source>
+        <translation>نام کارت گرافیک · UTF-8 ≤ 192 B</translation>
+    </message>
+    <message>
+        <source>32-bit</source>
+        <translation>32-bit</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>32-bit and 64-bit</source>
+        <translation>32-bit + 64-bit</translation>
+    </message>
+</context>
 </TS>
