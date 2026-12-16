@@ -264,7 +264,7 @@ void UIBaseMemoryEditor::setValue(int iValue)
 {
     /* Update cached value and
      * slider if value has changed: */
-    if (m_iValue != iValue)
+    if (m_iValue != iValue || value() != iValue)
     {
         m_iValue = iValue;
         if (m_pSlider)

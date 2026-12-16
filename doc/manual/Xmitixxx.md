@@ -2,9 +2,9 @@
 
 Cette préversion de VirtualBox OSE 7.2.97 comprend le gestionnaire Qt, VBoxManage, VBoxHeadless et le lanceur QEMU. Utiliser un compte ordinaire et des machines de test. L’archive alpha.1 reste limitée à la ligne de commande. Les Additions invité et les pilotes noyau ne sont pas inclus.
 
-## Profils CPU et GPU (alpha.8)
+## Profils CPU et GPU (alpha.9)
 
-Sélectionner une VM éteinte, ouvrir **Configuration → Matériel et émulation → CPU et GPU**, choisir un profil ou taper un nom, puis cliquer sur **Enregistrer dans la VM**. Vider le champ pour rétablir la valeur d’origine. QEMU reste accessible séparément dans la configuration.
+Sélectionner une VM éteinte et ouvrir **Configuration** en mode **Expert**. Dans **Système → Processeur** ou **Affichage → Écran**, choisir un profil ou taper un nom. Valider avec **OK**. Vider le champ pour rétablir la valeur d’origine.
 
 Sur x86, **Profils CPU** propose deux catégories. **Standard** regroupe les profils x86 Intel et AMD courants. **Avancé** regroupe les fabricants moins courants et les modèles atypiques, dont IBM Espresso (Nintendo Wii U), ARM et Itanium. Ce classement est une précaution de compatibilité. Aucun profil ne change l’architecture ou les instructions disponibles.
 
@@ -18,7 +18,7 @@ Les noms inconnus et les feuilles CPUID de fabricant déjà configurées manuell
 
 Le nom GPU est une étiquette SMBIOS de type 41 sur les VM x86 avec BIOS ou EFI. Les pilotes conservent leurs identifiants PCI et peuvent toujours indiquer le modèle virtuel. Sous Linux, consulter `sudo dmidecode -t 41` ou le fichier `label` du périphérique PCI lorsqu’il est exposé. Les anciens codes graphiques sont ignorés par le moteur. Rouvrir les réglages et enregistrer pour convertir un ancien code connu en nom.
 
-Dans **Émulation QEMU**, **Modèles QEMU** interroge l’exécutable installé pour l’architecture sélectionnée. Changer d’architecture efface le modèle précédent.
+Dans **Système → Processeur → QEMU**, **Modèles QEMU** interroge l’exécutable installé pour l’architecture sélectionnée. Changer d’architecture efface le modèle précédent.
 
 - Data from TechAPI — [catalogue](https://github.com/GetTechAPI/TechAPI), noms adaptés et triés dans `cpu-models.txt`, sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - [PCI ID Project](https://pci-ids.ucw.cz/), version 2026.10.01, sélection de périphériques graphiques dans `gpu-models.txt` sous GPL-2.0 ou ultérieure. Les listes ne sont pas exhaustives.
@@ -27,12 +27,20 @@ Dans **Émulation QEMU**, **Modèles QEMU** interroge l’exécutable installé 
 
 Décompresser `virtualbox-gui-linux-amd64.tar.gz` et exécuter `./vbox gui` dans le dossier extrait. Installer les bibliothèques Qt 6 compatibles avec la compilation 6.12, notamment Qt Help et Qt State Machine (paquets Arch `qt6-base`, `qt6-tools` et `qt6-scxml`). En cas de dépendance manquante, vérifier `LD_LIBRARY_PATH="$PWD/bin" ldd bin/UICommon.so`. Pour l’émulation, installer Python 3 et les exécutables `qemu-system-*` des architectures souhaitées dans le PATH.
 
-Sélectionner une VM locale éteinte. Ouvrir **Configuration**, puis le bouton **Matériel et émulation** en bas de la fenêtre.
+Dans **Configuration**, les réglages permanents sont regroupés par composant. **OK** les enregistre ensemble. **Annuler** permet de les abandonner.
 
-- **BIOS et EFI**, **CPU et GPU** et **Console série** modifient la VM avec **Enregistrer dans la VM**. Vider les champs des ROM ou des noms pour restaurer les valeurs d’origine.
-- **Émulation QEMU** reprend la RAM et le nombre de CPU enregistrés. Configurer l’architecture, l’accélération, le noyau ou la console. L’affinité de ce panneau s’applique uniquement à QEMU sous Linux.
-- **Disques et périphériques VirtIO** permet de choisir une image externe ou une copie temporaire d’un disque de la VM, une ISO, le GPU et le réseau. Prévoir l’espace nécessaire à la copie complète du disque. Le passthrough PCI nécessite KVM et un périphérique dédié.
-- **Vérifier la commande** affiche les arguments sans lancer QEMU ni exporter le disque. Ce contrôle ne teste ni la présence de l’émulateur ni la compatibilité matérielle. **Démarrer QEMU** ouvre la session. Les modifications de disque sont temporaires. Privilégier un arrêt normal dans le système invité.
+- **Système → Carte mère** regroupe la case UEFI, la version UEFI et les fichiers ROM BIOS et EFI. Vider le chemin pour restaurer le firmware intégré.
+- **Système → Processeur** regroupe les profils CPU, le Vendor ID et le profil léger. Ce dernier règle aussi la RAM, la mémoire vidéo et la 3D.
+- **Affichage → Écran** contient le nom et les profils GPU.
+- **Ports séries** permet de configurer COM1 avec un canal hôte.
+
+Pour QEMU, enregistrer d’abord les changements permanents et rouvrir **Configuration**. Déplier les sections **QEMU**. Ces valeurs sont temporaires et disparaissent à la fermeture de la configuration.
+
+- **Système → Carte mère** contient l’architecture, la carte, le firmware, le noyau et, sous Linux avec KVM, le passthrough PCI.
+- **Système → Processeur** contient le modèle, l’accélération, le profil léger et l’affinité sous Linux.
+- **Affichage → Écran** permet de choisir le GPU QEMU ou le mode sans fenêtre.
+- **Stockage → QEMU** permet de choisir une image externe ou une copie temporaire d’un disque de la VM, le format et une ISO. Prévoir l’espace nécessaire à la copie complète du disque.
+- **Session QEMU** en bas de la fenêtre permet d’activer le réseau et la console série. **Vérifier la commande** affiche les arguments sans lancer QEMU ni exporter le disque. Ce contrôle ne teste ni la présence de l’émulateur ni la compatibilité matérielle. **Démarrer QEMU** ouvre la session. Les modifications de disque sont temporaires. Privilégier un arrêt normal dans le système invité.
 
 ## Démarrer
 

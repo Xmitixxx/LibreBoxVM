@@ -41,6 +41,8 @@
 struct UIDataSettingsMachineSystem;
 typedef UISettingsCache<UIDataSettingsMachineSystem> UISettingsCacheMachineSystem;
 class QITabWidget;
+class UIProcessorOptions;
+class QPushButton;
 class UIAccelerationFeaturesEditor;
 class UIBaseMemoryEditor;
 class UIBootOrderEditor;
@@ -59,6 +61,11 @@ class SHARED_LIBRARY_STUFF UIMachineSettingsSystem : public UISettingsPageMachin
     Q_OBJECT;
 
 public:
+
+    QWidget *boardSession() const { return m_pBoardSession; }
+    QWidget *processorSession() const { return m_pProcessorSession; }
+    QPushButton *leanButton() const;
+    bool confirmOverrides() const;
 
     /** Constructs System settings page. */
     UIMachineSettingsSystem();
@@ -165,6 +172,11 @@ private:
 
         /** Holds the 'Motherboard' tab instance. */
         UIEditor                    *m_pTabMotherboard;
+
+        QWidget *m_pBoardSession = 0;
+        QWidget *m_pProcessorSession = 0;
+        QWidget *m_pFirmwareOptions = 0;
+        UIProcessorOptions *m_pProcessorOptions = 0;
         /** Holds the base memory editor instance. */
         UIBaseMemoryEditor          *m_pEditorBaseMemory;
         /** Holds the boot order editor instance. */

@@ -33,6 +33,8 @@
 
 /* GUI includes: */
 #include "UIAdvancedSettingsDialog.h"
+class QDialog;
+class QPushButton;
 
 /* COM includes: */
 #include "CConsole.h"
@@ -120,6 +122,7 @@ protected:
     virtual void recorrelate(UISettingsPage *pSettingsPage) RT_OVERRIDE;
 
 protected slots:
+    virtual void accept() RT_OVERRIDE;
 
     /** Handles category change to @a cId. */
     virtual void sltCategoryChanged(int cId) RT_OVERRIDE;
@@ -153,6 +156,8 @@ private:
     QUuid         m_uMachineId;
     /** Holds the action-pool reference. */
     UIActionPool *m_pActionPool;
+    QDialog *m_pEmulation = 0;
+    QPushButton *m_pConsoleButton = 0;
 
     /** Holds the session state. */
     KSessionState  m_enmSessionState;

@@ -80,8 +80,9 @@ Rules for adding a changelog entry to make them look more uniform:
     <itemizedlist>
 
       <listitem>
-        <para>Machine settings now include firmware, CPU and GPU labels,
-          serial ports, and optional QEMU sessions. CPU presets offer standard and advanced
+        <para>Moved firmware settings to Motherboard, CPU profiles to Processor,
+          GPU labels to Screen and QEMU disk options to Storage. The VM settings
+          dialog saves or discards hardware edits together. QEMU options remain temporary. CPU presets offer standard and advanced
           categories with automatic, dynamic and original vendor modes. GPU names are exposed via SMBIOS type 41
           without modifying PCI IDs. Removed the top-level hardware menu
           and the ARM test buttons.</para>

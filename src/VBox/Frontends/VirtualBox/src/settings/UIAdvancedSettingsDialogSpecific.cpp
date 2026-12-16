@@ -28,6 +28,7 @@
 /* Qt includes: */
 #include <QApplication>
 #include <QMessageBox>
+#include <QDialog>
 #include <QPushButton>
 #include "QIDialogButtonBox.h"
 #include "UIHardwareOptions.h"
@@ -397,6 +398,8 @@ void UIAdvancedSettingsDialogMachine::sltRetranslateUI()
 
 bool UIAdvancedSettingsDialogMachine::load()
 {
+    if (m_pEmulation && m_pEmulation->isVisible())
+        return false;
     /* Check that session is NOT created: */
     if (!m_session.isNull())
         return false;
@@ -414,6 +417,17 @@ bool UIAdvancedSettingsDialogMachine::load()
     m_console = configurationAccessLevel() == ConfigurationAccessLevel_Full ? CConsole() : m_session.GetConsole();
     /* Prepare machine data: */
     qRegisterMetaType<UISettingsDataMachine>();
+    UIMachineSettingsSystem *pSystem = qobject_cast<UIMachineSettingsSystem *>(m_pSelector->idToPage(MachineSettingsPageType_System));
+    UIMachineSettingsDisplay *pDisplay = qobject_cast<UIMachineSettingsDisplay *>(m_pSelector->idToPage(MachineSettingsPageType_Display));
+    UIMachineSettingsStorage *pStorage = qobject_cast<UIMachineSettingsStorage *>(m_pSelector->idToPage(MachineSettingsPageType_Storage));
+    if (pSystem && pDisplay && pStorage && m_pConsoleButton)
+    {
+        delete m_pEmulation;
+        m_pEmulation = UIHardwareOptions::createSession(this, gpGlobalSession->virtualBox().FindMachine(m_uMachineId.toString()),
+                                                      pSystem->boardSession(), pSystem->processorSession(),
+                                                      pDisplay->screenSession(), pStorage->storageSession());
+        m_pConsoleButton->show();
+    }
     UISettingsDataMachine data(m_machine, m_console);
     QVariant varData = QVariant::fromValue(data);
 
@@ -422,6 +436,14 @@ bool UIAdvancedSettingsDialogMachine::load()
 
     /* True by default: */
     return true;
+}
+
+void UIAdvancedSettingsDialogMachine::accept()
+{
+    UIMachineSettingsSystem *pSystem = qobject_cast<UIMachineSettingsSystem *>(m_pSelector->idToPage(MachineSettingsPageType_System));
+    UIMachineSettingsDisplay *pDisplay = qobject_cast<UIMachineSettingsDisplay *>(m_pSelector->idToPage(MachineSettingsPageType_Display));
+    if (!isSerializationInProgress() && (!pDisplay || pDisplay->confirmGpuName()) && (!pSystem || pSystem->confirmOverrides()))
+        UIAdvancedSettingsDialog::accept();
 }
 
 void UIAdvancedSettingsDialogMachine::save()
@@ -638,20 +660,6 @@ void UIAdvancedSettingsDialogMachine::prepare()
     m_enmSessionState = m_machine.GetSessionState();
     m_enmMachineState = m_machine.GetState();
 
-    if (QIDialogButtonBox *pBox = centralWidget()->findChild<QIDialogButtonBox *>(QString(), Qt::FindDirectChildrenOnly))
-    {
-        QPushButton *pHardware = pBox->addButton(tr("Matériel et émulation…"), QDialogButtonBox::ActionRole);
-        connect(pHardware, &QPushButton::clicked, this, [this]()
-        {
-            if (isSerializationInProgress() || isSettingsChanged())
-            {
-                QMessageBox::information(this, tr("Matériel et émulation"), tr("Terminez ou enregistrez les modifications en cours avant de continuer."));
-                return;
-            }
-            UIHardwareOptions::showFor(this, m_uMachineId);
-        });
-    }
-
     /* Creating settings pages: */
     QList<MachineSettingsPageType> restrictedMachineSettingsPages = gEDataManager->restrictedMachineSettingsPages(m_uMachineId);
     for (int iPageIndex = MachineSettingsPageType_General; iPageIndex < MachineSettingsPageType_Max; ++iPageIndex)
@@ -760,6 +768,29 @@ void UIAdvancedSettingsDialogMachine::prepare()
                     break;
             }
         }
+    }
+
+    UIMachineSettingsSystem *pSystem = qobject_cast<UIMachineSettingsSystem *>(m_pSelector->idToPage(MachineSettingsPageType_System));
+    UIMachineSettingsDisplay *pDisplay = qobject_cast<UIMachineSettingsDisplay *>(m_pSelector->idToPage(MachineSettingsPageType_Display));
+    if (pSystem && pDisplay)
+        connect(pSystem->leanButton(), &QPushButton::clicked, pDisplay, &UIMachineSettingsDisplay::applyLeanProfile);
+    else if (pSystem)
+        pSystem->leanButton()->hide();
+
+    if (QIDialogButtonBox *pBox = centralWidget()->findChild<QIDialogButtonBox *>(QString(), Qt::FindDirectChildrenOnly))
+    {
+        m_pConsoleButton = pBox->addButton(tr("Session QEMU…"), QDialogButtonBox::ActionRole);
+        m_pConsoleButton->hide();
+        connect(m_pConsoleButton, &QPushButton::clicked, this, [this]()
+        {
+            if (isSerializationInProgress() || isSettingsChanged())
+            {
+                QMessageBox::information(this, tr("Session QEMU"), tr("Enregistrez les modifications de la VM avant de configurer une session temporaire."));
+                return;
+            }
+            if (m_pEmulation)
+                m_pEmulation->exec();
+        });
     }
 
     /* Calculate initial configuration access level: */

@@ -497,6 +497,9 @@ void UIMachineSettingsStorage::prepareWidgets()
             addEditor(m_pEditorStorageSettings);
             m_pEditorStorageSettings->setActionPool(m_pActionPool);
             pLayout->addWidget(m_pEditorStorageSettings);
+            m_pStorageSession = new QWidget;
+            (new QVBoxLayout(m_pStorageSession))->setContentsMargins(0, 0, 0, 0);
+            pLayout->addWidget(m_pStorageSession);
         }
     }
 }

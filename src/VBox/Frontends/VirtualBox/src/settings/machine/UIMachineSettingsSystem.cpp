@@ -38,6 +38,8 @@
 #include "UIExecutionCapEditor.h"
 #include "UIGlobalSession.h"
 #include "UIMachineSettingsSystem.h"
+#include "UIHardwareOptions.h"
+#include <QPushButton>
 #include "UIMotherboardFeaturesEditor.h"
 #include "UIParavirtProviderEditor.h"
 #include "UIPointingHIDEditor.h"
@@ -105,6 +107,7 @@ struct UIDataSettingsMachineSystem
                && (m_pointingHIDType == other.m_pointingHIDType)
                && (m_fEnabledIoApic == other.m_fEnabledIoApic)
                && (m_fEnabledEFI == other.m_fEnabledEFI)
+               && (m_overrides == other.m_overrides)
                && (m_fEnabledUTC == other.m_fEnabledUTC)
                && (m_fAvailableSecureBoot == other.m_fAvailableSecureBoot)
                && (m_fEnabledSecureBoot == other.m_fEnabledSecureBoot)
@@ -148,6 +151,7 @@ struct UIDataSettingsMachineSystem
     bool                m_fEnabledIoApic;
     /** Holds whether the EFI is enabled. */
     bool                m_fEnabledEFI;
+    UISystemOverrides   m_overrides;
     /** Holds whether the UTC is enabled. */
     bool                m_fEnabledUTC;
     /** Holds whether the secure boot is available. */
@@ -276,6 +280,7 @@ void UIMachineSettingsSystem::loadToCacheFrom(QVariant &data)
     UIDataSettingsMachineSystem oldSystemData;
 
     CPlatform comPlatform = m_machine.GetPlatform();
+    oldSystemData.m_overrides.load(m_machine);
     CFirmwareSettings comFirmwareSettings = m_machine.GetFirmwareSettings();
     CNvramStore comStoreLvl1 = m_machine.GetNonVolatileStore();
     CUefiVariableStore comStoreLvl2 = comStoreLvl1.GetUefiVariableStore();
@@ -343,6 +348,7 @@ void UIMachineSettingsSystem::getFromCache()
 
     /* Get old data from cache: */
     const UIDataSettingsMachineSystem &oldSystemData = m_pCache->base();
+    m_pProcessorOptions->setValues(oldSystemData.m_overrides);
 
     /* Load old 'Motherboard' data from cache: */
     if (m_pEditorBaseMemory)
@@ -404,6 +410,7 @@ void UIMachineSettingsSystem::putToCache()
 
     /* Gather support flags: */
     newSystemData.m_fSupportedPAE = m_pCache->base().m_fSupportedPAE;
+    newSystemData.m_overrides = m_pProcessorOptions->values();
     newSystemData.m_fSupportedNestedHwVirtEx = isNestedHWVirtExSupported();
     newSystemData.m_fSupportedHwVirtEx = isHWVirtExSupported();
     newSystemData.m_fSupportedNestedPaging = isNestedPagingSupported();
@@ -634,6 +641,7 @@ void UIMachineSettingsSystem::sltHandleFirmwareTypeChanged()
     /// @todo move all the System page editors to new encapsulated UISystemSettingsEditor class,
     ///       cause we are hiding logic in separate editors, not pages, this is the 1st bit of logic.
     m_pEditorBootOrder->setEnabled(!m_pEditorMotherboardFeatures->isEnabledEfi());
+    m_pProcessorOptions->enableEfi(m_pEditorMotherboardFeatures->isEnabledEfi());
 }
 
 void UIMachineSettingsSystem::handleFilterChange()
@@ -664,6 +672,8 @@ void UIMachineSettingsSystem::polishPage()
 
     /* Polish 'Motherboard' availability: */
     m_pEditorBaseMemory->setEnabled(isMachineOffline());
+    m_pFirmwareOptions->setEnabled(isMachineOffline());
+    m_pProcessorOptions->setEnabled(isMachineOffline());
     m_pEditorBootOrder->setEnabled(isMachineOffline());
     if (m_pEditorChipset)
         m_pEditorChipset->setEnabled(isMachineOffline());
@@ -736,7 +746,7 @@ void UIMachineSettingsSystem::prepareTabMotherboard()
         if (pLayoutMotherboard)
         {
             pLayoutMotherboard->setColumnStretch(1, 1);
-            pLayoutMotherboard->setRowStretch(6, 1);
+            pLayoutMotherboard->setRowStretch(8, 1);
 #ifdef VBOX_WS_MAC
             /* On Mac OS X we can do a bit of smoothness: */
             int iLeft, iTop, iRight, iBottom;
@@ -791,6 +801,11 @@ void UIMachineSettingsSystem::prepareTabMotherboard()
                 m_pTabMotherboard->addEditor(m_pEditorMotherboardFeatures);
                 pLayoutMotherboard->addWidget(m_pEditorMotherboardFeatures, 5, 0);
             }
+            m_pFirmwareOptions = new QWidget;
+            pLayoutMotherboard->addWidget(m_pFirmwareOptions, 6, 0, 1, 2);
+            m_pBoardSession = new QWidget;
+            (new QVBoxLayout(m_pBoardSession))->setContentsMargins(0, 0, 0, 0);
+            pLayoutMotherboard->addWidget(m_pBoardSession, 7, 0, 1, 2);
         }
 
         addEditor(m_pTabMotherboard);
@@ -809,7 +824,7 @@ void UIMachineSettingsSystem::prepareTabProcessor()
         if (pLayoutProcessor)
         {
             pLayoutProcessor->setColumnStretch(1, 1);
-            pLayoutProcessor->setRowStretch(3, 1);
+            pLayoutProcessor->setRowStretch(5, 1);
 #ifdef VBOX_WS_MAC
             /* On Mac OS X we can do a bit of smoothness: */
             int iLeft, iTop, iRight, iBottom;
@@ -840,6 +855,17 @@ void UIMachineSettingsSystem::prepareTabProcessor()
                 m_pTabProcessor->addEditor(m_pEditorProcessorFeatures);
                 pLayoutProcessor->addWidget(m_pEditorProcessorFeatures, 2, 0);
             }
+            m_pProcessorOptions = new UIProcessorOptions(m_pTabProcessor, m_pFirmwareOptions);
+            pLayoutProcessor->addWidget(m_pProcessorOptions, 3, 0, 1, 2);
+            connect(leanButton(), &QPushButton::clicked, this, [this]()
+            {
+                m_pEditorVCPU->setValue(1);
+                m_pEditorBaseMemory->setValue(512);
+                revalidate();
+            });
+            m_pProcessorSession = new QWidget;
+            (new QVBoxLayout(m_pProcessorSession))->setContentsMargins(0, 0, 0, 0);
+            pLayoutProcessor->addWidget(m_pProcessorSession, 4, 0, 1, 2);
         }
 
         addEditor(m_pTabProcessor);
@@ -929,6 +955,16 @@ void UIMachineSettingsSystem::cleanup()
     m_pCache = 0;
 }
 
+QPushButton *UIMachineSettingsSystem::leanButton() const
+{
+    return m_pProcessorOptions->leanButton();
+}
+
+bool UIMachineSettingsSystem::confirmOverrides() const
+{
+    return !isMachineOffline() || m_pProcessorOptions->confirmChanges(m_pCache->base().m_overrides);
+}
+
 bool UIMachineSettingsSystem::saveData()
 {
     /* Sanity check: */
@@ -949,6 +985,12 @@ bool UIMachineSettingsSystem::saveData()
         /* Save 'Acceleration' data from cache: */
         if (fSuccess)
             fSuccess = saveAccelerationData();
+        if (fSuccess && isMachineOffline())
+        {
+            fSuccess = m_pCache->data().m_overrides.save(m_machine, m_pCache->base().m_overrides);
+            if (!fSuccess)
+                notifyOperationProgressError(tr("Impossible d’enregistrer le profil CPU ou les ROM."));
+        }
     }
     /* Return result: */
     return fSuccess;
@@ -1022,10 +1064,12 @@ bool UIMachineSettingsSystem::saveMotherboardData()
             }
         }
         /* Save firware type (whether EFI is enabled): */
-        if (fSuccess && isMachineOffline() && newSystemData.m_fEnabledEFI != oldSystemData.m_fEnabledEFI)
+        if (fSuccess && isMachineOffline()
+            && (newSystemData.m_fEnabledEFI != oldSystemData.m_fEnabledEFI
+                || (newSystemData.m_fEnabledEFI && newSystemData.m_overrides.firmware != oldSystemData.m_overrides.firmware)))
         {
             CFirmwareSettings comFirmwareSettings = m_machine.GetFirmwareSettings();
-            comFirmwareSettings.SetFirmwareType(newSystemData.m_fEnabledEFI ? KFirmwareType_EFI : KFirmwareType_BIOS);
+            comFirmwareSettings.SetFirmwareType(newSystemData.m_fEnabledEFI ? newSystemData.m_overrides.firmware : KFirmwareType_BIOS);
             if (!comFirmwareSettings.isOk())
             {
                 notifyOperationProgressError(UIErrorString::formatErrorInfo(comFirmwareSettings));
@@ -1276,6 +1320,7 @@ void UIMachineSettingsSystem::updateMinimumLayoutHint()
         iMinimumLayoutHint = qMax(iMinimumLayoutHint, m_pEditorPointingHID->minimumLabelHorizontalHint());
     if (m_pEditorMotherboardFeatures && !m_pEditorMotherboardFeatures->isHidden())
         iMinimumLayoutHint = qMax(iMinimumLayoutHint, m_pEditorMotherboardFeatures->minimumLabelHorizontalHint());
+    iMinimumLayoutHint = UIHardwareOptions::alignLabels(m_pFirmwareOptions, iMinimumLayoutHint);
     if (m_pEditorBaseMemory)
         m_pEditorBaseMemory->setMinimumLayoutIndent(iMinimumLayoutHint);
     if (m_pEditorBootOrder)
@@ -1296,6 +1341,7 @@ void UIMachineSettingsSystem::updateMinimumLayoutHint()
         iMinimumLayoutHint = qMax(iMinimumLayoutHint, m_pEditorExecCap->minimumLabelHorizontalHint());
     if (m_pEditorProcessorFeatures && !m_pEditorProcessorFeatures->isHidden())
         iMinimumLayoutHint = qMax(iMinimumLayoutHint, m_pEditorProcessorFeatures->minimumLabelHorizontalHint());
+    iMinimumLayoutHint = UIHardwareOptions::alignLabels(m_pProcessorOptions, iMinimumLayoutHint);
     if (m_pEditorVCPU)
         m_pEditorVCPU->setMinimumLayoutIndent(iMinimumLayoutHint);
     if (m_pEditorExecCap)

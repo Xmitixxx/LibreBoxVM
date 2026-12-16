@@ -59,6 +59,8 @@ signals:
 
 public:
 
+    QWidget *storageSession() const { return m_pStorageSession; }
+
     /** Constructs Storage settings page. */
     UIMachineSettingsStorage(UIActionPool *pActionPool);
     /** Destructs Storage settings page. */
@@ -154,6 +156,7 @@ private:
       * @{ */
         /** Holds the storage settings editor instance. */
         UIStorageSettingsEditor *m_pEditorStorageSettings;
+        QWidget *m_pStorageSession = 0;
     /** @} */
 };
 

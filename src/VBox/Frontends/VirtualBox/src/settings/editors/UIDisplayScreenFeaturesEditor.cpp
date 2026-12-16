@@ -49,7 +49,7 @@ void UIDisplayScreenFeaturesEditor::setEnable3DAcceleration(bool fOn)
     {
         /* Update cached value and
          * check-box if value has changed: */
-        if (m_fEnable3DAcceleration != fOn)
+        if (m_fEnable3DAcceleration != fOn || m_pCheckBoxEnable3DAcceleration->isChecked() != fOn)
         {
             m_fEnable3DAcceleration = fOn;
             m_pCheckBoxEnable3DAcceleration->setCheckState(m_fEnable3DAcceleration ? Qt::Checked : Qt::Unchecked);

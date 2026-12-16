@@ -67,7 +67,7 @@ void UIVideoMemoryEditor::setValue(int iValue)
 {
     /* Update cached value and
      * slider if value has changed: */
-    if (m_iValue != iValue)
+    if (m_iValue != iValue || value() != iValue)
     {
         m_iValue = qMin(iValue, m_iMaxVRAM);
         if (m_pSlider)

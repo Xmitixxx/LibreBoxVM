@@ -39,6 +39,9 @@
 #include "UIGraphicsControllerEditor.h"
 #include "UIGuestOSType.h"
 #include "UIMachineSettingsDisplay.h"
+#include "UIHardwareOptions.h"
+#include <QLineEdit>
+#include <QMessageBox>
 #include "UIMonitorCountEditor.h"
 #include "UIRecordingSettingsEditor.h"
 #include "UIScaleFactorEditor.h"
@@ -93,6 +96,7 @@ struct UIDataSettingsMachineDisplay
     {
         return true
                && (m_iCurrentVRAM == other.m_iCurrentVRAM)
+               && (m_strGpuName == other.m_strGpuName)
                && (m_cGuestScreenCount == other.m_cGuestScreenCount)
                && (m_scaleFactors == other.m_scaleFactors)
                && (m_graphicsControllerType == other.m_graphicsControllerType)
@@ -125,6 +129,8 @@ struct UIDataSettingsMachineDisplay
 
     /** Holds the video RAM amount. */
     int                      m_iCurrentVRAM;
+    QString                  m_strGpuName;
+    bool                     m_fLegacyGpu = false;
     /** Holds the guest screen count. */
     int                      m_cGuestScreenCount;
     /** Holds the guest screen scale-factor. */
@@ -263,6 +269,7 @@ void UIMachineSettingsDisplay::loadToCacheFrom(QVariant &data)
 
     /* Check whether graphics adapter is valid: */
     CGraphicsAdapter comGraphics = m_machine.GetGraphicsAdapter();
+    oldDisplayData.m_strGpuName = UIHardwareOptions::gpuName(m_machine, oldDisplayData.m_fLegacyGpu);
     if (comGraphics.isNotNull())
     {
         /* Gather old 'Screen' data: */
@@ -351,6 +358,7 @@ void UIMachineSettingsDisplay::getFromCache()
 
     /* Get old data from cache: */
     const UIDataSettingsMachineDisplay &oldDisplayData = m_pCache->base();
+    m_pGpuName->setText(oldDisplayData.m_strGpuName);
 
     /* Load old 'Screen' data from cache: */
     if (m_pEditorMonitorCount)
@@ -487,6 +495,7 @@ void UIMachineSettingsDisplay::putToCache()
     }
 
     /* Cache new data: */
+    newDisplayData.m_strGpuName = m_pGpuName->text();
     m_pCache->cacheCurrentData(newDisplayData);
 }
 
@@ -648,6 +657,7 @@ void UIMachineSettingsDisplay::polishPage()
 {
     /* Polish 'Screen' availability: */
     m_pEditorVideoMemorySize->setEnabled(isMachineOffline());
+    m_pGpuEditor->setEnabled(isMachineOffline());
     m_pEditorMonitorCount->setEnabled(isMachineOffline());
     m_pEditorScaleFactor->setEnabled(isMachineInValidMode());
     m_pEditorGraphicsController->setEnabled(isMachineOffline());
@@ -795,6 +805,12 @@ void UIMachineSettingsDisplay::prepareTabScreen()
             }
 #endif /* VBOX_WITH_3D_ACCELERATION */
 
+            m_pGpuEditor = new QWidget;
+            m_pGpuName = UIHardwareOptions::addGpuEditor(m_pGpuEditor);
+            pLayoutScreen->addWidget(m_pGpuEditor);
+            m_pScreenSession = new QWidget;
+            (new QVBoxLayout(m_pScreenSession))->setContentsMargins(0, 0, 0, 0);
+            pLayoutScreen->addWidget(m_pScreenSession);
             pLayoutScreen->addStretch();
         }
 
@@ -924,6 +940,25 @@ void UIMachineSettingsDisplay::updateGuestScreenCount()
     m_pEditorScaleFactor->setMonitorCount(m_pEditorMonitorCount->value());
 }
 
+void UIMachineSettingsDisplay::applyLeanProfile()
+{
+#ifdef VBOX_WITH_3D_ACCELERATION
+    m_pEditorDisplayScreenFeatures->setEnable3DAcceleration(false);
+    sltHandle3DAccelerationFeatureStateChange();
+#endif
+    m_pEditorVideoMemorySize->setValue(16);
+    revalidate();
+}
+
+bool UIMachineSettingsDisplay::confirmGpuName() const
+{
+    const QString name = m_pGpuName->text();
+    if (!isMachineOffline() || (name.toUtf8().size() <= 192 && !name.contains('\t') && !name.contains('\r') && !name.contains('\n')))
+        return true;
+    QMessageBox::warning(window(), tr("Affichage"), tr("Utilisez une seule ligne de 192 octets UTF-8 maximum pour le nom du GPU."));
+    return false;
+}
+
 bool UIMachineSettingsDisplay::saveData()
 {
     /* Sanity check: */
@@ -944,6 +979,16 @@ bool UIMachineSettingsDisplay::saveData()
         /* Save 'Video Capture' data from cache: */
         if (fSuccess)
             fSuccess = saveRecordingData();
+    }
+    if (fSuccess && isMachineOffline()
+        && (m_pCache->base().m_fLegacyGpu || m_pCache->data().m_strGpuName != m_pCache->base().m_strGpuName))
+    {
+        m_machine.SetExtraData("VBoxInternal2/GpuName", m_pCache->data().m_strGpuName);
+        if (m_machine.isOk())
+            m_machine.SetExtraData("VBoxInternal2/GpuPciId", QString());
+        fSuccess = m_machine.isOk();
+        if (!fSuccess)
+            notifyOperationProgressError(UIErrorString::formatErrorInfo(m_machine));
     }
     /* Return result: */
     return fSuccess;
@@ -1297,6 +1342,7 @@ void UIMachineSettingsDisplay::updateMinimumLayoutHint()
     if (m_pEditorDisplayScreenFeatures && !m_pEditorDisplayScreenFeatures->isHidden())
         iMinimumLayoutHint = qMax(iMinimumLayoutHint, m_pEditorDisplayScreenFeatures->minimumLabelHorizontalHint());
 #endif
+    iMinimumLayoutHint = UIHardwareOptions::alignLabels(m_pGpuEditor, iMinimumLayoutHint);
     if (m_pEditorVideoMemorySize)
         m_pEditorVideoMemorySize->setMinimumLayoutIndent(iMinimumLayoutHint);
     if (m_pEditorMonitorCount)

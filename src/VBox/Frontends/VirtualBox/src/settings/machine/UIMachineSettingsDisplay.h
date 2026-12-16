@@ -59,6 +59,10 @@ class SHARED_LIBRARY_STUFF UIMachineSettingsDisplay : public UISettingsPageMachi
 
 public:
 
+    QWidget *screenSession() const { return m_pScreenSession; }
+    void applyLeanProfile();
+    bool confirmGpuName() const;
+
     /** Constructs Display settings page. */
     UIMachineSettingsDisplay();
     /** Destructs Display settings page. */
@@ -173,6 +177,10 @@ private:
 
         /** Holds the 'Screen' tab instance. */
         UIEditor                      *m_pTabScreen;
+
+        QWidget *m_pScreenSession = 0;
+        QWidget *m_pGpuEditor = 0;
+        class QLineEdit *m_pGpuName = 0;
         /** Holds the video memory size editor instance. */
         UIVideoMemoryEditor           *m_pEditorVideoMemorySize;
         /** Holds the monitor count spinbox instance. */
