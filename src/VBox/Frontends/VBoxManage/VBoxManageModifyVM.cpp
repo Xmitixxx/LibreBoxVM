@@ -71,7 +71,7 @@ enum
     MODIFYVM_FIRMWARE,
     MODIFYVM_SERIAL_CONSOLE,
     MODIFYVM_X86_CPU_BRAND,
-    MODIFYVM_GPU_PCI_ID,
+    MODIFYVM_GPU_NAME,
     MODIFYVM_EFI_ROM,
     MODIFYVM_BIOS_ROM,
     MODIFYVM_LEAN,
@@ -307,7 +307,7 @@ static const RTGETOPTDEF g_aModifyVMOptions[] =
     OPT1("--firmware",                                                  MODIFYVM_FIRMWARE,                  RTGETOPT_REQ_STRING),
     OPT1("--serial-console",                                            MODIFYVM_SERIAL_CONSOLE,            RTGETOPT_REQ_STRING),
     OPT1("--x86-cpu-brand",                                             MODIFYVM_X86_CPU_BRAND,             RTGETOPT_REQ_STRING),
-    OPT1("--gpu-pci-id",                                                MODIFYVM_GPU_PCI_ID,                RTGETOPT_REQ_STRING),
+    OPT1("--gpu-name",                                                MODIFYVM_GPU_NAME,                RTGETOPT_REQ_STRING),
     OPT1("--efi-rom",                                                   MODIFYVM_EFI_ROM,                   RTGETOPT_REQ_STRING),
     OPT1("--bios-rom",                                                  MODIFYVM_BIOS_ROM,                  RTGETOPT_REQ_STRING),
     OPT1("--acpi",                                                      MODIFYVM_ACPI,                      RTGETOPT_REQ_BOOL_ONOFF),
@@ -1094,30 +1094,19 @@ RTEXITCODE handleModifyVM(HandlerArg *a)
                 break;
             }
 
-            case MODIFYVM_GPU_PCI_ID:
+            case MODIFYVM_GPU_NAME:
             {
                 const char *psz = ValueUnion.psz;
-                char szValue[32] = { 0 };
-                if (RTStrICmp(psz, "default"))
+                if (!RTStrICmp(psz, "default"))
+                    psz = "";
+                if (strlen(psz) > 192 || strpbrk(psz, "\r\n\t"))
                 {
-                    if (strlen(psz) != 9 || psz[4] != ':')
-                    {
-                        hrc = errorArgumentHr(ModifyVM::tr("Expected a GPU PCI ID in hexadecimal vvvv:dddd format"));
-                        break;
-                    }
-                    char szHex[9];
-                    RTStrPrintf(szHex, sizeof(szHex), "%.4s%s", psz, psz + 5);
-                    uint32_t uId;
-                    if (   strspn(szHex, "0123456789abcdefABCDEF") != 8
-                        || RTStrToUInt32Full(szHex, 16, &uId) != VINF_SUCCESS
-                        || (uId >> 16) == 0 || (uId >> 16) == UINT16_MAX)
-                    {
-                        hrc = errorArgumentHr(ModifyVM::tr("Invalid GPU PCI ID '%s'"), psz);
-                        break;
-                    }
-                    RTStrPrintf(szValue, sizeof(szValue), "%08x", uId);
+                    hrc = errorArgumentHr(ModifyVM::tr("Use a single-line GPU name of at most 192 UTF-8 bytes"));
+                    break;
                 }
-                hrc = setExtraData(sessionMachine, "VBoxInternal2/GpuPciId", szValue);
+                hrc = setExtraData(sessionMachine, "VBoxInternal2/GpuName", psz);
+                if (SUCCEEDED(hrc))
+                    hrc = setExtraData(sessionMachine, "VBoxInternal2/GpuPciId", "");
                 break;
             }
 

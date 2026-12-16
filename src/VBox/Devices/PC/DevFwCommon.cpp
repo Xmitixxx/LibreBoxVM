@@ -255,6 +255,19 @@ typedef struct DMIOEMSTRINGS
 } *PDMIOEMSTRINGS;
 AssertCompileSize(DMIOEMSTRINGS, 0x5);
 
+/** SMBIOS Onboard Devices Extended Information (Type 41). */
+typedef struct DMIONBOARDVIDEO
+{
+    DMIHDR          header;
+    uint8_t         idxName;
+    uint8_t         uType;
+    uint8_t         uInstance;
+    uint16_t        uSegment;
+    uint8_t         uBus;
+    uint8_t         uDevFn;
+} DMIONBOARDVIDEO;
+AssertCompileSize(DMIONBOARDVIDEO, 11);
+
 /** DMI OEM-specific table (Type 128) */
 typedef struct DMIOEMSPECIFIC
 {
@@ -1010,6 +1023,35 @@ int FwCommonPlantDMITable(PPDMDEVINS pDevIns, uint8_t *pTable, unsigned cbMax, P
         pOEMSpecific->u32CpuFreqKHz    = RT_H2LE_U32((uint32_t)((uint64_t)PDMDevHlpTMCpuTicksPerSecond(pDevIns) / 1000));
         DMI_TERM_STRUCT;
 
+        /* Optional display label only. Leave existing SMBIOS tables intact
+           if custom firmware strings have consumed the available space. */
+        uint32_t uGpuBdf;
+        bool fVideo = false;
+        if (   !fForceDefault
+            && RT_SUCCESS(pHlp->pfnCFGMQueryU32(pCfg, "DmiGpuBdf", &uGpuBdf))
+            && uGpuBdf <= UINT16_MAX
+            && RT_SUCCESS(pHlp->pfnCFGMQueryString(pCfg, "DmiGpuName", szBuf, sizeof(szBuf)))
+            && szBuf[0])
+        {
+            size_t const cbName = strlen(szBuf) + 1;
+            if ((size_t)(pszStr - (char *)pTable) + sizeof(DMIONBOARDVIDEO) + cbName + 1 + sizeof(DMIHDR) + 2 <= cbMax)
+            {
+                DMIONBOARDVIDEO *pVideo = (DMIONBOARDVIDEO *)pszStr;
+                pVideo->header.u8Type    = 41;
+                pVideo->header.u8Length  = sizeof(*pVideo);
+                pVideo->header.u16Handle = RT_H2LE_U16(9);
+                pVideo->idxName          = 1;
+                pVideo->uType            = 0x83; /* Enabled video device. */
+                pVideo->uInstance        = 1;
+                pVideo->uSegment         = 0;
+                pVideo->uBus             = (uint8_t)(uGpuBdf >> 8);
+                pVideo->uDevFn           = (uint8_t)uGpuBdf;
+                pszStr = (char *)mempcpy(pVideo + 1, szBuf, cbName);
+                *pszStr++ = 0;
+                fVideo = true;
+            }
+        }
+
         /* End-of-table marker - includes padding to account for fixed table size. */
         PDMIHDR pEndOfTable          = (PDMIHDR)pszStr;
         pszStr                       = (char *)(pEndOfTable + 1);
@@ -1019,8 +1061,8 @@ int FwCommonPlantDMITable(PPDMDEVINS pDevIns, uint8_t *pTable, unsigned cbMax, P
         pEndOfTable->u16Handle       = 0xFEFF;
         *pcbDmiTables = ((uintptr_t)pszStr - (uintptr_t)pTable) + 2;
 
-        /* We currently plant 10 DMI tables. Update this if tables number changed. */
-        *pcDmiTables = 10;
+        /* Ten base tables and the optional display label. */
+        *pcDmiTables = 10 + fVideo;
 
         /* If more fields are added here, fix the size check in DMI_READ_CFG_STR */
 

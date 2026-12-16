@@ -5109,15 +5109,6 @@ int Console::i_configGraphicsController(PCFGMNODE pDevices,
 
         hrc = pBusMgr->assignPCIDevice(pcszDevice, pInst);                                  H();
         InsertConfigNode(pInst,    "Config", &pCfg);
-        Bstr bstrGpuPciId;
-        hrc = ptrMachine->GetExtraData(Bstr("VBoxInternal2/GpuPciId").raw(), bstrGpuPciId.asOutParam()); H();
-        if (bstrGpuPciId.isNotEmpty())
-        {
-            uint32_t uGpuPciId;
-            if (RTStrToUInt32Full(Utf8Str(bstrGpuPciId).c_str(), 16, &uGpuPciId) != VINF_SUCCESS)
-                return VERR_INVALID_PARAMETER;
-            InsertConfigInteger(pCfg, "PciIdOverride", uGpuPciId);
-        }
 
         ULONG cVRamMBs;
         hrc = ptrGraphicsAdapter->COMGETTER(VRAMSize)(&cVRamMBs);                           H();

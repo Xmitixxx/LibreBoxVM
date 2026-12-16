@@ -123,7 +123,7 @@ static QStringList readModels(const QString &strFile)
     return models;
 }
 
-/** Filter names and PCI IDs without changing the editable field until accepted. */
+/** Filter names without changing the editable field until accepted. */
 static void chooseModel(QLineEdit *pEdit, const QString &strTitle, const QStringList &models, bool fGpu)
 {
     if (models.isEmpty())
@@ -137,7 +137,7 @@ static void chooseModel(QLineEdit *pEdit, const QString &strTitle, const QString
     QVBoxLayout layout(&dialog);
     QLineEdit search;
     search.setClearButtonEnabled(true);
-    search.setPlaceholderText(fGpu ? QObject::tr("Rechercher un GPU ou un identifiant PCI…")
+    search.setPlaceholderText(fGpu ? QObject::tr("Rechercher un GPU…")
                                    : QObject::tr("Rechercher un processeur…"));
     layout.addWidget(&search);
     QLabel count;
@@ -172,7 +172,7 @@ static void chooseModel(QLineEdit *pEdit, const QString &strTitle, const QString
     if (dialog.exec() == QDialog::Accepted && list.currentIndex().isValid())
     {
         const QString strModel = list.currentIndex().data().toString();
-        pEdit->setText(fGpu ? strModel.right(9) : strModel);
+        pEdit->setText(strModel);
     }
 }
 
@@ -340,8 +340,8 @@ private:
         m_pEfi->setText(m_machine.GetExtraData("VBoxInternal2/EfiRom"));
 
         QFormLayout *pCpu = addPage(m_pTabs, tr("CPU et GPU"),
-            tr("Le nom CPU ne change pas l’architecture x86. Le profil GPU modifie le sous-système PCI et conserve le contrôleur vidéo pour son pilote. "
-               "Effacez la valeur pour revenir aux identifiants d’origine."));
+            tr("Ces profils changent uniquement les noms. Le fabricant du CPU, l’architecture et les identifiants PCI restent inchangés. "
+               "Le nom du GPU est transmis par SMBIOS. Effacez un champ pour restaurer sa valeur d’origine."));
         if (fX86)
         {
             QPushButton *pChooseCpu;
@@ -349,60 +349,30 @@ private:
                                      tr("Profils CPU…"), pChooseCpu);
             connect(pChooseCpu, &QPushButton::clicked, this, [this]()
             {
-                const QString previous = m_pBrand->text();
                 chooseModel(m_pBrand, tr("Profils CPU — nom présenté à l’invité"), readModels("cpu-models.txt"), false);
-                const QString name = m_pBrand->text();
-                if (name != previous && name.contains(QRegularExpression("^(Ampere|Fujitsu|Microsoft|NVIDIA|Qualcomm) ")))
-                {
-                    m_pBrand->setText(previous);
-                    const bool exact = name == "Fujitsu A64FX";
-                    const QString message = exact
-                        ? tr("Tester le processeur A64FX en ARM64 avec QEMU ?")
-                        : tr("Ce modèle ARM ne fonctionne pas sur le disque x86. Ouvrir le test ARM64 avec un processeur QEMU générique ? Le modèle exact n’est pas émulé.");
-                    if (QMessageBox::question(this, tr("Processeur ARM"), message) == QMessageBox::Yes)
-                    {
-                        m_pArch->setCurrentText("aarch64");
-                        m_pCpu->setText(exact ? "a64fx" : "max");
-                        m_pTabs->setCurrentIndex(3);
-                    }
-                }
-            });
-            QPushButton *pArm = new QPushButton(tr("Tester un processeur ARM avec QEMU…"));
-            pCpu->addRow(QString(), pArm);
-            connect(pArm, &QPushButton::clicked, this, [this]()
-            {
-                m_pArch->setCurrentText("aarch64");
-                m_pTabs->setCurrentIndex(3);
             });
             m_pBrand->setMaxLength(48);
             m_pBrand->setText(readBrand(m_machine.GetPlatform().GetX86()));
         }
         QPushButton *pChooseGpu;
-        m_pGpu = addModelField(pCpu, tr("Sous-système PCI du GPU"), tr("Exemple : 1234:abcd"), tr("Profils GPU…"), pChooseGpu);
+        m_pGpu = addModelField(pCpu, tr("Nom de la carte graphique"), tr("Nom par défaut"), tr("Profils GPU…"), pChooseGpu);
+        m_pGpu->setText(m_machine.GetExtraData("VBoxInternal2/GpuName"));
+        const QString strLegacyId = m_machine.GetExtraData("VBoxInternal2/GpuPciId");
         QStringList gpuModels;
-        QHash<QString, QString> gpuNames;
         for (const QString &line : readModels("gpu-models.txt"))
         {
-            gpuModels << line.mid(10) + "  ·  " + line.left(9);
-            gpuNames.insert(line.left(9), line.mid(10));
+            gpuModels << line.mid(10);
+            if (strLegacyId.size() == 8 && line.left(9).remove(':') == strLegacyId && m_pGpu->text().isEmpty())
+            {
+                m_pGpu->setText(line.mid(10));
+                m_fLegacyGpu = true;
+            }
         }
+        gpuModels.removeDuplicates();
         connect(pChooseGpu, &QPushButton::clicked, this, [this, gpuModels]()
         {
-            chooseModel(m_pGpu, tr("Profils GPU — sous-système PCI"), gpuModels, true);
+            chooseModel(m_pGpu, tr("Profils GPU — nom de la carte graphique"), gpuModels, true);
         });
-        QLabel *pGpuName = new QLabel;
-        pGpuName->setTextFormat(Qt::PlainText);
-        pGpuName->setWordWrap(true);
-        pCpu->addRow(QString(), pGpuName);
-        connect(m_pGpu, &QLineEdit::textChanged, pGpuName, [pGpuName, gpuNames](const QString &strId)
-        {
-            pGpuName->setText(strId.isEmpty() ? QObject::tr("Carte graphique virtuelle d’origine")
-                              : gpuNames.value(strId.toLower(), QObject::tr("Identifiant personnalisé")));
-        });
-        pGpuName->setText(tr("Carte graphique virtuelle d’origine"));
-        QString strGpu = m_machine.GetExtraData("VBoxInternal2/GpuPciId");
-        if (strGpu.size() == 8)
-            m_pGpu->setText(strGpu.insert(4, ':'));
         const CGraphicsAdapter graphics = m_machine.GetGraphicsAdapter();
         m_pCpus = addNumber(pCpu, tr("Processeurs virtuels"), m_machine.GetCPUCount(), 256);
         m_pRam = addNumber(pCpu, tr("Mémoire vive (Mio)"), m_machine.GetMemorySize(), 2097152);
@@ -458,25 +428,25 @@ private:
         const QStringList values = nativeValues();
         if (m_pSerialMode->currentIndex() == 1 && !QDir::isAbsolutePath(m_pSocket->text()))
             return warn(tr("Choisissez un chemin absolu pour la console série."));
-        if (values == m_initial)
+        if (values == m_initial && !m_fLegacyGpu)
         {
             accept();
             return;
         }
-        const QStringList flags = {"--firmware", "--bios-rom", "--efi-rom", "--x86-cpu-brand", "--gpu-pci-id",
+        const QStringList flags = {"--firmware", "--bios-rom", "--efi-rom", "--x86-cpu-brand", "--gpu-name",
                                    "--cpus", "--memory", "--vram", "--accelerate-3d", "--serial-console"};
         QStringList args = {"modifyvm", m_strId};
         for (int i = 0; i < values.size(); ++i)
         {
-            if (values[i] == m_initial[i])
+            if (values[i] == m_initial[i] && !(i == 4 && m_fLegacyGpu))
                 continue;
             const QString str = values[i];
             if ((i == 1 || i == 2) && !str.isEmpty() && !QFileInfo(str).isFile())
                 return warn(tr("Fichier de firmware introuvable : %1").arg(str));
             if (i == 3 && !QRegularExpression("^[ -~]{0,48}$").match(str).hasMatch())
                 return warn(tr("Utilisez des caractères ASCII imprimables pour la marque du CPU."));
-            if (i == 4 && !str.isEmpty() && !QRegularExpression("^(?!0000|[fF]{4})[a-fA-F0-9]{4}:[a-fA-F0-9]{4}$").match(str).hasMatch())
-                return warn(tr("Identifiant PCI invalide. Exemple : 1234:abcd."));
+            if (i == 4 && str.toUtf8().size() > 192)
+                return warn(tr("Le nom du GPU est limité à 192 octets UTF-8."));
             args << flags[i] << (str.isEmpty() ? QString("default") : str);
         }
         run("VBoxManage", args, true, false);
@@ -551,16 +521,7 @@ private:
         m_pLean = new QCheckBox(tr("Profil léger (1 CPU et 512 Mio)"));
         m_pSerial = new QCheckBox(tr("Console série interactive"));
         m_pHeadless = new QCheckBox(tr("Sans fenêtre graphique"));
-        QPushButton *pProbe = new QPushButton(tr("Tester le CPU ARM sans disque"));
-        pProbe->setToolTip(tr("QEMU virt, TCG, 1 CPU et 256 Mio. Lit le registre MIDR sans ouvrir les supports de la VM."));
-        pBoard->addRow(pProbe, m_pLean);
-        connect(pProbe, &QPushButton::clicked, this, [this]()
-        {
-            QStringList args = {"--test-arm", "--arch", m_pArch->currentText().trimmed()};
-            if (!m_pCpu->text().isEmpty())
-                args << "--cpu=" + m_pCpu->text();
-            run("VBoxEmulate.py", args, false, false);
-        });
+        pBoard->addRow(QString(), m_pLean);
         pBoard->addRow(m_pHeadless, m_pSerial);
 
         QFormLayout *pMedia = addPage(m_pTabs, tr("Disques et VirtIO"),
@@ -582,10 +543,9 @@ private:
                 m_pIso->setText(strPath);
         }
         const QString strAttachedIso = m_pIso->text();
-        auto updateArch = [this, pProbe, strAttachedIso](const QString &arch)
+        auto updateArch = [this, strAttachedIso](const QString &arch)
         {
             const bool arm = arch == "arm" || arch == "aarch64";
-            pProbe->setVisible(arm);
             if (arm)
             {
                 m_pAccel->setCurrentIndex(0);
@@ -623,7 +583,7 @@ private:
         const QString arch = m_pArch->currentText().trimmed();
         if ((arch == "arm" || arch == "aarch64") && (m_pBoard->text().isEmpty() || m_pBoard->text() == "virt")
             && m_pKernel->text().isEmpty() && m_pRom->text().isEmpty())
-            return warn(tr("Choisissez un noyau ou un firmware ARM compatible pour démarrer un système. Pour un essai sans image, cliquez sur « Tester le CPU ARM sans disque » dans Émulation QEMU."));
+            return warn(tr("Choisissez un noyau ou un firmware ARM compatible pour démarrer un système."));
         if (nativeValues() != m_initial)
             return warn(tr("Enregistrez d’abord les changements des réglages VirtualBox."));
         if (m_pMedium->currentIndex() > 0 && !m_pDisk->text().isEmpty())
@@ -718,7 +678,7 @@ private:
     QString m_strId, m_strSerial;
     QStringList m_initial;
     QProcess m_process;
-    bool m_fSaving = false, m_fChecking = false;
+    bool m_fSaving = false, m_fChecking = false, m_fLegacyGpu = false;
     QTabWidget *m_pTabs;
     QPlainTextEdit *m_pOutput;
     QPushButton *m_pPreview, *m_pClose, *m_pApply, *m_pRun;

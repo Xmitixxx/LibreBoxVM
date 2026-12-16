@@ -1558,7 +1558,7 @@ static DECLCALLBACK(int)  efiConstruct(PPDMDEVINS pDevIns, int iInstance, PCFGMN
                                   "DmiProcManufacturer|"
                                   "DmiProcVersion|"
                                   "DmiOEMVBoxVer|"
-                                  "DmiOEMVBoxRev|"
+                                  "DmiOEMVBoxRev|DmiGpuName|DmiGpuBdf|"
                                   "DmiUseHostInfo|"
                                   "DmiExposeMemoryTable|"
                                   "DmiExposeProcInf|"

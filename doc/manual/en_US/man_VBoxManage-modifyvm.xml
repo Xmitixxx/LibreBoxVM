@@ -256,7 +256,7 @@
         </group></arg>
       <arg>--bios-rom=<replaceable>file | default</replaceable></arg>
       <arg>--efi-rom=<replaceable>file | default</replaceable></arg>
-      <arg>--gpu-pci-id=<replaceable>vvvv:dddd | default</replaceable></arg>
+      <arg>--gpu-name=<replaceable>text | default</replaceable></arg>
       <arg>--x86-cpu-brand=<replaceable>text | default</replaceable></arg>
       <arg>--serial-console=<replaceable>path | off</replaceable></arg>
       <arg>--lean</arg>
@@ -1363,12 +1363,12 @@ it unless this changes. -->
           <listitem><para>Use a trusted local EFI firmware image for the selected guest architecture in EFI mode. The image must match the VirtualBox firmware layout. Use default to restore firmware selection.</para></listitem>
         </varlistentry>
         <varlistentry>
-          <term><option>--gpu-pci-id=<replaceable>vvvv:dddd | default</replaceable></option></term>
-          <listitem><para>Set the hexadecimal PCI subsystem vendor and subsystem device IDs of the emulated VGA adapter. The primary PCI IDs stay unchanged for firmware and guest driver detection. Use default to restore the original subsystem.</para></listitem>
+          <term><option>--gpu-name=<replaceable>text | default</replaceable></option></term>
+          <listitem><para>Set a display label in SMBIOS type 41 on x86. Use up to 192 UTF-8 bytes or default to clear it. PCI IDs and driver selection stay unchanged. Guest tools may display the driver name instead.</para></listitem>
         </varlistentry>
         <varlistentry>
           <term><option>--x86-cpu-brand=<replaceable>text | default</replaceable></option></term>
-          <listitem><para>Override the x86 CPU brand string with up to 48 printable ASCII characters. This replaces CPUID leaves 80000002h through 80000004h. On cold boot, recognized brand prefixes also set the guest vendor ID in leaves 0 and 80000000h unless either leaf is explicitly overridden. Catalogue entries without an x86 CPUID signature use a synthetic manufacturer label. The default setting removes the brand overrides and restores the underlying vendor. CPU capabilities stay unchanged. Guest software may select incompatible vendor-specific code.</para></listitem>
+          <listitem><para>Override the x86 CPU brand string with up to 48 printable ASCII characters. This replaces CPUID leaves 80000002h through 80000004h. The default setting removes the brand overrides. The vendor ID, architecture and CPU features stay unchanged.</para></listitem>
         </varlistentry>
         <varlistentry>
           <term><option>--serial-console=<replaceable>path | off</replaceable></option></term>

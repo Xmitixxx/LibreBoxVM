@@ -3,28 +3,21 @@
 """@page pg_tstcpucatalog Check coverage of the shipped CPU name catalogue."""
 
 from pathlib import Path
-import re
 import unittest
 
 
 class CatalogTests(unittest.TestCase):
-    def test_vendor_coverage(self):
-        """Every catalogue name must match within the first CPUID brand leaf."""
-        root = Path(__file__).resolve().parents[2]
-        names = (root / 'Frontends/VirtualBox/profiles/cpu-models.txt').read_text(encoding='utf-8')
-        source = (root / 'VMM/VMMR3/target-x86/CPUMR3CpuId-x86.cpp').read_text(encoding='utf-8')
-        table = source.split('s_aVendors[] =', 1)[1].split('};', 1)[0]
-        vendors = re.findall(r'\{\s*"([^"]+)",\s*"([^"]+)"\s*\}', table)
-        self.assertIn(('IBM', 'IBM         '), vendors)
-        for prefix, vendor in vendors:
-            self.assertEqual(len(vendor.encode('ascii')), 12, prefix)
-        models = [line for line in names.splitlines() if line and not line.startswith('#')]
-        self.assertGreater(len(models), 0)
-        for model in models:
-            brand = model[:16].removeprefix('Mobile ')
-            matches = [vendor for prefix, vendor in vendors
-                       if brand == prefix or brand.startswith((prefix + ' ', prefix + '('))]
-            self.assertEqual(len(matches), 1, model)
+    def test_labels(self):
+        """Check that the GUI can save all presets without truncation."""
+        root = Path(__file__).resolve().parents[2] / 'Frontends/VirtualBox/profiles'
+        for kind, limit, encoding in [('cpu', 48, 'ascii'), ('gpu', 192, 'utf-8')]:
+            lines = (root / (kind + '-models.txt')).read_text(encoding='utf-8').splitlines()
+            labels = [line if kind == 'cpu' else line[10:] for line in lines if line and not line.startswith('#')]
+            self.assertGreater(len(labels), 0)
+            for label in labels:
+                self.assertTrue(label.isprintable() and label.strip(), label)
+                self.assertLessEqual(len(label.encode(encoding)), limit, label)
+                self.assertNotEqual(label.lower(), 'default')
 
 
 if __name__ == '__main__':

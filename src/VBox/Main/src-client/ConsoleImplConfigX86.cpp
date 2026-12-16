@@ -1459,6 +1459,20 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
         /*
          * Firmware.
          */
+        /* Associate the firmware label with the assigned VGA slot. Never
+           change the PCI IDs that firmware and guest drivers match on. */
+        auto configureGpuLabel = [&](PCFGMNODE pFwCfg)
+        {
+            PCIBusAddress Address;
+            Utf8Str strGpuName;
+            GetExtraDataBoth(virtualBox, pMachine, "VBoxInternal2/GpuName", &strGpuName);
+            if (   strGpuName.isNotEmpty() && strGpuName.length() <= 192
+                && pBusMgr->findPCIAddress("vga", 0, Address))
+            {
+                InsertConfigString(pFwCfg, "DmiGpuName", strGpuName.c_str());
+                InsertConfigInteger(pFwCfg, "DmiGpuBdf", (Address.miBus << 8) | (Address.miDevice << 3) | Address.miFn);
+            }
+        };
         FirmwareType_T eFwType =  FirmwareType_BIOS;
         hrc = firmwareSettings->COMGETTER(FirmwareType)(&eFwType);                          H();
 
@@ -1476,6 +1490,7 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
             InsertConfigNode(pDev,     "0", &pInst);
             InsertConfigInteger(pInst, "Trusted",              1); /* boolean */
             InsertConfigNode(pInst,    "Config", &pBiosCfg);
+            configureGpuLabel(pBiosCfg);
             Utf8Str strBiosRom;
             GetExtraDataBoth(virtualBox, pMachine, "VBoxInternal2/BiosRom", &strBiosRom);
             if (strBiosRom.isNotEmpty())
@@ -1638,6 +1653,7 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
             InsertConfigInteger(pCfg,  "NumCPUs",     cCpus);
             InsertConfigInteger(pCfg,  "McfgBase",    uMcfgBase);
             InsertConfigInteger(pCfg,  "McfgLength",  cbMcfgLength);
+            configureGpuLabel(pCfg);
             InsertConfigString(pCfg,   "EfiRom",      pszEfiRomFile);
             InsertConfigString(pCfg,   "BootArgs",    bootArgs);
             InsertConfigString(pCfg,   "DeviceProps", deviceProps);

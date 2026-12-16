@@ -2,29 +2,13 @@
 
 Cette préversion de VirtualBox OSE 7.2.97 comprend le gestionnaire Qt, VBoxManage, VBoxHeadless et le lanceur QEMU. Utiliser un compte ordinaire et des machines de test. L’archive alpha.1 reste limitée à la ligne de commande. Les Additions invité et les pilotes noyau ne sont pas inclus.
 
-## Test ARM et affichage (alpha.6)
+## Profils CPU et GPU (alpha.7)
 
-Dans **CPU et GPU**, cliquer sur **Tester un processeur ARM avec QEMU…**, puis sur **Modèles QEMU…** et **Tester le CPU ARM sans disque**. Le test démarre un petit programme ARM sur une machine QEMU virt avec TCG, lit le registre MIDR, puis s’arrête. Il utilise un cœur, 256 Mio, aucun réseau et aucun disque. Le résultat apparaît dans le journal. Le modèle générique `max` ne reproduit pas une puce commerciale précise.
+Sélectionner une VM éteinte, ouvrir **Configuration → Matériel et émulation → CPU et GPU**, choisir un profil ou taper un nom, puis cliquer sur **Enregistrer dans la VM**. Vider le champ pour rétablir la valeur d’origine. QEMU reste accessible séparément dans la configuration.
 
-En ligne de commande, utiliser `./vbox emulate --test-arm --arch aarch64 --cpu cortex-a72` ou `./vbox emulate --test-arm --arch arm --cpu cortex-a15`. Pour installer un système complet sur virt, choisir un noyau ou un firmware correspondant à l’architecture et un support ARM. Une installation Debian x86-64 reste liée à x86-64. En cas de démarrage bloqué après un changement de nom CPU, vider ce champ et enregistrer avant de redémarrer à froid.
+Sur x86, le nom CPU occupe les 48 octets ASCII de la marque CPUID. Le fabricant, les instructions et l’architecture restent ceux de la VM. Même un nom de processeur ARM ou PowerPC conserve ce comportement. Un démarrage à froid applique cette correction aux anciens profils.
 
-Les profils graphiques renseignent désormais les identifiants PCI du sous-système. VMSVGA et VBoxVGA conservent leurs identifiants principaux pour le firmware et le pilote. Sous Linux, consulter la ligne Subsystem dans `lspci -nnv`. Les profils existants sont appliqués au prochain démarrage à froid.
-
-## Catalogue complet et Vendor ID (alpha.5)
-
-Les 6 437 profils fournis ont une correspondance. Pour les familles sans signature CPUID x86 native, le moteur emploie le nom du fabricant complété par des espaces sur 12 octets. Par exemple, « IBM Xenon (Xbox 360) » affiche `IBM`. Le profil commun Motorola/IBM affiche `Motorola/IBM` et Texas Instruments est abrégé en `Texas Instr.`. Ces identifiants sont synthétiques. La VM conserve son architecture x86 et ses instructions. Pour appliquer le correctif à une VM existante, éteindre complètement le système invité puis redémarrer la VM.
-
-## Fabricant CPUID x86 (depuis alpha.4)
-
-Au démarrage à froid, le moteur natif déduit le Vendor ID du nom configuré, y compris pour les profils déjà enregistrés. Intel et Celeron donnent `GenuineIntel`, AMD et Athlon donnent `AuthenticAMD`, Zhaoxin donne `  Shanghai  `, VIA donne `CentaurHauls`, Hygon donne `HygonGenuine`, Cyrix donne `CyrixInstead` et Transmeta donne `GenuineTMx86`. Les préfixes inconnus conservent le fabricant de base. Si la feuille CPUID 0 ou 80000000h est déjà configurée explicitement, elle garde la priorité et la déduction est désactivée.
-
-La sélection ne change pas les instructions disponibles. Un système invité peut choisir du code spécifique à un fabricant incompatible avec le processeur réel. En cas de problème, vider le nom CPU puis redémarrer à froid. QEMU utilise son propre modèle.
-
-Pour tester sur une VM x86 BIOS jetable, assembler `src/VBox/Frontends/VBoxManage/tstCpuVendor.asm` avec NASM au format binaire, compléter l’image à 8 Mio, puis la convertir en VDI avec `VBoxManage convertfromraw`. Démarrer sur ce disque avec COM1 redirigé vers un fichier. Vérifier les deux lignes de 12 caractères, puis éteindre la VM de test.
-
-## Profils CPU et GPU (alpha.3)
-
-Dans **Matériel et émulation → Processeur et carte graphique**, cliquer sur **Profils CPU** ou **Profils GPU**. Rechercher un nom ou un code PCI, sélectionner une ligne et cliquer sur **Choisir**, puis **Enregistrer dans la VM**. Les champs restent modifiables. Les vider restaure les valeurs par défaut. Les noms CPU sont limités à 48 caractères ASCII sur x86. Le profil GPU renseigne le code PCI, parfois commun à plusieurs modèles. Ces réglages ne changent ni les instructions du CPU ni le matériel graphique émulé.
+Le nom GPU est une étiquette SMBIOS de type 41 sur les VM x86 avec BIOS ou EFI. Les pilotes conservent leurs identifiants PCI et peuvent toujours indiquer le modèle virtuel. Sous Linux, consulter `sudo dmidecode -t 41` ou le fichier `label` du périphérique PCI lorsqu’il est exposé. Les anciens codes graphiques sont ignorés par le moteur. Rouvrir les réglages et enregistrer pour convertir un ancien code connu en nom.
 
 Dans **Émulation QEMU**, **Modèles QEMU** interroge l’exécutable installé pour l’architecture sélectionnée. Changer d’architecture efface le modèle précédent.
 
@@ -35,10 +19,10 @@ Dans **Émulation QEMU**, **Modèles QEMU** interroge l’exécutable installé 
 
 Décompresser `virtualbox-gui-linux-amd64.tar.gz` et exécuter `./vbox gui` dans le dossier extrait. Installer les bibliothèques Qt 6 compatibles avec la compilation 6.12, notamment Qt Help et Qt State Machine (paquets Arch `qt6-base`, `qt6-tools` et `qt6-scxml`). En cas de dépendance manquante, vérifier `LD_LIBRARY_PATH="$PWD/bin" ldd bin/UICommon.so`. Pour l’émulation, installer Python 3 et les exécutables `qemu-system-*` des architectures souhaitées dans le PATH.
 
-Sélectionner une VM locale éteinte. Ouvrir le menu **Matériel et émulation**, également accessible depuis les paramètres de la machine.
+Sélectionner une VM locale éteinte. Ouvrir **Configuration**, puis le bouton **Matériel et émulation** en bas de la fenêtre.
 
-- **BIOS et EFI**, **Processeur et carte graphique** et **Console série** modifient la VM avec **Enregistrer dans la VM**. Vider les champs des ROM ou des identifiants pour restaurer les valeurs d’origine.
-- **Émulation QEMU** (Ctrl+Alt+E) reprend la RAM et le nombre de CPU enregistrés. Configurer l’architecture, l’accélération, le noyau ou la console. L’affinité de ce panneau s’applique uniquement à QEMU sous Linux.
+- **BIOS et EFI**, **CPU et GPU** et **Console série** modifient la VM avec **Enregistrer dans la VM**. Vider les champs des ROM ou des noms pour restaurer les valeurs d’origine.
+- **Émulation QEMU** reprend la RAM et le nombre de CPU enregistrés. Configurer l’architecture, l’accélération, le noyau ou la console. L’affinité de ce panneau s’applique uniquement à QEMU sous Linux.
 - **Disques et périphériques VirtIO** permet de choisir une image externe ou une copie temporaire d’un disque de la VM, une ISO, le GPU et le réseau. Prévoir l’espace nécessaire à la copie complète du disque. Le passthrough PCI nécessite KVM et un périphérique dédié.
 - **Vérifier la commande** affiche les arguments sans lancer QEMU ni exporter le disque. Ce contrôle ne teste ni la présence de l’émulateur ni la compatibilité matérielle. **Démarrer QEMU** ouvre la session. Les modifications de disque sont temporaires. Privilégier un arrêt normal dans le système invité.
 
@@ -65,14 +49,14 @@ Appliquer les options avec `./vbox modifyvm Essai` lorsque la VM est éteinte.
 | `--firmware bios --bios-rom /chemin/bios.bin` | BIOS système x86 personnalisé |
 | `--firmware efi64 --efi-rom /chemin/efi.fd` | Firmware EFI compatible avec le format VirtualBox, selon l'architecture |
 | `--x86-cpu-brand "CPU de test"` | Remplace les 48 octets de marque CPUID sur x86 sans modifier les instructions disponibles |
-| `--gpu-pci-id 1234:abcd` | Renseigne le sous-système PCI du contrôleur VGA en conservant ses identifiants principaux |
+| `--gpu-name "GPU de test"` | Ajoute une étiquette SMBIOS de 192 octets UTF-8 maximum sans changer les identifiants PCI |
 | `--serial-console "$PWD/machines/com1.sock"` | Active COM1 sur un socket serveur. Configurer la console série dans l'invité et protéger le répertoire |
 | `--lean` | 1 vCPU, 512 Mio de RAM, 16 Mio de VRAM et 3D désactivée. Les arguments suivants peuvent ajuster ces valeurs |
 
-Utiliser uniquement des ROM de confiance adaptées à la VM. Changer les identifiants PCI ne transforme pas le GPU émulé en carte physique. Les anciens réglages CPUID des feuilles 0x80000002 à 0x80000004 sont remplacés. Pour effacer les surcharges et désactiver COM1, exécuter la commande suivante.
+Utiliser uniquement des ROM de confiance adaptées à la VM. Le nom du GPU est purement descriptif. Les anciens réglages CPUID des feuilles 0x80000002 à 0x80000004 sont remplacés. Pour effacer les surcharges et désactiver COM1, exécuter la commande suivante.
 
 ```sh
-./vbox modifyvm Essai --bios-rom default --efi-rom default --gpu-pci-id default --x86-cpu-brand default --serial-console off
+./vbox modifyvm Essai --bios-rom default --efi-rom default --gpu-name default --x86-cpu-brand default --serial-console off
 ```
 
 ## Sessions QEMU

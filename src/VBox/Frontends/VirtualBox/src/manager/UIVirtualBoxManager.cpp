@@ -35,8 +35,6 @@
 #include <QFontDatabase>
 #include <QGuiApplication>
 #include <QMenuBar>
-#include <QMessageBox>
-#include "UIHardwareOptions.h"
 #include <QProcess>
 #include <QPushButton>
 #include <QStandardPaths>
@@ -2533,33 +2531,6 @@ void UIVirtualBoxManager::prepareMenuBar()
         }
 #endif
         menuBar()->addMenu(pMenu);
-    }
-
-    QMenu *pHardware = menuBar()->addMenu(tr("&Matériel et émulation"));
-    const QStringList labels = { tr("BIOS et EFI…"), tr("Processeur et carte graphique…"),
-                                 tr("Console série…"), tr("Émulation QEMU…"), tr("Disques et périphériques VirtIO…") };
-    for (int i = 0; i < labels.size(); ++i)
-    {
-        if (i == 3)
-            pHardware->addSeparator();
-        QAction *pOption = pHardware->addAction(labels.at(i));
-        if (i == 3)
-            pOption->setShortcut(QKeySequence("Ctrl+Alt+E"));
-        connect(pOption, &QAction::triggered, this, [this, i]()
-        {
-            UIVirtualMachineItem *pItem = currentItem();
-            if (!pItem || !pItem->toLocal())
-            {
-                QMessageBox::information(this, tr("Matériel et émulation"), tr("Sélectionnez une machine virtuelle locale."));
-                return;
-            }
-            if (m_settings.contains(UIAdvancedSettingsDialog::Type_Machine))
-            {
-                UIDesktopWidgetWatchdog::restoreWidget(m_settings.value(UIAdvancedSettingsDialog::Type_Machine));
-                return;
-            }
-            UIHardwareOptions::showFor(this, pItem->id(), i);
-        });
     }
 
     /* Setup menu-bar policy: */

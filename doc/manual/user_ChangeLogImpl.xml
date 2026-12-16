@@ -80,18 +80,11 @@ Rules for adding a changelog entry to make them look more uniform:
     <itemizedlist>
 
       <listitem>
-        <para>The Xmitixxx fork adds firmware overrides, custom CPU and
-          graphics IDs, a COM1 shortcut and a low-memory preset to VBoxManage.
-          VBoxEmulate.py can start a separate QEMU session using selected
-          settings and a temporary copy of a VirtualBox disk. The Qt Manager
-          now includes a hardware and emulation menu with a serial console
-          and a QEMU command preview. Searchable presets cover CPU names,
-          GPU PCI IDs and installed QEMU CPU models. Recognized x86 CPU
-          brands now set the guest CPUID vendor on cold boot. All bundled
-          CPU names have a vendor mapping, including synthetic labels for
-          processors without an x86 CPUID signature. Graphics profiles
-          now keep the primary PCI IDs intact. The manager can run a
-          diskless ARM or AArch64 CPU probe using QEMU TCG.</para>
+        <para>Machine settings now include firmware, CPU and GPU labels,
+          serial ports, and optional QEMU sessions. CPU presets change only
+          the x86 brand string. GPU names are exposed via SMBIOS type 41
+          without modifying PCI IDs. Removed the top-level hardware menu
+          and the ARM test buttons.</para>
       </listitem>
 
       <listitem>

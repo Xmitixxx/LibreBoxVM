@@ -6841,7 +6841,6 @@ static DECLCALLBACK(int)   vgaR3Construct(PPDMDEVINS pDevIns, int iInstance, PCF
                                             "|LogoFile"
                                             "|ShowBootMenu"
                                             "|BiosRom"
-                                            "|PciIdOverride"
                                             "|RealRetrace"
                                             "|CustomVideoModes"
                                             "|HeightReduction"
@@ -7031,19 +7030,6 @@ static DECLCALLBACK(int)   vgaR3Construct(PPDMDEVINS pDevIns, int iInstance, PCF
     {
         PDMPciDevSetVendorId(pPciDev,           0x80ee);   /* PCI vendor, just a free bogus value */
         PDMPciDevSetDeviceId(pPciDev,           0xbeef);
-    }
-    /* Firmware and guest drivers match the primary IDs to the implemented
-       adapter. Keep those stable and expose the profile as subsystem IDs. */
-    uint32_t uPciId;
-    rc = pHlp->pfnCFGMQueryU32Def(pCfg, "PciIdOverride", &uPciId, 0);
-    if (RT_FAILURE(rc))
-        return PDMDEV_SET_ERROR(pDevIns, rc, N_("Invalid PciIdOverride configuration"));
-    if (uPciId)
-    {
-        if ((uPciId >> 16) == 0 || (uPciId >> 16) == UINT16_MAX)
-            return PDMDEV_SET_ERROR(pDevIns, VERR_INVALID_PARAMETER, N_("Invalid VGA vendor ID"));
-        PDMPciDevSetSubSystemVendorId(pPciDev, (uint16_t)(uPciId >> 16));
-        PDMPciDevSetSubSystemId(pPciDev, (uint16_t)uPciId);
     }
     PDMPciDevSetClassSub(pPciDev,               0x00);   /* VGA controller */
     PDMPciDevSetClassBase(pPciDev,              0x03);

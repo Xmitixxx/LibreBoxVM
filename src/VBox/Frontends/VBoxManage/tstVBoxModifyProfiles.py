@@ -28,26 +28,27 @@ class ModifyTests(unittest.TestCase):
             config = root / 'ProfileTest' / 'ProfileTest.vbox'
             rom = root / 'sample ROM.fd'
             rom.write_bytes(b'configuration test only')
-            brand = 'CPU 0123456789ABCDEF' * 2
+            brand = 'IBM Espresso (Nintendo Wii U)'
             self.manage(*modify, '--lean', '--memory', '640', '--bios-rom', str(rom), '--efi-rom', str(rom),
-                        '--gpu-pci-id', '1234:abcd', '--x86-cpu-brand', brand, '--serial-console', str(root / 'com1'))
+                        '--gpu-name', 'GeForce RTX 5090', '--x86-cpu-brand', brand, '--serial-console', str(root / 'com1'))
             info = self.manage('showvminfo', 'ProfileTest', '--machinereadable')
             for setting in ['memory=640', 'cpus=1', 'vram=16', 'uart1="0x03f8,4"', 'uartmode1="server,']:
                 self.assertIn(setting, info)
             tree = ET.parse(config)
             extra = {e.attrib['name']: e.attrib['value'] for e in tree.findall('.//{*}ExtraDataItem')}
-            self.assertEqual(extra['VBoxInternal2/GpuPciId'], '1234abcd')
+            self.assertEqual(extra['VBoxInternal2/GpuName'], 'GeForce RTX 5090')
+            self.assertNotIn('VBoxInternal2/GpuPciId', extra)
             for key in ('EfiRom', 'BiosRom'):
                 self.assertEqual(extra['VBoxInternal2/' + key], str(rom))
             leaves = tree.findall('.//{*}CpuIdLeaf')
             self.assertEqual([int(e.attrib['id']) for e in leaves], list(range(0x80000002, 0x80000005)))
             raw = b''.join(struct.pack('<I', int(e.attrib[reg])) for e in leaves for reg in ('eax', 'ebx', 'ecx', 'edx'))
             self.assertEqual(raw.rstrip(b'\0'), brand.encode())
-            for option, value in [('--gpu-pci-id', 'ffff:0123'), ('--gpu-pci-id', 'abcd:zzzz'),
+            for option, value in [('--gpu-name', 'X' * 193), ('--gpu-name', 'two\nlines'),
                                   ('--x86-cpu-brand', 'X' * 49), ('--serial-console', 'relative'),
                                   ('--bios-rom', str(root / 'missing'))]:
                 self.manage(*modify, option, value, valid=False)
-            self.manage(*modify, '--bios-rom', 'default', '--efi-rom', 'default', '--gpu-pci-id', 'default',
+            self.manage(*modify, '--bios-rom', 'default', '--efi-rom', 'default', '--gpu-name', 'default',
                         '--x86-cpu-brand', 'default', '--serial-console', 'off')
             self.assertFalse(ET.parse(config).findall('.//{*}CpuIdLeaf'))
             self.assertNotIn('VBoxInternal2/', config.read_text())

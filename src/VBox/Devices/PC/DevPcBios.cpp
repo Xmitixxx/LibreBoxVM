@@ -1458,7 +1458,7 @@ static DECLCALLBACK(int)  pcbiosConstruct(PPDMDEVINS pDevIns, int iInstance, PCF
                                   "|DmiProcManufacturer"
                                   "|DmiProcVersion"
                                   "|DmiOEMVBoxVer"
-                                  "|DmiOEMVBoxRev"
+                                  "|DmiOEMVBoxRev|DmiGpuName|DmiGpuBdf"
                                   "|DmiUseHostInfo"
                                   "|DmiExposeMemoryTable"
                                   "|DmiExposeProcInf"
