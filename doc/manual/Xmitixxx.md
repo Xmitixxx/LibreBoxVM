@@ -1,110 +1,108 @@
-# VirtualBox Xmitixxx — préversion Linux x86-64
+# LibreBoxVM Linux x86-64 preview guide
 
-Cette préversion de VirtualBox OSE 7.2.97 comprend le gestionnaire Qt, VBoxManage, VBoxHeadless et le lanceur QEMU. Utiliser un compte ordinaire et des machines de test. L’archive alpha.1 reste limitée à la ligne de commande. Les Additions invité et les pilotes noyau ne sont pas inclus.
+This preview is based on VirtualBox OSE 7.2.97 and includes the Qt Manager, VBoxManage, VBoxHeadless, and the QEMU launcher. Run it from a regular user account with test VMs. Alpha.1 was command-line only. The archives exclude Guest Additions and kernel drivers.
 
-## Langue de l’interface (alpha.10)
+## Interface language
 
-Dans le gestionnaire, choisir **Fichier → Préférences → Langue**. Les options CPU, GPU, BIOS, EFI, stockage et QEMU suivent la langue de VirtualBox, y compris dans une fenêtre de configuration ouverte. Les noms de modèles, les identifiants techniques, les commandes et les sorties des outils externes gardent leur forme d’origine.
+In the Manager, go to **File → Preferences → Language**. The CPU, GPU, BIOS, EFI, storage, and QEMU options follow the VirtualBox interface language, including in an open Settings window. Model names, technical identifiers, commands, and output from external tools appear in their original form.
 
-## Profils CPU et GPU
+## CPU and GPU profiles
 
-Sélectionner une VM éteinte et ouvrir **Configuration** en mode **Expert**. Dans **Système → Processeur** ou **Affichage → Écran**, choisir un profil ou taper un nom. Valider avec **OK**. Vider le champ pour rétablir la valeur d’origine.
+Select a powered-off VM and open **Settings** in **Expert** mode. In **System → Processor** or **Display → Screen**, choose a profile or type a name. Save with **OK**. Clear the name field to restore the default.
 
-Sur x86, **Profils CPU** propose deux catégories. **Standard** regroupe les profils x86 Intel et AMD courants. **Avancé** regroupe les fabricants moins courants et les modèles atypiques, dont IBM Espresso (Nintendo Wii U), ARM et Itanium. Ce classement est une précaution de compatibilité. Aucun profil ne change l’architecture ou les instructions disponibles.
+On x86, **CPU profiles** groups Intel and AMD x86 profiles under **Standard**. The **Advanced** category includes less common vendors and models such as IBM Espresso (Nintendo Wii U), Arm, and Itanium. Profiles change how the CPU is identified while keeping the VM's architecture and available instructions.
 
-Le réglage **Vendor ID** propose trois modes.
+- **Automatic** follows the vendor of standard profiles and keeps the base vendor for an existing advanced profile. Choosing an advanced profile in Automatic mode proposes switching to Dynamic mode and prompts for confirmation when saving.
+- **Dynamic** applies the vendor associated with the selected profile. Non-x86 CPU profiles use synthetic vendor identifiers. Some guests may fail to boot with these identifiers. Debian 13 Live encountered a kernel panic with the Wii U profile and the IBM vendor identifier.
+- **Original** keeps the base vendor and applies the selected name. If the guest fails to boot, power off the VM, choose this mode, save, and restart the VM.
 
-- **Automatique** suit le fabricant des profils standard. Pour un ancien profil avancé, il conserve le fabricant de base. Choisir un profil avancé dans la liste depuis ce mode propose le mode dynamique avec confirmation à l’enregistrement.
-- **Dynamique** applique le fabricant associé au profil. Les identifiants des CPU non x86 sont des libellés synthétiques. Certains systèmes ne démarrent pas avec ces identifiants. Le profil Wii U avec le fabricant IBM a provoqué un kernel panic sous Debian 13 Live.
-- **D’origine** conserve le fabricant de base et modifie uniquement le nom. En cas de blocage, éteindre la VM, choisir ce mode, enregistrer et redémarrer à froid.
+Unknown names retain the base vendor behavior. Manually configured CPUID vendor leaves take precedence. CPU names are limited to 48 ASCII characters. Each VM stores its own vendor mode.
 
-Les noms inconnus et les feuilles CPUID de fabricant déjà configurées manuellement gardent leur comportement d’origine. La chaîne de marque est limitée à 48 caractères ASCII. Le mode est propre à chaque VM.
+The GPU name is an SMBIOS Type 41 label on x86 VMs running with BIOS or EFI. Guest drivers use the controller's existing PCI IDs and may display the virtual GPU model. On Linux, run `sudo dmidecode -t 41` or read the PCI device's `label` file when available. To convert a legacy GPU ID that the catalog recognizes into a name, reopen Settings and save.
 
-Le nom GPU est une étiquette SMBIOS de type 41 sur les VM x86 avec BIOS ou EFI. Les pilotes conservent leurs identifiants PCI et peuvent toujours indiquer le modèle virtuel. Sous Linux, consulter `sudo dmidecode -t 41` ou le fichier `label` du périphérique PCI lorsqu’il est exposé. Les anciens codes graphiques sont ignorés par le moteur. Rouvrir les réglages et enregistrer pour convertir un ancien code connu en nom.
+In **System → Processor → QEMU**, **QEMU models** queries the installed emulator for the selected architecture. Changing the architecture clears the selected QEMU CPU model.
 
-Dans **Système → Processeur → QEMU**, **Modèles QEMU** interroge l’exécutable installé pour l’architecture sélectionnée. Changer d’architecture efface le modèle précédent.
+- The adapted CPU names in `cpu-models.txt` come from [TechAPI](https://github.com/GetTechAPI/TechAPI) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- The selection of graphics devices in `gpu-models.txt` comes from version 2026.10.01 of the [PCI ID Project](https://pci-ids.ucw.cz/) under GPL-2.0-or-later. Both catalogs cover a selection of devices.
 
-- Data from TechAPI — [catalogue](https://github.com/GetTechAPI/TechAPI), noms adaptés et triés dans `cpu-models.txt`, sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-- [PCI ID Project](https://pci-ids.ucw.cz/), version 2026.10.01, sélection de périphériques graphiques dans `gpu-models.txt` sous GPL-2.0 ou ultérieure. Les listes ne sont pas exhaustives.
+## Linux graphical interface
 
-## Interface graphique Linux (depuis alpha.2)
+Extract `virtualbox-gui-linux-amd64.tar.gz` and run `./vbox gui` inside the extracted directory. Install Qt libraries compatible with the Qt 6.12 build, including Qt Help and State Machine. On Arch Linux, the relevant packages are `qt6-base`, `qt6-tools`, and `qt6-scxml`. To inspect missing libraries, run `LD_LIBRARY_PATH="$PWD/bin" ldd bin/UICommon.so`. For QEMU sessions, install Python 3 and put the desired `qemu-system-*` executables on your PATH.
 
-Décompresser `virtualbox-gui-linux-amd64.tar.gz` et exécuter `./vbox gui` dans le dossier extrait. Installer les bibliothèques Qt 6 compatibles avec la compilation 6.12, notamment Qt Help et Qt State Machine (paquets Arch `qt6-base`, `qt6-tools` et `qt6-scxml`). En cas de dépendance manquante, vérifier `LD_LIBRARY_PATH="$PWD/bin" ldd bin/UICommon.so`. Pour l’émulation, installer Python 3 et les exécutables `qemu-system-*` des architectures souhaitées dans le PATH.
+In **Settings**, **OK** saves the permanent settings together and **Cancel** discards your edits.
 
-Dans **Configuration**, les réglages permanents sont regroupés par composant. **OK** les enregistre ensemble. **Annuler** permet de les abandonner.
+- **System → Motherboard** has the UEFI toggle, UEFI variant, and BIOS and EFI ROM paths. Clear a path to restore built-in firmware.
+- **System → Processor** has the CPU profiles, vendor ID, and lightweight profile. The lightweight profile also adjusts RAM, VRAM, and 3D acceleration.
+- **Display → Screen** has the GPU name and profiles.
+- **Serial Ports** lets you configure COM1 with a host channel.
 
-- **Système → Carte mère** regroupe la case UEFI, la version UEFI et les fichiers ROM BIOS et EFI. Vider le chemin pour restaurer le firmware intégré.
-- **Système → Processeur** regroupe les profils CPU, le Vendor ID et le profil léger. Ce dernier règle aussi la RAM, la mémoire vidéo et la 3D.
-- **Affichage → Écran** contient le nom et les profils GPU.
-- **Ports séries** permet de configurer COM1 avec un canal hôte.
+Save permanent settings and reopen **Settings** before configuring QEMU. Expand the **QEMU** sections to configure the session. These settings last until you close the Settings window.
 
-Pour QEMU, enregistrer d’abord les changements permanents et rouvrir **Configuration**. Déplier les sections **QEMU**. Ces valeurs sont temporaires et disparaissent à la fermeture de la configuration.
+- **System → Motherboard** has architecture, board, firmware, kernel, and PCI passthrough with KVM on Linux.
+- **System → Processor** has the CPU model, acceleration, lightweight profile, and CPU affinity on Linux.
+- **Display → Screen** lets you select the QEMU GPU or run without a graphical window.
+- **Storage → QEMU** lets you select an external disk image or a temporary copy of a VM disk, an image format, and an ISO. Allow enough space for a full copy of the virtual disk.
+- **QEMU session** opens the networking and serial console controls. **Check command** displays arguments without starting QEMU or exporting the disk. Use it to inspect arguments. Emulator availability and hardware compatibility need separate checks. **Start QEMU** launches the temporary session. In the GUI, disk writes are temporary. Shut the guest down normally when possible.
 
-- **Système → Carte mère** contient l’architecture, la carte, le firmware, le noyau et, sous Linux avec KVM, le passthrough PCI.
-- **Système → Processeur** contient le modèle, l’accélération, le profil léger et l’affinité sous Linux.
-- **Affichage → Écran** permet de choisir le GPU QEMU ou le mode sans fenêtre.
-- **Stockage → QEMU** permet de choisir une image externe ou une copie temporaire d’un disque de la VM, le format et une ISO. Prévoir l’espace nécessaire à la copie complète du disque.
-- **Session QEMU** en bas de la fenêtre permet d’activer le réseau et la console série. **Vérifier la commande** affiche les arguments sans lancer QEMU ni exporter le disque. Ce contrôle ne teste ni la présence de l’émulateur ni la compatibilité matérielle. **Démarrer QEMU** ouvre la session. Les modifications de disque sont temporaires. Privilégier un arrêt normal dans le système invité.
+## Getting started
 
-## Démarrer
-
-Décompresser l'archive dans un dossier privé. Le lanceur utilise un registre de VM séparé dans `$XDG_CONFIG_HOME/VirtualBox-Xmitixxx-Preview` ou `~/.config/VirtualBox-Xmitixxx-Preview`. Le moteur natif nécessite l'accès à KVM. Le paquet a été compilé sur EndeavourOS avec GCC 16. Les distributions plus anciennes peuvent nécessiter une recompilation.
+Extract the archive into a private directory. The launcher uses a separate VM registry under `$XDG_CONFIG_HOME/VirtualBox-Xmitixxx-Preview` or `~/.config/VirtualBox-Xmitixxx-Preview`. Native execution requires access to KVM. The package was built on EndeavourOS with GCC 16. Older distributions may require a local build.
 
 ```sh
 ./vbox --version
-./vbox createvm --name Essai --ostype Other_64 --basefolder "$PWD/machines" --register
-./vbox modifyvm Essai --lean --memory 1024 --nic1 none
-./vbox showvminfo Essai
+./vbox createvm --name TestVM --ostype Other_64 --basefolder "$PWD/machines" --register
+./vbox modifyvm TestVM --lean --memory 1024 --nic1 none
+./vbox showvminfo TestVM
 ./vbox emulate --help
 ```
 
-Une nouvelle VM vide a besoin d'un disque ou d'un support de démarrage. Pour le lancement natif, utiliser `./vbox headless --startvm Essai --vrde off`. Les écritures natives sont persistantes.
+A new empty VM needs a disk or boot medium. For native execution, run `./vbox headless --startvm TestVM --vrde off`. Native disk writes persist.
 
-## Réglages natifs
+## Native VM settings
 
-Appliquer les options avec `./vbox modifyvm Essai` lorsque la VM est éteinte.
+Apply these options with `./vbox modifyvm TestVM` while the VM is powered off.
 
-| Option | Effet |
+| Option | Effect |
 | --- | --- |
-| `--firmware bios --bios-rom /chemin/bios.bin` | BIOS système x86 personnalisé |
-| `--firmware efi64 --efi-rom /chemin/efi.fd` | Firmware EFI compatible avec le format VirtualBox, selon l'architecture |
-| `--x86-vendor-mode auto` | Choix du fabricant sur x86. Valeurs possibles `auto`, `dynamic` et `original` |
-| `--x86-cpu-brand "CPU de test"` | Remplace les 48 octets de marque CPUID sur x86 sans modifier les instructions disponibles |
-| `--gpu-name "GPU de test"` | Ajoute une étiquette SMBIOS de 192 octets UTF-8 maximum sans changer les identifiants PCI |
-| `--serial-console "$PWD/machines/com1.sock"` | Active COM1 sur un socket serveur. Configurer la console série dans l'invité et protéger le répertoire |
-| `--lean` | 1 vCPU, 512 Mio de RAM, 16 Mio de VRAM et 3D désactivée. Les arguments suivants peuvent ajuster ces valeurs |
+| `--firmware bios --bios-rom /path/bios.bin` | Select a custom x86 system BIOS. |
+| `--firmware efi64 --efi-rom /path/efi.fd` | Select EFI firmware compatible with VirtualBox and the guest architecture. |
+| `--x86-vendor-mode auto` | Select the x86 vendor mode. Values are `auto`, `dynamic`, and `original`. |
+| `--x86-cpu-brand "Test CPU"` | Replace the 48-byte x86 CPUID brand string. |
+| `--gpu-name "Test GPU"` | Set an SMBIOS label of up to 192 UTF-8 bytes. |
+| `--serial-console "$PWD/machines/com1.sock"` | Enable COM1 on a server socket. Configure the serial console in the guest and secure the socket directory. |
+| `--lean` | Set 1 vCPU, 512 MiB RAM, 16 MiB VRAM, and disable 3D. Later arguments can override these values. |
 
-Utiliser uniquement des ROM de confiance adaptées à la VM. Le nom du GPU est purement descriptif. Les anciens réglages CPUID des feuilles 0x80000002 à 0x80000004 sont remplacés. Pour effacer les surcharges et désactiver COM1, exécuter la commande suivante.
+Use trusted ROMs suited to the VM. Changing the CPU name replaces the configured CPUID leaves from 0x80000002 through 0x80000004. Run the following command to clear the overrides and disable COM1.
 
 ```sh
-./vbox modifyvm Essai --bios-rom default --efi-rom default --gpu-name default --x86-cpu-brand default --serial-console off
+./vbox modifyvm TestVM --bios-rom default --efi-rom default --gpu-name default --x86-cpu-brand default --serial-console off
 ```
 
-## Sessions QEMU
+## QEMU sessions
 
-Il faut Python 3 et les exécutables `qemu-system-*` de son choix dans le PATH. QEMU est un processus séparé. Il ne fait pas partie de l'archive. Le mode TCG est activé par défaut. Le réseau est coupé par défaut.
+Install Python 3 and put the desired `qemu-system-*` executables on your PATH. QEMU runs as a separate process and is installed separately from the preview. The launcher defaults to TCG acceleration with networking disabled.
 
 ```sh
 ./vbox emulate --disk test.vdi --lean --serial --headless
 ./vbox emulate --arch aarch64 --kernel Image --append 'console=ttyAMA0' --serial --headless
 ./vbox emulate --arch x86_64 --accel kvm --disk test.qcow2 --gpu virtio --virtio-net
 ./vbox emulate --arch ppc64 --machine pseries --dry-run
-./vbox showvminfo Essai --machinereadable
-./vbox emulate --vm Essai --medium UUID_DU_DISQUE --serial --headless
+./vbox showvminfo TestVM --machinereadable
+./vbox emulate --vm TestVM --medium DISK_UUID --serial --headless
 ```
 
-- `--vm` lit la mémoire et le nombre de processeurs d'une VM éteinte. `--medium` demande son UUID de disque attaché, affiché sous ImageUUID. Le lanceur utilise VBoxManage mediumio pour en faire une copie temporaire brute. Prévoir l'espace correspondant à la capacité virtuelle entière. Garder la VM éteinte pendant la copie. Les périphériques, états sauvegardés et paramètres firmware ne sont pas importés.
-- `--disk` accepte une image autonome fiable, hors utilisation, aux formats VDI, VMDK, QCOW2, VHD, VHDX, QED ou brut selon les modules installés. Les écritures QEMU sont temporaires sauf avec `--persist`. Réserver ce dernier aux copies indépendantes. `--iso` utilise un lecteur VirtIO SCSI en lecture seule.
-- Le stockage VirtIO, le réseau `--virtio-net` et les GPU `--gpu virtio` ou `--gpu virtio-gl` nécessitent des pilotes dans l'invité. Le mode GL requiert GTK, OpenGL et les modules QEMU adaptés.
-- Les cartes prédéfinies couvrent x86, Arm et RISC-V. Pour une autre cible QEMU, indiquer `--arch` et `--machine`. Le firmware, les périphériques PCI et les accélérateurs doivent correspondre à la carte. La prise en charge universelle des cibles n'est pas garantie.
-- `--accel hvf` sur macOS et `--accel whpx` sur Windows sélectionnent des accélérateurs QEMU si disponibles. Le lancement sur ces hôtes, macOS invité, la 3D et les performances Hyper-V restent à valider. Aucun nouveau pilote macOS ou Windows n'est fourni.
-- Sous Linux, `--affinity shared-l3` sélectionne le plus grand groupe autorisé partageant un cache L3, utile pour tester la localité sur Ryzen. `performance` et `efficiency` utilisent les listes cpu_core et cpu_atom des processeurs hybrides. Une liste explicite comme `0-3,6` est également acceptée. Pour le moteur natif, utiliser `./vbox emulate --native --vm Essai --affinity shared-l3`. Aucun gain de performances n'est garanti.
-- `--accel kvm --vfio 0000:01:00.0` demande une fonction PCI Linux déjà liée à vfio-pci, seule dans son groupe IOMMU. Le lanceur ne détache aucun pilote. Réserver cette option expérimentale aux périphériques dédiés. L'invité obtient le contrôle du matériel. Aucune validation physique de VFIO n'a été effectuée.
-- `--dry-run` affiche les arguments JSON sans lancer la VM ni copier le disque.
+- `--vm` reads the memory size and CPU count of a powered-off VM. For `--medium`, use the attached disk UUID shown as ImageUUID. The launcher uses VBoxManage mediumio to make a temporary raw copy. Allow enough space for the full virtual capacity and keep the VM powered off during the copy. This imports the disk and the basic VM resource settings. QEMU configures its own devices and firmware and starts without the VirtualBox saved state.
+- `--disk` accepts a trusted standalone image that is currently unused. Depending on the modules installed, formats include VDI, VMDK, QCOW2, VHD, VHDX, QED, and raw. Writes are temporary by default. Use `--persist` with independent copies. `--iso` attaches the image through a read-only VirtIO SCSI drive.
+- VirtIO storage, `--virtio-net`, `--gpu virtio`, and `--gpu virtio-gl` require guest drivers. GL mode requires GTK, OpenGL, and compatible QEMU modules.
+- The built-in board presets cover x86, Arm, and RISC-V. Use `--arch` and `--machine` for another QEMU target. Select firmware, PCI devices, and acceleration that the board supports.
+- `--accel hvf` on macOS and `--accel whpx` on Windows select the corresponding QEMU accelerators when available. These host platforms, macOS guests, 3D, and Hyper-V performance still need validation. Windows and macOS use the existing drivers.
+- On Linux, `--affinity shared-l3` selects the largest allowed group of cores sharing an L3 cache. Use it to test cache locality on processors such as Ryzen. `performance` and `efficiency` use the cpu_core and cpu_atom lists on hybrid CPUs. You can also specify a list such as `0-3,6`. For native execution, use `./vbox emulate --native --vm TestVM --affinity shared-l3`. Performance depends on the system and workload.
+- `--accel kvm --vfio 0000:01:00.0` requires a Linux PCI function already bound to vfio-pci and alone in its IOMMU group. Configure the device binding before starting the launcher. Use a dedicated device for this experimental option because the guest gains control of the hardware. Physical VFIO still needs validation.
+- `--dry-run` prints the arguments as JSON without starting the VM or copying a disk.
 
-## Recompiler et tester
+## Build and test
 
-Utiliser le dépôt Git avec son sous-module kBuild et les dépendances décrites dans le README. Les commandes ci-dessous correspondent au paquet Linux sur GCC 16. La révision de référence est celle de Config.kmk.
+Use the Git repository with its kBuild submodule and the dependencies described in the README. These commands build the Linux command-line preview with GCC 16. See `Config.kmk` for the upstream base revision.
 
 ```sh
 git submodule update --init kBuild
@@ -120,7 +118,6 @@ python3 -B src/VBox/Frontends/VBoxManage/tstVBoxModifyProfiles.py
 src/VBox/Installer/linux/package-headless-preview.sh dist
 ```
 
-Pour valider manuellement une nouvelle plateforme, démarrer une VM jetable avec une image connue, vérifier les identifiants PCI et CPUID depuis l'invité, tester la sortie COM1, puis revenir aux valeurs par défaut. Vérifier séparément le démarrage BIOS et EFI et l'absence de modification du disque après une session QEMU temporaire.
+To verify a new platform manually, start a disposable VM from a known image, check PCI and CPUID identifiers in the guest, test COM1 output, and restore the defaults. Test BIOS and EFI boot separately and verify that the source disk is unchanged after a temporary QEMU session.
 
-
-Pour produire l’archive graphique, activer Qt 6 à la configuration, compiler également les cibles `VirtualBox`, `VirtualBoxVM`, `UICommon`, `VBoxKeyboard`, `VirtualBox-inst-nls` et `VirtualBoxProfiles`, puis lancer `src/VBox/Installer/linux/package-headless-preview.sh dist --gui`. Avec Qt 6.12, certains fichiers du gestionnaire nécessitent des inclusions explicites supplémentaires à la compilation.
+For the graphical archive, enable Qt 6 during configuration and also build `VirtualBox`, `VirtualBoxVM`, `UICommon`, `VBoxKeyboard`, `VirtualBox-inst-nls`, and `VirtualBoxProfiles`. Then run `src/VBox/Installer/linux/package-headless-preview.sh dist --gui`. When building with Qt 6.12, some Manager sources may require additional explicit includes.

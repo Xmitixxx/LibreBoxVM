@@ -1,95 +1,41 @@
-# Xmitixxx — préversion expérimentale
+# LibreBoxVM
 
-[Guide des options, compilation et limites](doc/manual/Xmitixxx.md) · [Préversions](https://github.com/Xmitixxx/virtualbox/releases)
+LibreBoxVM is an independent, open-source fork of VirtualBox Open Source Edition, maintained by Xmitixxx. LibreBoxVM has no affiliation with Oracle. Its builds are maintained and supported by the fork. [Upstream VirtualBox source](https://github.com/VirtualBox/virtualbox)
 
-# Oracle VirtualBox
+[Linux x86-64 previews](https://github.com/Xmitixxx/LibreBoxVM/releases) · [Configuration and build guide](doc/manual/Xmitixxx.md)
 
-VirtualBox is a general-purpose full virtualization software for x86_64
-hardware (with version 7.1 additionally for macOS/Arm), targeted at laptop,
-desktop, server and embedded use.
+## What LibreBoxVM adds
 
-It features a very user friendly graphical user interface and is available for
-many popular operating systems (Linux, Windows, macOS and Solaris). Flexible
-networking setup and interactive performance are the strong points.
+Open **Settings** for a powered-off virtual machine and select **Expert** mode.
 
-Anyone with the need to run multiple operating systems simultaneously with some
-basic knowledge about PCs and operating system installation can use it to
-reduce effort with a large number of tasks including software testing.
+| Location | Added options |
+| --- | --- |
+| **System → Processor** | Standard and Advanced x86 CPU profiles, custom CPU names, and Automatic, Dynamic, and Original vendor ID modes. The lightweight profile sets the CPU count, RAM, VRAM, and 3D settings. |
+| **System → Motherboard** | UEFI variant selection and custom BIOS or EFI ROM files. |
+| **Display → Screen** | GPU profiles, a customizable SMBIOS GPU label, and QEMU graphics options. |
+| **Storage** | VM disk, external image, and ISO selection for QEMU sessions, with VirtIO storage support. |
 
-## Getting started
+CPU profiles customize the name shown to the guest. Use **Original** vendor ID mode to keep a custom CPU name and restore the original vendor ID if an advanced profile prevents the guest from booting. GPU profiles set the SMBIOS label reported to the guest.
 
-VirtualBox is a complex product with multiple dependencies, some of them
-specific to the operating system on which you want to run it.
+Use **QEMU session** to preview the command and start a separate session. Options include x86, Arm, and RISC-V emulation, an interactive serial console, and VirtIO devices. QEMU settings and disk writes are temporary by default.
 
-The basics for building VirtualBox are described on the [build
-instructions](https://www.virtualbox.org/wiki/Build_instructions) page.
+The added menus, tooltips, and warnings follow the language selected under **File → Preferences → Language**. They are available in 39 languages, including English.
 
-## Documentation
+## Try the preview
 
-The [VirtualBox User
-Guide](https://docs.oracle.com/en/virtualization/virtualbox/index.html)
-contains all information relevant for users, including the product features and
-their configuration.
+1. Download `virtualbox-gui-linux-amd64.tar.gz` from the [GitHub releases page](https://github.com/Xmitixxx/LibreBoxVM/releases).
+2. Extract the archive and run `./vbox gui` from the extracted directory.
 
-For developers it is recommended to start with the [technical
-documentation](https://www.virtualbox.org/wiki/Technical_documentation) which
-contains links to a broad collection of pages related to development, covering
-many aspects of the project and its features.
+The package requires Qt 6.12, including Qt Help and Qt State Machine. Native VM execution requires access to KVM. Optional QEMU sessions require Python 3 and the appropriate `qemu-system-*` executables.
 
-## Examples
+The preview targets Linux x86-64 hosts. 3D acceleration, physical PCI passthrough, and execution on Windows and macOS hosts still need validation. The archive excludes Guest Additions and kernel drivers. Existing archive and executable names use VirtualBox and VBox.
 
-Tutorials on how to install and use Oracle VirtualBox are available at
-[Learn to Install Oracle VirtualBox and Run Virtual Machines](https://blogs.oracle.com/linux/post/learn-to-install-oracle-virtualbox-and-run-virtual-machines)
-and [Use Oracle VirtualBox on Oracle Linux](https://docs.oracle.com/en/learn/ol-vbox/index.html).
+## Documentation and contributions
 
-## Help
-
-Oracle customers with a support contract covering Oracle VirtualBox should
-reach out to [Oracle Support](https://www.oracle.com/support/).
-
-Everyone can use the [VirtualBox Forums](https://forums.virtualbox.org/)
-for questions about the product or discussing its functionality. Open an [issue](https://github.com/VirtualBox/virtualbox/issues)
-for bug reports or request for enhancements. Report a security vulnerability
-according to the [Reporting Vulnerabilities Guide](https://www.oracle.com/corporate/security-practices/assurance/vulnerability/reporting.html).
-
-## Contributing
-
-This project welcomes contributions from the community. Before submitting a
-pull request, please [review our contribution guide](./CONTRIBUTING.md)
-
-## Security
-
-Please consult the [security guide](./SECURITY.md) for our responsible security vulnerability disclosure process.
+- For commands, advanced settings, and preview build instructions, see the [LibreBoxVM guide](doc/manual/Xmitixxx.md).
+- For inherited features, see the [VirtualBox User Guide](https://docs.oracle.com/en/virtualization/virtualbox/index.html) and the [upstream build instructions](https://www.virtualbox.org/wiki/Build_instructions).
+- Propose changes through [LibreBoxVM pull requests](https://github.com/Xmitixxx/LibreBoxVM/pulls).
 
 ## License
 
-The correct copyright notice format for both documentation and software is
-
-    Copyright (C) [year-]year Oracle and/or its affiliates.
-
-    This file is part of VirtualBox base platform packages, as
-    available from https://www.virtualbox.org.
-
-    This program is free software; you can redistribute it and/or
-    modify it under the terms of the GNU General Public License
-    as published by the Free Software Foundation, in version 3 of the
-    License.
-
-    This program is distributed in the hope that it will be useful, but
-    WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-    General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program; if not, see <https://www.gnu.org/licenses>.
-
-You must include the year the content was first released (on any platform) and
-the most recent year in which it was revised:
-
-    Copyright (C) 2025 Oracle and/or its affiliates.
-
-Released under the GNU General Public License v3.0 as shown at
-[COPYING](./COPYING) which contains clarifications regarding allowed licenses
-for other code using parts of the project which are covered by multiple
-licenses.
-
+The VirtualBox code is distributed under the [GNU GPL v3](COPYING). The project retains the original copyright notices, including Oracle's. Third-party components are covered by their [respective licenses](THIRD_PARTY_LICENSES.txt).
