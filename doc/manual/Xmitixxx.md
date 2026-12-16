@@ -2,7 +2,11 @@
 
 Cette préversion de VirtualBox OSE 7.2.97 comprend le gestionnaire Qt, VBoxManage, VBoxHeadless et le lanceur QEMU. Utiliser un compte ordinaire et des machines de test. L’archive alpha.1 reste limitée à la ligne de commande. Les Additions invité et les pilotes noyau ne sont pas inclus.
 
-## Fabricant CPUID x86 (alpha.4)
+## Catalogue complet et Vendor ID (alpha.5)
+
+Les 6 437 profils fournis ont une correspondance. Pour les familles sans signature CPUID x86 native, le moteur emploie le nom du fabricant complété par des espaces sur 12 octets. Par exemple, « IBM Xenon (Xbox 360) » affiche `IBM`. Le profil commun Motorola/IBM affiche `Motorola/IBM` et Texas Instruments est abrégé en `Texas Instr.`. Ces identifiants sont synthétiques. La VM conserve son architecture x86 et ses instructions. Pour appliquer le correctif à une VM existante, éteindre complètement le système invité puis redémarrer la VM.
+
+## Fabricant CPUID x86 (depuis alpha.4)
 
 Au démarrage à froid, le moteur natif déduit le Vendor ID du nom configuré, y compris pour les profils déjà enregistrés. Intel et Celeron donnent `GenuineIntel`, AMD et Athlon donnent `AuthenticAMD`, Zhaoxin donne `  Shanghai  `, VIA donne `CentaurHauls`, Hygon donne `HygonGenuine`, Cyrix donne `CyrixInstead` et Transmeta donne `GenuineTMx86`. Les préfixes inconnus conservent le fabricant de base. Si la feuille CPUID 0 ou 80000000h est déjà configurée explicitement, elle garde la priorité et la déduction est désactivée.
 

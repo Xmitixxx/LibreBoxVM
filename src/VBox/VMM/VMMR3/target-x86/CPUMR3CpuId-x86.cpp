@@ -3507,7 +3507,25 @@ static void cpumR3ApplyBrandVendor(PCPUM pCpum, PCFGMNODE pOverrides)
         { "Zhaoxin",   "  Shanghai  " },
         { "Hygon",     "HygonGenuine" },
         { "Cyrix",     "CyrixInstead" },
-        { "Transmeta", "GenuineTMx86" }
+        { "Transmeta", "GenuineTMx86" },
+
+        /* Synthetic labels for catalog families without a native x86
+           CPUID signature. Pad with spaces to occupy all three registers. */
+        { "Ampere",       "Ampere      " },
+        { "DEC",          "DEC         " },
+        { "Freescale",    "Freescale   " },
+        { "Fujitsu",      "Fujitsu     " },
+        { "Hitachi",      "Hitachi     " },
+        { "IBM",          "IBM         " },
+        { "Loongson",     "Loongson    " },
+        { "Microsoft",    "Microsoft   " },
+        { "Motorola",     "Motorola    " },
+        { "Motorola/IBM", "Motorola/IBM" },
+        { "NEC",          "NEC         " },
+        { "NVIDIA",       "NVIDIA      " },
+        { "Qualcomm",     "Qualcomm    " },
+        { "Sharp",        "Sharp       " },
+        { "Texas",        "Texas Instr." },
     };
     for (unsigned i = 0; i < RT_ELEMENTS(s_aVendors); i++)
     {
