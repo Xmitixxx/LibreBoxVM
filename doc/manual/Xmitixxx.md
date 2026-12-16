@@ -2,6 +2,14 @@
 
 Cette préversion de VirtualBox OSE 7.2.97 comprend le gestionnaire Qt, VBoxManage, VBoxHeadless et le lanceur QEMU. Utiliser un compte ordinaire et des machines de test. L’archive alpha.1 reste limitée à la ligne de commande. Les Additions invité et les pilotes noyau ne sont pas inclus.
 
+## Fabricant CPUID x86 (alpha.4)
+
+Au démarrage à froid, le moteur natif déduit le Vendor ID du nom configuré, y compris pour les profils déjà enregistrés. Intel et Celeron donnent `GenuineIntel`, AMD et Athlon donnent `AuthenticAMD`, Zhaoxin donne `  Shanghai  `, VIA donne `CentaurHauls`, Hygon donne `HygonGenuine`, Cyrix donne `CyrixInstead` et Transmeta donne `GenuineTMx86`. Les préfixes inconnus conservent le fabricant de base. Si la feuille CPUID 0 ou 80000000h est déjà configurée explicitement, elle garde la priorité et la déduction est désactivée.
+
+La sélection ne change pas les instructions disponibles. Un système invité peut choisir du code spécifique à un fabricant incompatible avec le processeur réel. En cas de problème, vider le nom CPU puis redémarrer à froid. QEMU utilise son propre modèle.
+
+Pour tester sur une VM x86 BIOS jetable, assembler `src/VBox/Frontends/VBoxManage/tstCpuVendor.asm` avec NASM au format binaire, compléter l’image à 8 Mio, puis la convertir en VDI avec `VBoxManage convertfromraw`. Démarrer sur ce disque avec COM1 redirigé vers un fichier. Vérifier les deux lignes de 12 caractères, puis éteindre la VM de test.
+
 ## Profils CPU et GPU (alpha.3)
 
 Dans **Matériel et émulation → Processeur et carte graphique**, cliquer sur **Profils CPU** ou **Profils GPU**. Rechercher un nom ou un code PCI, sélectionner une ligne et cliquer sur **Choisir**, puis **Enregistrer dans la VM**. Les champs restent modifiables. Les vider restaure les valeurs par défaut. Les noms CPU sont limités à 48 caractères ASCII sur x86. Le profil GPU renseigne le code PCI, parfois commun à plusieurs modèles. Ces réglages ne changent ni les instructions du CPU ni le matériel graphique émulé.

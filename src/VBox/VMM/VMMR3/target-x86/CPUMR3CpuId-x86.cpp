@@ -3469,6 +3469,70 @@ static int cpumR3InitMtrrCap(PVM pVM, bool fMtrrVarCountIsVirt)
 
 
 /**
+ * Match the guest-visible vendor to a complete, explicitly supplied brand.
+ * Run after feature and MSR selection: changing the display identity must not
+ * enable unsupported instructions. Preserve explicit vendor overrides and
+ * the maximum leaf numbers in EAX.
+ */
+static void cpumR3ApplyBrandVendor(PCPUM pCpum, PCFGMNODE pOverrides)
+{
+    if (   !pOverrides
+        || !CFGMR3GetChild(pOverrides, "80000002")
+        || !CFGMR3GetChild(pOverrides, "80000003")
+        || !CFGMR3GetChild(pOverrides, "80000004")
+        || CFGMR3GetChild(pOverrides, "0")
+        || CFGMR3GetChild(pOverrides, "00000000")
+        || CFGMR3GetChild(pOverrides, "80000000"))
+        return;
+
+    PCCPUMCPUIDLEAF pBrand = cpumR3CpuIdGetExactLeaf(pCpum, UINT32_C(0x80000002), 0);
+    if (!pBrand)
+        return;
+    uint32_t const auBrand[] = { pBrand->uEax, pBrand->uEbx, pBrand->uEcx, pBrand->uEdx, 0 };
+    const char *pszBrand = (const char *)auBrand;
+    if (!RTStrNICmp(pszBrand, "Mobile ", 7))
+        pszBrand += 7;
+
+    static const struct
+    {
+        const char *pszPrefix;
+        char        szVendor[13];
+    } s_aVendors[] =
+    {
+        { "Intel",     "GenuineIntel" },
+        { "Celeron",   "GenuineIntel" },
+        { "AMD",       "AuthenticAMD" },
+        { "Athlon",    "AuthenticAMD" },
+        { "VIA",       "CentaurHauls" },
+        { "Zhaoxin",   "  Shanghai  " },
+        { "Hygon",     "HygonGenuine" },
+        { "Cyrix",     "CyrixInstead" },
+        { "Transmeta", "GenuineTMx86" }
+    };
+    for (unsigned i = 0; i < RT_ELEMENTS(s_aVendors); i++)
+    {
+        size_t const cch = strlen(s_aVendors[i].pszPrefix);
+        if (   !RTStrNICmp(pszBrand, s_aVendors[i].pszPrefix, cch)
+            && (pszBrand[cch] == ' ' || pszBrand[cch] == '(' || !pszBrand[cch]))
+        {
+            for (unsigned j = 0; j < 2; j++)
+            {
+                PCPUMCPUIDLEAF pLeaf = cpumR3CpuIdGetExactLeaf(pCpum, j ? UINT32_C(0x80000000) : 0, 0);
+                if (pLeaf)
+                {
+                    /* Vendor strings use EBX, EDX, ECX (unlike the brand). */
+                    memcpy(&pLeaf->uEbx, &s_aVendors[i].szVendor[0], 4);
+                    memcpy(&pLeaf->uEdx, &s_aVendors[i].szVendor[4], 4);
+                    memcpy(&pLeaf->uEcx, &s_aVendors[i].szVendor[8], 4);
+                }
+            }
+            return;
+        }
+    }
+}
+
+
+/**
  * Initializes the emulated CPU's CPUID & MSR information.
  *
  * @returns VBox status code.
@@ -3802,6 +3866,7 @@ int cpumR3InitCpuIdAndMsrs(PVM pVM, PCSUPHWVIRTMSRS pHostMsrs)
 #endif
                 }
 
+                cpumR3ApplyBrandVendor(pCpum, CFGMR3GetChild(pCpumCfg, "HostCPUID"));
                 return VINF_SUCCESS;
             }
 

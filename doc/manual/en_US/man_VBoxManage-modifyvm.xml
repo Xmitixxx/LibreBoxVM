@@ -1368,7 +1368,7 @@ it unless this changes. -->
         </varlistentry>
         <varlistentry>
           <term><option>--x86-cpu-brand=<replaceable>text | default</replaceable></option></term>
-          <listitem><para>Override the x86 CPU brand string with up to 48 printable ASCII characters. This replaces CPUID leaves 80000002h through 80000004h. The default setting removes those overrides. CPU capabilities stay unchanged.</para></listitem>
+          <listitem><para>Override the x86 CPU brand string with up to 48 printable ASCII characters. This replaces CPUID leaves 80000002h through 80000004h. On cold boot, recognized brand prefixes also set the guest vendor ID in leaves 0 and 80000000h unless either leaf is explicitly overridden. The default setting removes the brand overrides and restores the underlying vendor. CPU capabilities stay unchanged. Guest software may select incompatible vendor-specific code.</para></listitem>
         </varlistentry>
         <varlistentry>
           <term><option>--serial-console=<replaceable>path | off</replaceable></option></term>
