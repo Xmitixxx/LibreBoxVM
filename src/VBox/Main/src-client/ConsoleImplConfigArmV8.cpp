@@ -495,20 +495,20 @@ int Console::i_configConstructorArmV8(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Au
         /*
          * Firmware.
          */
-        FirmwareType_T eFwType =  FirmwareType_EFI64;
-#ifdef VBOX_WITH_EFI_IN_DD2
-        const char *pszEfiRomFile = eFwType == FirmwareType_EFIDUAL ? "<INVALID>"
-                                  : eFwType == FirmwareType_EFI32   ? "VBoxEFI-arm32.fd"
-                                  :                                   "VBoxEFI-arm64.fd";
-        const char *pszKey = "ResourceId";
-#else
         Utf8Str efiRomFile;
-        vrc = findEfiRom(virtualBox, PlatformArchitecture_ARM, eFwType, &efiRomFile);
-        AssertRCReturn(vrc, vrc);
-        const char *pszEfiRomFile = efiRomFile.c_str();
+        GetExtraDataBoth(virtualBox, pMachine, "VBoxInternal2/EfiRom", &efiRomFile);
         const char *pszKey = "Filename";
+        if (efiRomFile.isEmpty())
+        {
+#ifdef VBOX_WITH_EFI_IN_DD2
+            efiRomFile = "VBoxEFI-arm64.fd";
+            pszKey = "ResourceId";
+#else
+            vrc = findEfiRom(virtualBox, PlatformArchitecture_ARM, FirmwareType_EFI64, &efiRomFile);
+            AssertRCReturn(vrc, vrc);
 #endif
-        InsertConfigString(pRes,        pszKey,                  pszEfiRomFile);
+        }
+        InsertConfigString(pRes, pszKey, efiRomFile.c_str());
 
         InsertConfigNode(pResources,    "ArmV8Desc",             &pRes);
         InsertConfigInteger(pRes,       "RegisterAsRom",         1);

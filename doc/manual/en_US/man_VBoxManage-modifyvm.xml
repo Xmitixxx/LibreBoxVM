@@ -254,6 +254,12 @@
           <arg choice="plain">default</arg>
           <arg choice="plain"><replaceable>pathname</replaceable></arg>
         </group></arg>
+      <arg>--bios-rom=<replaceable>file | default</replaceable></arg>
+      <arg>--efi-rom=<replaceable>file | default</replaceable></arg>
+      <arg>--gpu-pci-id=<replaceable>vvvv:dddd | default</replaceable></arg>
+      <arg>--x86-cpu-brand=<replaceable>text | default</replaceable></arg>
+      <arg>--serial-console=<replaceable>path | off</replaceable></arg>
+      <arg>--lean</arg>
       <arg>--firmware=<group choice="plain">
           <arg choice="plain">bios</arg>
           <arg choice="plain">efi</arg>
@@ -1347,6 +1353,30 @@ it unless this changes. -->
               you specify <literal>default</literal>, the folder name is
               <filename>Snapshots/</filename> in the machine folder.
             </para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term><option>--bios-rom=<replaceable>file | default</replaceable></option></term>
+          <listitem><para>Use a trusted local system BIOS image on x86 machines in BIOS mode. Reset the override with default.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term><option>--efi-rom=<replaceable>file | default</replaceable></option></term>
+          <listitem><para>Use a trusted local EFI firmware image for the selected guest architecture in EFI mode. The image must match the VirtualBox firmware layout. Use default to restore firmware selection.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term><option>--gpu-pci-id=<replaceable>vvvv:dddd | default</replaceable></option></term>
+          <listitem><para>Set the hexadecimal PCI vendor and device IDs of the emulated VGA adapter. The device behavior is unchanged. An incompatible driver can prevent graphical startup. Use default to restore both IDs.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term><option>--x86-cpu-brand=<replaceable>text | default</replaceable></option></term>
+          <listitem><para>Override the x86 CPU brand string with up to 48 printable ASCII characters. This replaces CPUID leaves 80000002h through 80000004h. The default setting removes those overrides. CPU capabilities stay unchanged.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term><option>--serial-console=<replaceable>path | off</replaceable></option></term>
+          <listitem><para>Configure x86 COM1 as a host pipe server using an absolute path, IRQ 4 and I/O address 0x3f8. Use a private socket directory. The off setting disables COM1.</para></listitem>
+        </varlistentry>
+        <varlistentry>
+          <term><option>--lean</option></term>
+          <listitem><para>Set one virtual CPU, 512 MiB of RAM, 16 MiB of video RAM and disable 3D acceleration. Use only with guests that fit these limits. Later options can override these settings.</para></listitem>
         </varlistentry>
         <varlistentry>
           <term><option>--firmware=bios | efi | efi32 | efi64</option></term>

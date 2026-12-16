@@ -1,3 +1,7 @@
+# Xmitixxx — préversion expérimentale
+
+[Guide des options, compilation et limites](doc/manual/Xmitixxx.md) · [Préversions](https://github.com/Xmitixxx/virtualbox/releases)
+
 # Oracle VirtualBox
 
 VirtualBox is a general-purpose full virtualization software for x86_64

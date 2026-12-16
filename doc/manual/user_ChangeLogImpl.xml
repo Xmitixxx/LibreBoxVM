@@ -80,6 +80,13 @@ Rules for adding a changelog entry to make them look more uniform:
     <itemizedlist>
 
       <listitem>
+        <para>The Xmitixxx fork adds firmware overrides, custom CPU and
+          graphics IDs, a COM1 shortcut and a low-memory preset to VBoxManage.
+          VBoxEmulate.py can start a separate QEMU session using selected
+          settings and a temporary copy of a VirtualBox disk.</para>
+      </listitem>
+
+      <listitem>
         <para>Building the OSE Edition: Implemented a new configure.py script which
           unifies the ./configure (non-Windows) and configure.vbs (Windows) scripts
           Please adjust your building process accordingly, as the compatibility wrapper

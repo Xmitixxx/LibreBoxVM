@@ -1476,6 +1476,10 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
             InsertConfigNode(pDev,     "0", &pInst);
             InsertConfigInteger(pInst, "Trusted",              1); /* boolean */
             InsertConfigNode(pInst,    "Config", &pBiosCfg);
+            Utf8Str strBiosRom;
+            GetExtraDataBoth(virtualBox, pMachine, "VBoxInternal2/BiosRom", &strBiosRom);
+            if (strBiosRom.isNotEmpty())
+                InsertConfigString(pBiosCfg, "BiosRom", strBiosRom.c_str());
             InsertConfigInteger(pBiosCfg,  "NumCPUs",              cCpus);
             InsertConfigString(pBiosCfg,   "HardDiskDevice",       "piix3ide");
             InsertConfigString(pBiosCfg,   "FloppyDevice",         "i82078");
@@ -1546,16 +1550,20 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
             bool const f64BitEntry = eFwType == FirmwareType_EFI64;
 
             Assert(eFwType == FirmwareType_EFI64 || eFwType == FirmwareType_EFI32 || eFwType == FirmwareType_EFIDUAL);
-#ifdef VBOX_WITH_EFI_IN_DD2
-            const char *pszEfiRomFile = eFwType == FirmwareType_EFIDUAL ? "VBoxEFIDual.fd"
-                                      : eFwType == FirmwareType_EFI32   ? "VBoxEFI-x86.fd"
-                                      :                                   "VBoxEFI-amd64.fd";
-#else
             Utf8Str efiRomFile;
-            vrc = findEfiRom(virtualBox, PlatformArchitecture_x86, eFwType, &efiRomFile);
-            AssertRCReturn(vrc, vrc);
-            const char *pszEfiRomFile = efiRomFile.c_str();
+            GetExtraDataBoth(virtualBox, pMachine, "VBoxInternal2/EfiRom", &efiRomFile);
+            if (efiRomFile.isEmpty())
+            {
+#ifdef VBOX_WITH_EFI_IN_DD2
+                efiRomFile = eFwType == FirmwareType_EFIDUAL ? "VBoxEFIDual.fd"
+                           : eFwType == FirmwareType_EFI32   ? "VBoxEFI-x86.fd"
+                           :                                   "VBoxEFI-amd64.fd";
+#else
+                vrc = findEfiRom(virtualBox, PlatformArchitecture_x86, eFwType, &efiRomFile);
+                AssertRCReturn(vrc, vrc);
 #endif
+            }
+            const char *pszEfiRomFile = efiRomFile.c_str();
 
             /* Get boot args */
             Utf8Str bootArgs;

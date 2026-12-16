@@ -67,6 +67,11 @@ VBOX_COMMON_VBOXMANAGE_DEFS = \
 
 
 ifndef VBOX_ONLY_DOCS
+ INSTALLS += VBoxEmulate
+ VBoxEmulate_INST = $(INST_BIN)
+ VBoxEmulate_MODE = 755
+ VBoxEmulate_SOURCES = VBoxEmulate.py
+
  PROGRAMS += VBoxManage
  VBoxManage_TEMPLATE   = VBoxMainClientExe
  VBoxManage_DEFS      += $(VBOX_COMMON_VBOXMANAGE_DEFS)

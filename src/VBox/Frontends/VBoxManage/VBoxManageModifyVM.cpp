@@ -69,6 +69,12 @@ enum
     MODIFYVM_PAGEFUSION,
     MODIFYVM_VRAM,
     MODIFYVM_FIRMWARE,
+    MODIFYVM_SERIAL_CONSOLE,
+    MODIFYVM_X86_CPU_BRAND,
+    MODIFYVM_GPU_PCI_ID,
+    MODIFYVM_EFI_ROM,
+    MODIFYVM_BIOS_ROM,
+    MODIFYVM_LEAN,
     MODIFYVM_ACPI,
     MODIFYVM_IOAPIC,
     MODIFYVM_CPUID_PORTABILITY,
@@ -297,7 +303,13 @@ static const RTGETOPTDEF g_aModifyVMOptions[] =
     OPT1("--memory",                                                    MODIFYVM_MEMORY,                    RTGETOPT_REQ_UINT32),
     OPT2("--page-fusion",                   "--pagefusion",             MODIFYVM_PAGEFUSION,                RTGETOPT_REQ_BOOL_ONOFF),
     OPT1("--vram",                                                      MODIFYVM_VRAM,                      RTGETOPT_REQ_UINT32),
+    OPT1("--lean",                                                      MODIFYVM_LEAN,                      RTGETOPT_REQ_NOTHING),
     OPT1("--firmware",                                                  MODIFYVM_FIRMWARE,                  RTGETOPT_REQ_STRING),
+    OPT1("--serial-console",                                            MODIFYVM_SERIAL_CONSOLE,            RTGETOPT_REQ_STRING),
+    OPT1("--x86-cpu-brand",                                             MODIFYVM_X86_CPU_BRAND,             RTGETOPT_REQ_STRING),
+    OPT1("--gpu-pci-id",                                                MODIFYVM_GPU_PCI_ID,                RTGETOPT_REQ_STRING),
+    OPT1("--efi-rom",                                                   MODIFYVM_EFI_ROM,                   RTGETOPT_REQ_STRING),
+    OPT1("--bios-rom",                                                  MODIFYVM_BIOS_ROM,                  RTGETOPT_REQ_STRING),
     OPT1("--acpi",                                                      MODIFYVM_ACPI,                      RTGETOPT_REQ_BOOL_ONOFF),
     OPT1("--ioapic",                                                    MODIFYVM_IOAPIC,                    RTGETOPT_REQ_BOOL_ONOFF),
     OPT1("--cpuid-portability-level",                                   MODIFYVM_CPUID_PORTABILITY,         RTGETOPT_REQ_UINT32),
@@ -723,8 +735,6 @@ static VMExecutionEngine_T nameToVMExecEngine(const char *pszName)
 static HRESULT handleModifyVM_x86(PRTGETOPTSTATE pGetOptState, int c, PRTGETOPTUNION pValueUnion,
                                   ComPtr<IMachine> &sessionMachine, ComPtr<IPlatformX86> &platformX86)
 {
-    RT_NOREF(sessionMachine);
-
     HRESULT hrc = S_OK;
 
     switch (c)
@@ -820,6 +830,53 @@ static HRESULT handleModifyVM_x86(PRTGETOPTSTATE pGetOptState, int c, PRTGETOPTU
         case MODIFYVM_X86_HWVIRTEX:
             CHECK_ERROR(platformX86, SetHWVirtExProperty(HWVirtExPropertyType_Enabled, pValueUnion->f));
             break;
+
+        case MODIFYVM_X86_CPU_BRAND:
+        {
+            /* CPUID leaves 80000002h through 80000004h hold 48 little-endian bytes. */
+            uint32_t auBrand[12] = { 0 };
+            bool const fReset = !RTStrICmp(pValueUnion->psz, "default");
+            size_t const cch = strlen(pValueUnion->psz);
+            if (!cch || cch > sizeof(auBrand))
+                return errorArgumentHr(ModifyVM::tr("CPU brand must contain 1 to 48 printable ASCII characters"));
+            for (size_t i = 0; i < cch; i++)
+            {
+                uint8_t const b = (uint8_t)pValueUnion->psz[i];
+                if (!RT_C_IS_PRINT(b))
+                    return errorArgumentHr(ModifyVM::tr("CPU brand must be printable ASCII"));
+                auBrand[i / 4] |= (uint32_t)b << (8 * (i % 4));
+            }
+            for (unsigned i = 0; i < 3 && SUCCEEDED(hrc); i++)
+            {
+                uint32_t const uLeaf = UINT32_C(0x80000002) + i;
+                if (fReset)
+                    CHECK_ERROR(platformX86, RemoveCPUIDLeaf(uLeaf, UINT32_MAX));
+                else
+                    CHECK_ERROR(platformX86, SetCPUIDLeaf(uLeaf, UINT32_MAX, auBrand[i * 4], auBrand[i * 4 + 1],
+                                                          auBrand[i * 4 + 2], auBrand[i * 4 + 3]));
+            }
+            break;
+        }
+
+        case MODIFYVM_SERIAL_CONSOLE:
+        {
+            ComPtr<ISerialPort> uart;
+            CHECK_ERROR_BREAK(sessionMachine, GetSerialPort(0, uart.asOutParam()));
+            if (!RTStrICmp(pValueUnion->psz, "off"))
+            {
+                CHECK_ERROR(uart, COMSETTER(Enabled)(FALSE));
+                break;
+            }
+            if (!RTPathStartsWithRoot(pValueUnion->psz))
+                return errorArgumentHr(ModifyVM::tr("Use an absolute host pipe path for the serial console"));
+            CHECK_ERROR_BREAK(uart, COMSETTER(Path)(Bstr(pValueUnion->psz).raw()));
+            CHECK_ERROR_BREAK(uart, COMSETTER(HostMode)(PortMode_HostPipe));
+            CHECK_ERROR_BREAK(uart, COMSETTER(Server)(TRUE));
+            CHECK_ERROR_BREAK(uart, COMSETTER(IRQ)(4));
+            CHECK_ERROR_BREAK(uart, COMSETTER(IOAddress)(0x3f8));
+            CHECK_ERROR(uart, COMSETTER(Enabled)(TRUE));
+            break;
+        }
 
         case MODIFYVM_X86_SETCPUID:
         {
@@ -1003,6 +1060,64 @@ RTEXITCODE handleModifyVM(HandlerArg *a)
             case MODIFYVM_VRAM:
             {
                 CHECK_ERROR(pGraphicsAdapter, COMSETTER(VRAMSize)(ValueUnion.u32));
+                break;
+            }
+
+            case MODIFYVM_LEAN:
+                CHECK_ERROR_BREAK(sessionMachine, COMSETTER(CPUCount)(1));
+                CHECK_ERROR_BREAK(sessionMachine, COMSETTER(MemorySize)(512));
+                CHECK_ERROR_BREAK(pGraphicsAdapter, SetFeature(GraphicsFeature_Acceleration3D, FALSE));
+                CHECK_ERROR(pGraphicsAdapter, COMSETTER(VRAMSize)(16));
+                break;
+
+            case MODIFYVM_BIOS_ROM:
+            case MODIFYVM_EFI_ROM:
+            {
+                char szPath[RTPATH_MAX] = { 0 };
+                if (RTStrICmp(ValueUnion.psz, "default"))
+                {
+                    PlatformArchitecture_T enmArch;
+                    CHECK_ERROR_BREAK(platform, COMGETTER(Architecture)(&enmArch));
+                    if (c == MODIFYVM_BIOS_ROM && enmArch != PlatformArchitecture_x86)
+                    {
+                        hrc = errorArgumentHr(ModifyVM::tr("Custom BIOS requires an x86 VM"));
+                        break;
+                    }
+                    if (   RT_FAILURE(RTPathAbs(ValueUnion.psz, szPath, sizeof(szPath)))
+                        || !RTFileExists(szPath))
+                    {
+                        hrc = errorArgumentHr(ModifyVM::tr("Invalid firmware file '%s'"), ValueUnion.psz);
+                        break;
+                    }
+                }
+                hrc = setExtraData(sessionMachine, c == MODIFYVM_BIOS_ROM ? "VBoxInternal2/BiosRom" : "VBoxInternal2/EfiRom", szPath);
+                break;
+            }
+
+            case MODIFYVM_GPU_PCI_ID:
+            {
+                const char *psz = ValueUnion.psz;
+                char szValue[32] = { 0 };
+                if (RTStrICmp(psz, "default"))
+                {
+                    if (strlen(psz) != 9 || psz[4] != ':')
+                    {
+                        hrc = errorArgumentHr(ModifyVM::tr("Expected a GPU PCI ID in hexadecimal vvvv:dddd format"));
+                        break;
+                    }
+                    char szHex[9];
+                    RTStrPrintf(szHex, sizeof(szHex), "%.4s%s", psz, psz + 5);
+                    uint32_t uId;
+                    if (   strspn(szHex, "0123456789abcdefABCDEF") != 8
+                        || RTStrToUInt32Full(szHex, 16, &uId) != VINF_SUCCESS
+                        || (uId >> 16) == 0 || (uId >> 16) == UINT16_MAX)
+                    {
+                        hrc = errorArgumentHr(ModifyVM::tr("Invalid GPU PCI ID '%s'"), psz);
+                        break;
+                    }
+                    RTStrPrintf(szValue, sizeof(szValue), "%08x", uId);
+                }
+                hrc = setExtraData(sessionMachine, "VBoxInternal2/GpuPciId", szValue);
                 break;
             }
 
@@ -3896,7 +4011,9 @@ RTEXITCODE handleModifyVM(HandlerArg *a)
                     hrc = E_FAIL;
                 }
 
-                if (FAILED(hrc))
+                if (   FAILED(hrc)
+                    && !(   enmArch == PlatformArchitecture_x86
+                         && (c == MODIFYVM_X86_CPU_BRAND || c == MODIFYVM_SERIAL_CONSOLE)))
                     errorGetOpt(c, &ValueUnion);
                 break;
             }
