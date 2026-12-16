@@ -2,7 +2,16 @@
 
 Cette préversion de VirtualBox OSE 7.2.97 comprend le gestionnaire Qt, VBoxManage, VBoxHeadless et le lanceur QEMU. Utiliser un compte ordinaire et des machines de test. L’archive alpha.1 reste limitée à la ligne de commande. Les Additions invité et les pilotes noyau ne sont pas inclus.
 
-## Interface graphique Linux (alpha.2)
+## Profils CPU et GPU (alpha.3)
+
+Dans **Matériel et émulation → Processeur et carte graphique**, cliquer sur **Profils CPU** ou **Profils GPU**. Rechercher un nom ou un code PCI, sélectionner une ligne et cliquer sur **Choisir**, puis **Enregistrer dans la VM**. Les champs restent modifiables. Les vider restaure les valeurs par défaut. Les noms CPU sont limités à 48 caractères ASCII sur x86. Le profil GPU renseigne le code PCI, parfois commun à plusieurs modèles. Ces réglages ne changent ni les instructions du CPU ni le matériel graphique émulé.
+
+Dans **Émulation QEMU**, **Modèles QEMU** interroge l’exécutable installé pour l’architecture sélectionnée. Changer d’architecture efface le modèle précédent.
+
+- Data from TechAPI — [catalogue](https://github.com/GetTechAPI/TechAPI), noms adaptés et triés dans `cpu-models.txt`, sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [PCI ID Project](https://pci-ids.ucw.cz/), version 2026.10.01, sélection de périphériques graphiques dans `gpu-models.txt` sous GPL-2.0 ou ultérieure. Les listes ne sont pas exhaustives.
+
+## Interface graphique Linux (depuis alpha.2)
 
 Décompresser `virtualbox-gui-linux-amd64.tar.gz` et exécuter `./vbox gui` dans le dossier extrait. Installer les bibliothèques Qt 6 compatibles avec la compilation 6.12, notamment Qt Help et Qt State Machine (paquets Arch `qt6-base`, `qt6-tools` et `qt6-scxml`). En cas de dépendance manquante, vérifier `LD_LIBRARY_PATH="$PWD/bin" ldd bin/UICommon.so`. Pour l’émulation, installer Python 3 et les exécutables `qemu-system-*` des architectures souhaitées dans le PATH.
 
@@ -89,4 +98,4 @@ src/VBox/Installer/linux/package-headless-preview.sh dist
 Pour valider manuellement une nouvelle plateforme, démarrer une VM jetable avec une image connue, vérifier les identifiants PCI et CPUID depuis l'invité, tester la sortie COM1, puis revenir aux valeurs par défaut. Vérifier séparément le démarrage BIOS et EFI et l'absence de modification du disque après une session QEMU temporaire.
 
 
-Pour produire l’archive graphique, activer Qt 6 à la configuration, compiler également les cibles `VirtualBox`, `VirtualBoxVM`, `UICommon`, `VBoxKeyboard` et `VirtualBox-inst-nls`, puis lancer `src/VBox/Installer/linux/package-headless-preview.sh dist --gui`. Avec Qt 6.12, certains fichiers du gestionnaire nécessitent des inclusions explicites supplémentaires à la compilation.
+Pour produire l’archive graphique, activer Qt 6 à la configuration, compiler également les cibles `VirtualBox`, `VirtualBoxVM`, `UICommon`, `VBoxKeyboard`, `VirtualBox-inst-nls` et `VirtualBoxProfiles`, puis lancer `src/VBox/Installer/linux/package-headless-preview.sh dist --gui`. Avec Qt 6.12, certains fichiers du gestionnaire nécessitent des inclusions explicites supplémentaires à la compilation.

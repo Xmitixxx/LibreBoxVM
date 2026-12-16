@@ -50,7 +50,9 @@ else
  PROGRAMS += VirtualBoxVM
  DLLS += UICommon
 endif
-INSTALLS += VirtualBox.nls
+INSTALLS += VirtualBox.nls VirtualBoxProfiles
+VirtualBoxProfiles_INST = $(INST_BIN)
+VirtualBoxProfiles_SOURCES = profiles/cpu-models.txt profiles/gpu-models.txt
 
 
 #

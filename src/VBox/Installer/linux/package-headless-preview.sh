@@ -21,7 +21,7 @@ cp "$src"/{VBoxDD,VBoxDD2,VBoxDDU,VBoxRT,VBoxVMM,VBoxXPCOM,VBoxXPCOMIPCD,VBoxSha
 cp "$src"/VBoxEFI-{amd64,x86}.fd "$base/bin/"
 cp "$src"/components/{VBoxC.so,VBoxSVCM.so,VBoxXPCOMIPCC.so,VirtualBox_XPCOM.xpt,VBoxXPCOMBase.xpt} "$base/bin/components/"
 if [[ ${2:-} == --gui ]]; then
-    cp "$src"/{VirtualBox,VirtualBoxVM,UICommon.so,VBoxKeyboard.so} "$base/bin/"
+    cp "$src"/{VirtualBox,VirtualBoxVM,UICommon.so,VBoxKeyboard.so,cpu-models.txt,gpu-models.txt} "$base/bin/"
     cp -r "$src/nls" "$base/bin/"
     strip --strip-debug "$base/bin"/{VirtualBox,VirtualBoxVM}
 fi

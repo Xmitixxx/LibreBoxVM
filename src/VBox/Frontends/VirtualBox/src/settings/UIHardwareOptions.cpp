@@ -20,6 +20,11 @@
 #include <QComboBox>
 #include <QDialog>
 #include <QDir>
+#include <QDialogButtonBox>
+#include <QFile>
+#include <QListView>
+#include <QSortFilterProxyModel>
+#include <QStringListModel>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
@@ -100,6 +105,89 @@ static QLineEdit *addField(QFormLayout *pForm, const QString &strName, const QSt
         });
         pForm->addRow(strName, pLine);
     }
+    return pEdit;
+}
+
+/** The catalogues are separate data files installed beside the manager. */
+static QStringList readModels(const QString &strFile)
+{
+    QFile file(QCoreApplication::applicationDirPath() + "/" + strFile);
+    QStringList models;
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text))
+        while (!file.atEnd())
+        {
+            const QString line = QString::fromUtf8(file.readLine()).trimmed();
+            if (!line.isEmpty() && !line.startsWith('#'))
+                models << line;
+        }
+    return models;
+}
+
+/** Filter names and PCI IDs without changing the editable field until accepted. */
+static void chooseModel(QLineEdit *pEdit, const QString &strTitle, const QStringList &models, bool fGpu)
+{
+    if (models.isEmpty())
+    {
+        QMessageBox::warning(pEdit, strTitle, QObject::tr("Catalogue indisponible. Vous pouvez saisir une valeur manuellement."));
+        return;
+    }
+    QDialog dialog(pEdit->window());
+    dialog.setWindowTitle(strTitle);
+    dialog.resize(690, 480);
+    QVBoxLayout layout(&dialog);
+    QLineEdit search;
+    search.setClearButtonEnabled(true);
+    search.setPlaceholderText(fGpu ? QObject::tr("Rechercher un GPU ou un identifiant PCI…")
+                                   : QObject::tr("Rechercher un processeur…"));
+    layout.addWidget(&search);
+    QLabel count;
+    layout.addWidget(&count);
+    QStringListModel source(models);
+    QSortFilterProxyModel filter;
+    filter.setSourceModel(&source);
+    filter.setFilterCaseSensitivity(Qt::CaseInsensitive);
+    QListView list;
+    list.setModel(&filter);
+    list.setEditTriggers(QAbstractItemView::NoEditTriggers);
+    list.setUniformItemSizes(true);
+    layout.addWidget(&list);
+    QDialogButtonBox buttons(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    layout.addWidget(&buttons);
+    QPushButton *pOk = buttons.button(QDialogButtonBox::Ok);
+    pOk->setText(QObject::tr("Choisir"));
+    pOk->setDefault(true);
+    auto refresh = [&]()
+    {
+        filter.setFilterFixedString(search.text().trimmed());
+        count.setText(QObject::tr("%1 résultat(s) sur %2").arg(filter.rowCount()).arg(models.size()));
+        list.setCurrentIndex(filter.index(0, 0));
+        pOk->setEnabled(filter.rowCount() > 0);
+    };
+    QObject::connect(&search, &QLineEdit::textChanged, &dialog, refresh);
+    QObject::connect(&buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    QObject::connect(&buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    QObject::connect(&list, &QListView::activated, &dialog, &QDialog::accept);
+    refresh();
+    search.setFocus();
+    if (dialog.exec() == QDialog::Accepted && list.currentIndex().isValid())
+    {
+        const QString strModel = list.currentIndex().data().toString();
+        pEdit->setText(fGpu ? strModel.right(9) : strModel);
+    }
+}
+
+static QLineEdit *addModelField(QFormLayout *pForm, const QString &strName, const QString &strHint,
+                                const QString &strButton, QPushButton *&pButton)
+{
+    QLineEdit *pEdit = new QLineEdit;
+    pEdit->setClearButtonEnabled(true);
+    pEdit->setAccessibleName(strName);
+    pEdit->setPlaceholderText(strHint);
+    QHBoxLayout *pRow = new QHBoxLayout;
+    pRow->addWidget(pEdit);
+    pButton = new QPushButton(strButton);
+    pRow->addWidget(pButton);
+    pForm->addRow(strName, pRow);
     return pEdit;
 }
 
@@ -252,15 +340,43 @@ private:
         m_pEfi->setText(m_machine.GetExtraData("VBoxInternal2/EfiRom"));
 
         QFormLayout *pCpu = addPage(m_pTabs, tr("CPU et GPU"),
-            tr("Ces identifiants changent ce que voit le système invité. Un pilote incompatible peut empêcher l’affichage. "
+            tr("Ces profils changent le nom CPU ou le code PCI du GPU. Ils ne modifient ni les instructions du CPU ni le matériel graphique émulé. "
                "Effacez la valeur pour revenir aux identifiants d’origine."));
         if (fX86)
         {
-            m_pBrand = addField(pCpu, tr("Nom du processeur"), tr("Par défaut · 48 caractères ASCII maximum"));
+            QPushButton *pChooseCpu;
+            m_pBrand = addModelField(pCpu, tr("Nom du processeur"), tr("Par défaut · 48 caractères ASCII maximum"),
+                                     tr("Profils CPU…"), pChooseCpu);
+            connect(pChooseCpu, &QPushButton::clicked, this, [this]()
+            {
+                chooseModel(m_pBrand, tr("Profils CPU — nom présenté à l’invité"), readModels("cpu-models.txt"), false);
+            });
             m_pBrand->setMaxLength(48);
             m_pBrand->setText(readBrand(m_machine.GetPlatform().GetX86()));
         }
-        m_pGpu = addField(pCpu, tr("Identifiant PCI du GPU"), tr("Fabricant:périphérique, par exemple 1234:abcd"));
+        QPushButton *pChooseGpu;
+        m_pGpu = addModelField(pCpu, tr("Identifiant PCI du GPU"), tr("Exemple : 1234:abcd"), tr("Profils GPU…"), pChooseGpu);
+        QStringList gpuModels;
+        QHash<QString, QString> gpuNames;
+        for (const QString &line : readModels("gpu-models.txt"))
+        {
+            gpuModels << line.mid(10) + "  ·  " + line.left(9);
+            gpuNames.insert(line.left(9), line.mid(10));
+        }
+        connect(pChooseGpu, &QPushButton::clicked, this, [this, gpuModels]()
+        {
+            chooseModel(m_pGpu, tr("Profils GPU — identifiant PCI"), gpuModels, true);
+        });
+        QLabel *pGpuName = new QLabel;
+        pGpuName->setTextFormat(Qt::PlainText);
+        pGpuName->setWordWrap(true);
+        pCpu->addRow(QString(), pGpuName);
+        connect(m_pGpu, &QLineEdit::textChanged, pGpuName, [pGpuName, gpuNames](const QString &strId)
+        {
+            pGpuName->setText(strId.isEmpty() ? QObject::tr("Carte graphique virtuelle d’origine")
+                              : gpuNames.value(strId.toLower(), QObject::tr("Identifiant personnalisé")));
+        });
+        pGpuName->setText(tr("Carte graphique virtuelle d’origine"));
         QString strGpu = m_machine.GetExtraData("VBoxInternal2/GpuPciId");
         if (strGpu.size() == 8)
             m_pGpu->setText(strGpu.insert(4, ':'));
@@ -362,7 +478,32 @@ private:
         m_pAccel->addItem("Windows Hypervisor Platform (WHPX)", "whpx");
 #endif
         m_pBoard = addField(pBoard, tr("Carte mère"), tr("Automatique pour PC, ARM et RISC-V"));
-        m_pCpu = addField(pBoard, tr("Modèle de processeur"), tr("Automatique"));
+        QPushButton *pChoose;
+        m_pCpu = addModelField(pBoard, tr("Modèle de processeur"), tr("Automatique"), tr("Modèles QEMU…"), pChoose);
+        connect(m_pArch, &QComboBox::currentTextChanged, m_pCpu, &QLineEdit::clear);
+        connect(pChoose, &QPushButton::clicked, this, [this]()
+        {
+            const QString arch = m_pArch->currentText().trimmed();
+            if (!QRegularExpression("^[a-z0-9_][a-z0-9_-]*$").match(arch).hasMatch())
+                return warn(tr("Architecture invalide."));
+            QProcess query;
+            query.setProcessChannelMode(QProcess::MergedChannels);
+            query.start("qemu-system-" + arch, {"-cpu", "help"});
+            if (!query.waitForFinished(3000) || query.exitCode() != 0)
+                return warn(tr("Impossible de lire les modèles QEMU pour %1. Vérifiez l’installation de l’émulateur.").arg(arch));
+            QStringList models;
+            const QRegularExpression pattern("^\\s+(?:x86\\s+)?([a-zA-Z0-9_.-]+)(?:\\s|$)");
+            for (const QString &line : QString::fromLocal8Bit(query.readAllStandardOutput()).split('\n'))
+            {
+                if (line.startsWith("Recognized CPUID") || line.startsWith("Available CPU feature"))
+                    break;
+                const auto match = pattern.match(line);
+                if (match.hasMatch())
+                    models << match.captured(1);
+            }
+            models.removeDuplicates();
+            chooseModel(m_pCpu, tr("Modèles QEMU — %1").arg(arch), models, false);
+        });
 #ifdef Q_OS_LINUX
         m_pAffinity = addChoice(pBoard, tr("Affinité CPU de l’hôte"), {});
         m_pAffinity->addItem(tr("Automatique"), "");
