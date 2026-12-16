@@ -83,7 +83,9 @@ Rules for adding a changelog entry to make them look more uniform:
         <para>The Xmitixxx fork adds firmware overrides, custom CPU and
           graphics IDs, a COM1 shortcut and a low-memory preset to VBoxManage.
           VBoxEmulate.py can start a separate QEMU session using selected
-          settings and a temporary copy of a VirtualBox disk.</para>
+          settings and a temporary copy of a VirtualBox disk. The Qt Manager
+          now includes a hardware and emulation menu with a serial console
+          and a QEMU command preview.</para>
       </listitem>
 
       <listitem>

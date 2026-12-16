@@ -27,6 +27,10 @@
 
 /* Qt includes: */
 #include <QApplication>
+#include <QMessageBox>
+#include <QPushButton>
+#include "QIDialogButtonBox.h"
+#include "UIHardwareOptions.h"
 #include <QStackedWidget>
 
 /* GUI includes: */
@@ -633,6 +637,20 @@ void UIAdvancedSettingsDialogMachine::prepare()
     AssertMsg(!m_machine.isNull(), ("Can't find corresponding machine!\n"));
     m_enmSessionState = m_machine.GetSessionState();
     m_enmMachineState = m_machine.GetState();
+
+    if (QIDialogButtonBox *pBox = centralWidget()->findChild<QIDialogButtonBox *>(QString(), Qt::FindDirectChildrenOnly))
+    {
+        QPushButton *pHardware = pBox->addButton(tr("Matériel et émulation…"), QDialogButtonBox::ActionRole);
+        connect(pHardware, &QPushButton::clicked, this, [this]()
+        {
+            if (isSerializationInProgress() || isSettingsChanged())
+            {
+                QMessageBox::information(this, tr("Matériel et émulation"), tr("Terminez ou enregistrez les modifications en cours avant de continuer."));
+                return;
+            }
+            UIHardwareOptions::showFor(this, m_uMachineId);
+        });
+    }
 
     /* Creating settings pages: */
     QList<MachineSettingsPageType> restrictedMachineSettingsPages = gEDataManager->restrictedMachineSettingsPages(m_uMachineId);

@@ -1441,6 +1441,7 @@ UICommon_SOURCES = \
 	src/settings/UISettingsDefs.cpp \
 	src/settings/UIAdvancedSettingsDialog.cpp \
 	src/settings/UIAdvancedSettingsDialogSpecific.cpp \
+	src/settings/UIHardwareOptions.cpp \
 	src/settings/UIPopupCenter.cpp \
 	src/settings/UISettingsPage.cpp \
 	src/settings/UISettingsPageValidator.cpp \

@@ -1,6 +1,17 @@
 # VirtualBox Xmitixxx — préversion Linux x86-64
 
-Ce fork expérimental se pilote en ligne de commande. Il est basé sur VirtualBox OSE 7.2.97. Le paquet Linux contient VBoxManage, VBoxHeadless et les bibliothèques nécessaires au mode sans pilote VirtualBox. Utiliser un compte ordinaire et des machines de test. L'interface Qt, les Additions invité et les pilotes noyau ne font pas partie de cette archive.
+Cette préversion de VirtualBox OSE 7.2.97 comprend le gestionnaire Qt, VBoxManage, VBoxHeadless et le lanceur QEMU. Utiliser un compte ordinaire et des machines de test. L’archive alpha.1 reste limitée à la ligne de commande. Les Additions invité et les pilotes noyau ne sont pas inclus.
+
+## Interface graphique Linux (alpha.2)
+
+Décompresser `virtualbox-gui-linux-amd64.tar.gz` et exécuter `./vbox gui` dans le dossier extrait. Installer les bibliothèques Qt 6 compatibles avec la compilation 6.12, notamment Qt Help et Qt State Machine (paquets Arch `qt6-base`, `qt6-tools` et `qt6-scxml`). En cas de dépendance manquante, vérifier `LD_LIBRARY_PATH="$PWD/bin" ldd bin/UICommon.so`. Pour l’émulation, installer Python 3 et les exécutables `qemu-system-*` des architectures souhaitées dans le PATH.
+
+Sélectionner une VM locale éteinte. Ouvrir le menu **Matériel et émulation**, également accessible depuis les paramètres de la machine.
+
+- **BIOS et EFI**, **Processeur et carte graphique** et **Console série** modifient la VM avec **Enregistrer dans la VM**. Vider les champs des ROM ou des identifiants pour restaurer les valeurs d’origine.
+- **Émulation QEMU** (Ctrl+Alt+E) reprend la RAM et le nombre de CPU enregistrés. Configurer l’architecture, l’accélération, le noyau ou la console. L’affinité de ce panneau s’applique uniquement à QEMU sous Linux.
+- **Disques et périphériques VirtIO** permet de choisir une image externe ou une copie temporaire d’un disque de la VM, une ISO, le GPU et le réseau. Prévoir l’espace nécessaire à la copie complète du disque. Le passthrough PCI nécessite KVM et un périphérique dédié.
+- **Vérifier la commande** affiche les arguments sans lancer QEMU ni exporter le disque. Ce contrôle ne teste ni la présence de l’émulateur ni la compatibilité matérielle. **Démarrer QEMU** ouvre la session. Les modifications de disque sont temporaires. Privilégier un arrêt normal dans le système invité.
 
 ## Démarrer
 
@@ -76,3 +87,6 @@ src/VBox/Installer/linux/package-headless-preview.sh dist
 ```
 
 Pour valider manuellement une nouvelle plateforme, démarrer une VM jetable avec une image connue, vérifier les identifiants PCI et CPUID depuis l'invité, tester la sortie COM1, puis revenir aux valeurs par défaut. Vérifier séparément le démarrage BIOS et EFI et l'absence de modification du disque après une session QEMU temporaire.
+
+
+Pour produire l’archive graphique, activer Qt 6 à la configuration, compiler également les cibles `VirtualBox`, `VirtualBoxVM`, `UICommon`, `VBoxKeyboard` et `VirtualBox-inst-nls`, puis lancer `src/VBox/Installer/linux/package-headless-preview.sh dist --gui`. Avec Qt 6.12, certains fichiers du gestionnaire nécessitent des inclusions explicites supplémentaires à la compilation.

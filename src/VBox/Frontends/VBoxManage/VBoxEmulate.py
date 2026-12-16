@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -234,5 +235,12 @@ def main():
         p.error(str(exc))
 
 
+def stop_session(_signum, _frame):
+    """Unwind subprocess.run/call so the child exits before temporary storage is removed."""
+    raise SystemExit(143)
+
+
 if __name__ == '__main__':
+    if os.name == 'posix':
+        signal.signal(signal.SIGTERM, stop_session)
     sys.exit(main())
