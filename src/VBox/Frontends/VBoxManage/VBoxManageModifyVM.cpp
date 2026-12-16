@@ -72,6 +72,7 @@ enum
     MODIFYVM_SERIAL_CONSOLE,
     MODIFYVM_X86_CPU_BRAND,
     MODIFYVM_GPU_NAME,
+    MODIFYVM_VENDOR_MODE,
     MODIFYVM_EFI_ROM,
     MODIFYVM_BIOS_ROM,
     MODIFYVM_LEAN,
@@ -307,6 +308,7 @@ static const RTGETOPTDEF g_aModifyVMOptions[] =
     OPT1("--firmware",                                                  MODIFYVM_FIRMWARE,                  RTGETOPT_REQ_STRING),
     OPT1("--serial-console",                                            MODIFYVM_SERIAL_CONSOLE,            RTGETOPT_REQ_STRING),
     OPT1("--x86-cpu-brand",                                             MODIFYVM_X86_CPU_BRAND,             RTGETOPT_REQ_STRING),
+    OPT1("--x86-vendor-mode",                                       MODIFYVM_VENDOR_MODE,           RTGETOPT_REQ_STRING),
     OPT1("--gpu-name",                                                MODIFYVM_GPU_NAME,                RTGETOPT_REQ_STRING),
     OPT1("--efi-rom",                                                   MODIFYVM_EFI_ROM,                   RTGETOPT_REQ_STRING),
     OPT1("--bios-rom",                                                  MODIFYVM_BIOS_ROM,                  RTGETOPT_REQ_STRING),
@@ -1091,6 +1093,18 @@ RTEXITCODE handleModifyVM(HandlerArg *a)
                     }
                 }
                 hrc = setExtraData(sessionMachine, c == MODIFYVM_BIOS_ROM ? "VBoxInternal2/BiosRom" : "VBoxInternal2/EfiRom", szPath);
+                break;
+            }
+
+            case MODIFYVM_VENDOR_MODE:
+            {
+                const char *psz = ValueUnion.psz;
+                if (strcmp(psz, "dynamic") && strcmp(psz, "original") && strcmp(psz, "auto"))
+                {
+                    hrc = errorArgumentHr(ModifyVM::tr("Expected auto, dynamic or original for the CPU vendor mode"));
+                    break;
+                }
+                hrc = setExtraData(sessionMachine, "VBoxInternal/CPUM/BrandVendorMode", !strcmp(psz, "auto") ? "" : psz);
                 break;
             }
 

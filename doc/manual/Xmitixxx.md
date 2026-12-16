@@ -2,11 +2,19 @@
 
 Cette préversion de VirtualBox OSE 7.2.97 comprend le gestionnaire Qt, VBoxManage, VBoxHeadless et le lanceur QEMU. Utiliser un compte ordinaire et des machines de test. L’archive alpha.1 reste limitée à la ligne de commande. Les Additions invité et les pilotes noyau ne sont pas inclus.
 
-## Profils CPU et GPU (alpha.7)
+## Profils CPU et GPU (alpha.8)
 
 Sélectionner une VM éteinte, ouvrir **Configuration → Matériel et émulation → CPU et GPU**, choisir un profil ou taper un nom, puis cliquer sur **Enregistrer dans la VM**. Vider le champ pour rétablir la valeur d’origine. QEMU reste accessible séparément dans la configuration.
 
-Sur x86, le nom CPU occupe les 48 octets ASCII de la marque CPUID. Le fabricant, les instructions et l’architecture restent ceux de la VM. Même un nom de processeur ARM ou PowerPC conserve ce comportement. Un démarrage à froid applique cette correction aux anciens profils.
+Sur x86, **Profils CPU** propose deux catégories. **Standard** regroupe les profils x86 Intel et AMD courants. **Avancé** regroupe les fabricants moins courants et les modèles atypiques, dont IBM Espresso (Nintendo Wii U), ARM et Itanium. Ce classement est une précaution de compatibilité. Aucun profil ne change l’architecture ou les instructions disponibles.
+
+Le réglage **Vendor ID** propose trois modes.
+
+- **Automatique** suit le fabricant des profils standard. Pour un ancien profil avancé, il conserve le fabricant de base. Choisir un profil avancé dans la liste depuis ce mode propose le mode dynamique avec confirmation à l’enregistrement.
+- **Dynamique** applique le fabricant associé au profil. Les identifiants des CPU non x86 sont des libellés synthétiques. Certains systèmes ne démarrent pas avec ces identifiants. Le profil Wii U avec le fabricant IBM a provoqué un kernel panic sous Debian 13 Live.
+- **D’origine** conserve le fabricant de base et modifie uniquement le nom. En cas de blocage, éteindre la VM, choisir ce mode, enregistrer et redémarrer à froid.
+
+Les noms inconnus et les feuilles CPUID de fabricant déjà configurées manuellement gardent leur comportement d’origine. La chaîne de marque est limitée à 48 caractères ASCII. Le mode est propre à chaque VM.
 
 Le nom GPU est une étiquette SMBIOS de type 41 sur les VM x86 avec BIOS ou EFI. Les pilotes conservent leurs identifiants PCI et peuvent toujours indiquer le modèle virtuel. Sous Linux, consulter `sudo dmidecode -t 41` ou le fichier `label` du périphérique PCI lorsqu’il est exposé. Les anciens codes graphiques sont ignorés par le moteur. Rouvrir les réglages et enregistrer pour convertir un ancien code connu en nom.
 
@@ -48,6 +56,7 @@ Appliquer les options avec `./vbox modifyvm Essai` lorsque la VM est éteinte.
 | --- | --- |
 | `--firmware bios --bios-rom /chemin/bios.bin` | BIOS système x86 personnalisé |
 | `--firmware efi64 --efi-rom /chemin/efi.fd` | Firmware EFI compatible avec le format VirtualBox, selon l'architecture |
+| `--x86-vendor-mode auto` | Choix du fabricant sur x86. Valeurs possibles `auto`, `dynamic` et `original` |
 | `--x86-cpu-brand "CPU de test"` | Remplace les 48 octets de marque CPUID sur x86 sans modifier les instructions disponibles |
 | `--gpu-name "GPU de test"` | Ajoute une étiquette SMBIOS de 192 octets UTF-8 maximum sans changer les identifiants PCI |
 | `--serial-console "$PWD/machines/com1.sock"` | Active COM1 sur un socket serveur. Configurer la console série dans l'invité et protéger le répertoire |

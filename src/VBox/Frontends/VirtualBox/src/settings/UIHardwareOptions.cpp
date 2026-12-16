@@ -38,6 +38,8 @@
 #include <QSpinBox>
 #include <QTextCursor>
 #include <QTabWidget>
+#include <QTabBar>
+#include <VBox/vmm/cpumbrand.h>
 #include <QVBoxLayout>
 
 namespace
@@ -123,18 +125,44 @@ static QStringList readModels(const QString &strFile)
     return models;
 }
 
+/** Use the same manufacturer classification as the virtual CPU. */
+static QString vendorFor(const QString &name, bool &fAdvanced)
+{
+    const char *psz = CPUMBrandVendor(name.toLatin1().constData(), &fAdvanced);
+    return psz ? QString::fromLatin1(psz).trimmed() : QString();
+}
+
 /** Filter names without changing the editable field until accepted. */
-static void chooseModel(QLineEdit *pEdit, const QString &strTitle, const QStringList &models, bool fGpu)
+static bool chooseModel(QLineEdit *pEdit, const QString &strTitle, const QStringList &models, bool fGpu, bool fProfiles = false)
 {
     if (models.isEmpty())
     {
         QMessageBox::warning(pEdit, strTitle, QObject::tr("Catalogue indisponible. Vous pouvez saisir une valeur manuellement."));
-        return;
+        return false;
     }
     QDialog dialog(pEdit->window());
     dialog.setWindowTitle(strTitle);
     dialog.resize(690, 480);
     QVBoxLayout layout(&dialog);
+    QTabBar categories;
+    QLabel warning(QObject::tr("Avancé — Un Vendor ID inhabituel peut provoquer un kernel panic. "
+                               "Choisissez « D’origine » pour garder uniquement le nom du CPU."));
+    warning.setWordWrap(true);
+    QStringList standard, advanced;
+    if (fProfiles)
+    {
+        categories.addTab(QObject::tr("Standard"));
+        categories.addTab(QObject::tr("Avancé"));
+        layout.addWidget(&categories);
+        layout.addWidget(&warning);
+        for (const QString &model : models)
+        {
+            bool fAdvanced;
+            vendorFor(model, fAdvanced);
+            (fAdvanced ? advanced : standard) << model;
+        }
+        categories.setCurrentIndex(advanced.contains(pEdit->text()) ? 1 : 0);
+    }
     QLineEdit search;
     search.setClearButtonEnabled(true);
     search.setPlaceholderText(fGpu ? QObject::tr("Rechercher un GPU…")
@@ -159,7 +187,7 @@ static void chooseModel(QLineEdit *pEdit, const QString &strTitle, const QString
     auto refresh = [&]()
     {
         filter.setFilterFixedString(search.text().trimmed());
-        count.setText(QObject::tr("%1 résultat(s) sur %2").arg(filter.rowCount()).arg(models.size()));
+        count.setText(QObject::tr("%1 résultat(s) sur %2").arg(filter.rowCount()).arg(source.rowCount()));
         list.setCurrentIndex(filter.index(0, 0));
         pOk->setEnabled(filter.rowCount() > 0);
     };
@@ -167,13 +195,26 @@ static void chooseModel(QLineEdit *pEdit, const QString &strTitle, const QString
     QObject::connect(&buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
     QObject::connect(&buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     QObject::connect(&list, &QListView::activated, &dialog, &QDialog::accept);
+    if (fProfiles)
+    {
+        auto switchCategory = [&](int iTab)
+        {
+            warning.setVisible(iTab == 1);
+            source.setStringList(iTab == 1 ? advanced : standard);
+            refresh();
+        };
+        QObject::connect(&categories, &QTabBar::currentChanged, &dialog, switchCategory);
+        switchCategory(categories.currentIndex());
+    }
     refresh();
     search.setFocus();
     if (dialog.exec() == QDialog::Accepted && list.currentIndex().isValid())
     {
         const QString strModel = list.currentIndex().data().toString();
         pEdit->setText(strModel);
+        return true;
     }
+    return false;
 }
 
 static QLineEdit *addModelField(QFormLayout *pForm, const QString &strName, const QString &strHint,
@@ -340,7 +381,7 @@ private:
         m_pEfi->setText(m_machine.GetExtraData("VBoxInternal2/EfiRom"));
 
         QFormLayout *pCpu = addPage(m_pTabs, tr("CPU et GPU"),
-            tr("Ces profils changent uniquement les noms. Le fabricant du CPU, l’architecture et les identifiants PCI restent inchangés. "
+            tr("Le Vendor ID suit le profil CPU en mode dynamique. L’architecture, les instructions et les identifiants PCI restent inchangés. "
                "Le nom du GPU est transmis par SMBIOS. Effacez un champ pour restaurer sa valeur d’origine."));
         if (fX86)
         {
@@ -349,10 +390,42 @@ private:
                                      tr("Profils CPU…"), pChooseCpu);
             connect(pChooseCpu, &QPushButton::clicked, this, [this]()
             {
-                chooseModel(m_pBrand, tr("Profils CPU — nom présenté à l’invité"), readModels("cpu-models.txt"), false);
+                if (chooseModel(m_pBrand, tr("Profils CPU"), readModels("cpu-models.txt"), false, true)
+                    && m_pVendorMode->currentIndex() == 0)
+                {
+                    bool fAdvanced;
+                    vendorFor(m_pBrand->text(), fAdvanced);
+                    if (fAdvanced)
+                        m_pVendorMode->setCurrentIndex(1);
+                }
             });
             m_pBrand->setMaxLength(48);
             m_pBrand->setText(readBrand(m_machine.GetPlatform().GetX86()));
+            m_pVendorMode = addChoice(pCpu, tr("Vendor ID"), {});
+            m_pVendorMode->addItem(tr("Automatique (dynamique pour les profils standard)"), "auto");
+            m_pVendorMode->addItem(tr("Dynamique"), "dynamic");
+            m_pVendorMode->addItem(tr("D’origine (nom uniquement)"), "original");
+            const QString mode = m_machine.GetExtraData("VBoxInternal/CPUM/BrandVendorMode");
+            m_pVendorMode->setCurrentIndex(qMax(0, m_pVendorMode->findData(mode)));
+            QLabel *pVendor = new QLabel;
+            pVendor->setWordWrap(true);
+            pCpu->addRow(QString(), pVendor);
+            auto updateVendor = [this, pVendor]()
+            {
+                bool fAdvanced;
+                const QString vendor = vendorFor(m_pBrand->text(), fAdvanced);
+                const int mode = m_pVendorMode->currentIndex();
+                if (vendor.isEmpty() || mode == 2 || (mode == 0 && fAdvanced))
+                    pVendor->setText(mode == 0 && fAdvanced && !vendor.isEmpty()
+                        ? tr("Avancé · Fabricant d’origine conservé. Sélectionnez Dynamique pour utiliser %1.").arg(vendor)
+                        : tr("Fabricant d’origine conservé."));
+                else
+                    pVendor->setText(fAdvanced ? tr("Avancé · %1 · Risque de kernel panic.").arg(vendor)
+                                               : tr("Standard · %1").arg(vendor));
+            };
+            connect(m_pBrand, &QLineEdit::textChanged, this, updateVendor);
+            connect(m_pVendorMode, &QComboBox::currentIndexChanged, this, updateVendor);
+            updateVendor();
         }
         QPushButton *pChooseGpu;
         m_pGpu = addModelField(pCpu, tr("Nom de la carte graphique"), tr("Nom par défaut"), tr("Profils GPU…"), pChooseGpu);
@@ -420,7 +493,8 @@ private:
         return {m_pFirmware->currentData().toString(), m_pBios ? m_pBios->text() : QString(), m_pEfi->text(),
                 m_pBrand ? m_pBrand->text() : QString(), m_pGpu->text(), QString::number(m_pCpus->value()),
                 QString::number(m_pRam->value()), QString::number(m_pVram->value()), m_p3d->isChecked() ? "on" : "off",
-                m_pSerialMode->currentIndex() == 1 ? m_pSocket->text() : m_pSerialMode->currentIndex() == 2 ? "off" : m_strSerial};
+                m_pSerialMode->currentIndex() == 1 ? m_pSocket->text() : m_pSerialMode->currentIndex() == 2 ? "off" : m_strSerial,
+                m_pVendorMode ? m_pVendorMode->currentData().toString() : QString()};
     }
 
     void saveMachine()
@@ -434,7 +508,7 @@ private:
             return;
         }
         const QStringList flags = {"--firmware", "--bios-rom", "--efi-rom", "--x86-cpu-brand", "--gpu-name",
-                                   "--cpus", "--memory", "--vram", "--accelerate-3d", "--serial-console"};
+                                   "--cpus", "--memory", "--vram", "--accelerate-3d", "--serial-console", "--x86-vendor-mode"};
         QStringList args = {"modifyvm", m_strId};
         for (int i = 0; i < values.size(); ++i)
         {
@@ -448,6 +522,16 @@ private:
             if (i == 4 && str.toUtf8().size() > 192)
                 return warn(tr("Le nom du GPU est limité à 192 octets UTF-8."));
             args << flags[i] << (str.isEmpty() ? QString("default") : str);
+        }
+        if (values[10] == "dynamic" && (values[3] != m_initial[3] || values[10] != m_initial[10]))
+        {
+            bool fAdvanced;
+            const QString vendor = vendorFor(values[3], fAdvanced);
+            if (fAdvanced && !vendor.isEmpty() && QMessageBox::warning(this, tr("Profil CPU avancé"),
+                tr("Utiliser le Vendor ID %1 peut empêcher le démarrage (kernel panic). "
+                   "Pour revenir en arrière, éteignez la VM et sélectionnez « D’origine ». Continuer ?").arg(vendor),
+                QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+                return;
         }
         run("VBoxManage", args, true, false);
     }
@@ -682,6 +766,7 @@ private:
     QTabWidget *m_pTabs;
     QPlainTextEdit *m_pOutput;
     QPushButton *m_pPreview, *m_pClose, *m_pApply, *m_pRun;
+    QComboBox *m_pVendorMode = 0;
     QComboBox *m_pFirmware, *m_pSerialMode, *m_pArch, *m_pAccel, *m_pMedium, *m_pFormat, *m_pDisplay;
     QSpinBox *m_pCpus, *m_pRam, *m_pVram;
     QCheckBox *m_p3d, *m_pLean, *m_pSerial, *m_pHeadless, *m_pNet;

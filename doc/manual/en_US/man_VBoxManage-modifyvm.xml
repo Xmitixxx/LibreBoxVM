@@ -257,6 +257,7 @@
       <arg>--bios-rom=<replaceable>file | default</replaceable></arg>
       <arg>--efi-rom=<replaceable>file | default</replaceable></arg>
       <arg>--gpu-name=<replaceable>text | default</replaceable></arg>
+      <arg>--x86-vendor-mode=<replaceable>auto | dynamic | original</replaceable></arg>
       <arg>--x86-cpu-brand=<replaceable>text | default</replaceable></arg>
       <arg>--serial-console=<replaceable>path | off</replaceable></arg>
       <arg>--lean</arg>
@@ -1367,8 +1368,12 @@ it unless this changes. -->
           <listitem><para>Set a display label in SMBIOS type 41 on x86. Use up to 192 UTF-8 bytes or default to clear it. PCI IDs and driver selection stay unchanged. Guest tools may display the driver name instead.</para></listitem>
         </varlistentry>
         <varlistentry>
+          <term><option>--x86-vendor-mode=<replaceable>auto | dynamic | original</replaceable></option></term>
+          <listitem><para>Use auto to match the vendor for standard CPU names only, dynamic to include advanced profiles, or original to preserve the base vendor. Advanced profiles can cause a guest kernel panic. Power off the VM and select original to recover. Explicit CPUID vendor overrides take precedence.</para></listitem>
+        </varlistentry>
+        <varlistentry>
           <term><option>--x86-cpu-brand=<replaceable>text | default</replaceable></option></term>
-          <listitem><para>Override the x86 CPU brand string with up to 48 printable ASCII characters. This replaces CPUID leaves 80000002h through 80000004h. The default setting removes the brand overrides. The vendor ID, architecture and CPU features stay unchanged.</para></listitem>
+          <listitem><para>Override the x86 CPU brand string with up to 48 printable ASCII characters. This replaces CPUID leaves 80000002h through 80000004h. The default setting removes the brand overrides. The vendor ID follows the selected vendor mode. Architecture and instruction support stay unchanged.</para></listitem>
         </varlistentry>
         <varlistentry>
           <term><option>--serial-console=<replaceable>path | off</replaceable></option></term>

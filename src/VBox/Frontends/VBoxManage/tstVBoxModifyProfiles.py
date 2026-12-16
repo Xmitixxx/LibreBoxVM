@@ -30,7 +30,7 @@ class ModifyTests(unittest.TestCase):
             rom.write_bytes(b'configuration test only')
             brand = 'IBM Espresso (Nintendo Wii U)'
             self.manage(*modify, '--lean', '--memory', '640', '--bios-rom', str(rom), '--efi-rom', str(rom),
-                        '--gpu-name', 'GeForce RTX 5090', '--x86-cpu-brand', brand, '--serial-console', str(root / 'com1'))
+                        '--gpu-name', 'GeForce RTX 5090', '--x86-vendor-mode', 'dynamic', '--x86-cpu-brand', brand, '--serial-console', str(root / 'com1'))
             info = self.manage('showvminfo', 'ProfileTest', '--machinereadable')
             for setting in ['memory=640', 'cpus=1', 'vram=16', 'uart1="0x03f8,4"', 'uartmode1="server,']:
                 self.assertIn(setting, info)
@@ -38,6 +38,12 @@ class ModifyTests(unittest.TestCase):
             extra = {e.attrib['name']: e.attrib['value'] for e in tree.findall('.//{*}ExtraDataItem')}
             self.assertEqual(extra['VBoxInternal2/GpuName'], 'GeForce RTX 5090')
             self.assertNotIn('VBoxInternal2/GpuPciId', extra)
+            self.assertEqual(extra['VBoxInternal/CPUM/BrandVendorMode'], 'dynamic')
+            self.manage(*modify, '--x86-vendor-mode', 'invalid', valid=False)
+            self.manage(*modify, '--x86-vendor-mode', 'original')
+            self.assertIn('BrandVendorMode" value="original"', config.read_text())
+            self.manage(*modify, '--x86-vendor-mode', 'auto')
+            self.assertNotIn('BrandVendorMode', config.read_text())
             for key in ('EfiRom', 'BiosRom'):
                 self.assertEqual(extra['VBoxInternal2/' + key], str(rom))
             leaves = tree.findall('.//{*}CpuIdLeaf')

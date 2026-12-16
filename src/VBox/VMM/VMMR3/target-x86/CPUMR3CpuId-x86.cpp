@@ -30,6 +30,7 @@
 *   Header Files                                                                                                                 *
 *********************************************************************************************************************************/
 #define LOG_GROUP LOG_GROUP_CPUM
+#include <VBox/vmm/cpumbrand.h>
 #include <VBox/vmm/cpum.h>
 #include <VBox/vmm/dbgf.h>
 #include <VBox/vmm/hm.h>
@@ -3469,6 +3470,57 @@ static int cpumR3InitMtrrCap(PVM pVM, bool fMtrrVarCountIsVirt)
 
 
 /**
+ * Match the guest-visible vendor to a complete, explicitly supplied brand.
+ * Run after feature and MSR selection: changing the display identity must not
+ * enable unsupported instructions. Preserve explicit vendor overrides and
+ * the maximum leaf numbers in EAX.
+ */
+static void cpumR3ApplyBrandVendor(PCPUM pCpum, PCFGMNODE pCpumCfg)
+{
+    PCFGMNODE pOverrides = CFGMR3GetChild(pCpumCfg, "HostCPUID");
+    if (   !pOverrides
+        || !CFGMR3GetChild(pOverrides, "80000002")
+        || !CFGMR3GetChild(pOverrides, "80000003")
+        || !CFGMR3GetChild(pOverrides, "80000004")
+        || CFGMR3GetChild(pOverrides, "0")
+        || CFGMR3GetChild(pOverrides, "00000000")
+        || CFGMR3GetChild(pOverrides, "80000000"))
+        return;
+
+    char szBrand[49] = { 0 };
+    for (unsigned i = 0; i < 3; i++)
+    {
+        PCCPUMCPUIDLEAF pBrand = cpumR3CpuIdGetExactLeaf(pCpum, UINT32_C(0x80000002) + i, 0);
+        if (!pBrand)
+            return;
+        uint32_t const auRegs[] = { pBrand->uEax, pBrand->uEbx, pBrand->uEcx, pBrand->uEdx };
+        memcpy(&szBrand[i * 16], auRegs, sizeof(auRegs));
+    }
+
+    /* Existing advanced profiles keep their original vendor until opted in. */
+    char szMode[16];
+    if (RT_FAILURE(CFGMR3QueryStringDef(pCpumCfg, "BrandVendorMode", szMode, sizeof(szMode), "auto")))
+        return;
+    bool fAdvanced;
+    const char *pszVendor = CPUMBrandVendor(szBrand, &fAdvanced);
+    if (!pszVendor || (strcmp(szMode, "dynamic") && (fAdvanced || strcmp(szMode, "auto"))))
+        return;
+
+    for (unsigned i = 0; i < 2; i++)
+    {
+        PCPUMCPUIDLEAF pLeaf = cpumR3CpuIdGetExactLeaf(pCpum, i ? UINT32_C(0x80000000) : 0, 0);
+        if (pLeaf)
+        {
+            /* The vendor order is EBX, EDX, ECX. Leave EAX untouched. */
+            memcpy(&pLeaf->uEbx, pszVendor, 4);
+            memcpy(&pLeaf->uEdx, pszVendor + 4, 4);
+            memcpy(&pLeaf->uEcx, pszVendor + 8, 4);
+        }
+    }
+}
+
+
+/**
  * Initializes the emulated CPU's CPUID & MSR information.
  *
  * @returns VBox status code.
@@ -3802,6 +3854,7 @@ int cpumR3InitCpuIdAndMsrs(PVM pVM, PCSUPHWVIRTMSRS pHostMsrs)
 #endif
                 }
 
+                cpumR3ApplyBrandVendor(pCpum, pCpumCfg);
                 return VINF_SUCCESS;
             }
 
