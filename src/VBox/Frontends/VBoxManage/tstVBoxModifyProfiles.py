@@ -18,6 +18,47 @@ class ModifyTests(unittest.TestCase):
         self.assertEqual(result.returncode == 0, valid, result.stderr)
         return result.stdout
 
+    @unittest.skipUnless(os.environ.get('VBOX_TEST_PROFILE_BOOT') == '1', 'requires a working x86 VM backend')
+    def test_windows_profile_boot(self):
+        """Check effective settings in the startup log without installing an OS."""
+        with tempfile.TemporaryDirectory(prefix='vbox-profile-boot-') as name:
+            root = Path(name)
+            self.env = dict(os.environ, VBOX_USER_HOME=name, VBOX_IPC_SOCKETID=root.name)
+            vm = 'ProfileBoot'
+            self.manage('createvm', '--name', vm, '--basefolder', name, '--register')
+            for os_id, controller, cpu, gpu, mode, fallback in [
+                    ('Windows10_64', 'vmsvga', True, True, 'dynamic', True),
+                    ('Windows11_64', 'vboxsvga', True, True, 'auto', False),
+                    ('Windows2022_64', 'vmsvga', False, True, 'auto', True),
+                    ('Windows10', 'vmsvga', True, False, 'auto', True),
+                    ('Windows10_64', 'vmsvga', False, False, 'auto', False),
+                    ('Debian13_64', 'vmsvga', True, True, 'dynamic', False)]:
+                with self.subTest(os_id=os_id, cpu=cpu, gpu=gpu):
+                    brand = 'IBM Espresso (Nintendo Wii U)'
+                    self.manage('modifyvm', vm, '--ostype', os_id, '--memory', '512', '--nic1', 'none',
+                                '--paravirt-provider', 'default', '--graphicscontroller', controller, '--vram', '128', '--accelerate-3d', 'on',
+                                '--x86-vendor-mode', mode, '--x86-cpu-brand', brand if cpu else 'default',
+                                '--gpu-name', 'Matrox G200' if gpu else 'default')
+                    self.manage('startvm', vm, '--type', 'headless')
+                    try:
+                        log = (root / vm / 'Logs' / 'VBox.log').read_text(errors='replace')
+                        if cpu:
+                            self.assertIn(brand, log)
+                            vendor = 'original' if os_id.startswith('Windows') else mode
+                            self.assertRegex(log, r'BrandVendorMode\s+<string>\s+= "' + vendor + '"')
+                        self.assertEqual('DmiGpuName' in log, gpu)
+                        if 'NEM: KVM_CAP' in ' '.join(log.split()) and os_id.startswith('Windows'):
+                            self.assertIn("GIM: Using provider 'None'", log)
+                            self.assertIn("HyperV is unavailable on KVM", log)
+                        self.assertEqual('Windows hardware profile:' in log, fallback)
+                        self.assertRegex(log, r'3DEnabled\s+<integer>\s+= 0x0+' + ('0 ' if fallback else '1 '))
+                    finally:
+                        self.manage('controlvm', vm, 'poweroff')
+                    self.assertIn('accelerate3d="on"', self.manage('showvminfo', vm, '--machinereadable'))
+                    if mode == 'dynamic':
+                        self.assertIn('BrandVendorMode" value="dynamic"', (root / vm / (vm + '.vbox')).read_text())
+            self.manage('unregistervm', vm)
+
     def test_roundtrip(self):
         with tempfile.TemporaryDirectory(prefix='vbox-profiles-') as name:
             root = Path(name)

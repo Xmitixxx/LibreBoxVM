@@ -21,6 +21,16 @@ Use **QEMU session** to preview the command and start a separate session. Option
 
 The added menus, tooltips, and warnings follow the language selected under **File → Preferences → Language**. They are available in 39 languages, including English.
 
+### Windows guest compatibility
+
+Select the correct Windows version in the VM settings before starting the VM. LibreBoxVM uses the configured guest family, so mounting a Windows ISO on a VM configured for Linux does not activate these safeguards.
+
+- On x86 and x64 Windows guests, a custom CPU name keeps the original CPUID vendor, even if you saved Automatic or Dynamic mode. For example, an IBM Espresso label on an AMD CPU can still show `AuthenticAMD`. Explicit low-level CPUID overrides are separate.
+- With a CPU or GPU label and the VMSVGA controller, Windows starts with 3D acceleration disabled for that session. VBoxSVGA keeps its configured acceleration setting. The GPU label does not change PCI IDs or install a driver.
+- On Linux hosts using the KVM backend, Hyper-V paravirtualization is unavailable. When a Windows guest requests Hyper-V (including through Default), LibreBoxVM falls back to None to avoid Windows timing calibration failures seen with Minimal. This applies with or without a hardware label. Explicit Minimal and KVM settings are unchanged.
+- Before upgrading, shut down Windows fully. If a VM is saved, resume it with the previous build and shut it down first. Saved states using the old paravirtualization provider may fail to resume.
+- These safeguards apply at cold boot from the GUI or VBoxManage. They preserve saved settings, CPU count, memory and disk contents. They cannot repair a damaged Windows installation.
+
 ## Try the preview
 
 1. Download `virtualbox-gui-linux-amd64.tar.gz` from the [GitHub releases page](https://github.com/Xmitixxx/LibreBoxVM/releases).

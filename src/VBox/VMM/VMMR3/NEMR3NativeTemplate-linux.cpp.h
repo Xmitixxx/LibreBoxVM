@@ -910,7 +910,7 @@ static DECLCALLBACK(VBOXSTRICTRC) nemR3LnxFixThreadPoke(PVM pVM, PVMCPU pVCpu, v
 static int nemR3LnxDisableGimHyperV(PVM pVM)
 {
     /*
-     * Check the GIM config and rewrite it to Minimal if HyperV is currently configured.
+     * Check the GIM config and select a supported fallback for HyperV.
      */
     PCFGMNODE pCfg = CFGMR3GetChild(CFGMR3GetRoot(pVM), "/GIM");
     if (pCfg)
@@ -920,10 +920,24 @@ static int nemR3LnxDisableGimHyperV(PVM pVM)
         AssertLogRelMsgReturn(RT_SUCCESS(rc) || rc == VERR_CFGM_VALUE_NOT_FOUND, ("%Rrc\n", rc), rc);
         if (RT_SUCCESS(rc) && !strcmp(szProvider, "HyperV"))
         {
-            LogRel(("NEM: Adjusting GIM configuration from HyperV to Minimal mode.  HyperV is currently not supported for GIM on NEM!\n"));
-            LogRel(("NEM: Disable KVM if you need the HyperV GIM provider for your guests!\n"));
+            const char *pszFallback = "Minimal";
+#ifdef VBOX_VMM_TARGET_X86
+            /* Windows can fail to calibrate the TSC with the Minimal provider
+               on KVM. Use native guest timekeeping on this backend only. */
+            PCFGMNODE pNem = CFGMR3GetChild(CFGMR3GetRoot(pVM), "/NEM");
+            bool fDisableMinimal = false;
+            if (pNem)
+            {
+                rc = CFGMR3QueryBoolDef(pNem, "DisableMinimalFallback", &fDisableMinimal, false);
+                AssertLogRelRCReturn(rc, rc);
+                if (fDisableMinimal)
+                    pszFallback = "None";
+            }
+#endif
+            LogRel(("NEM: HyperV is unavailable on KVM. Using GIM provider '%s'.\n", pszFallback));
             rc = CFGMR3RemoveValue(pCfg, "Provider");
-            rc = CFGMR3InsertString(pCfg, "Provider", "Minimal");
+            AssertLogRelRCReturn(rc, rc);
+            rc = CFGMR3InsertString(pCfg, "Provider", pszFallback);
             AssertLogRelRCReturn(rc, rc);
         }
     }
@@ -992,7 +1006,8 @@ DECLHIDDEN(int) nemR3NativeInit(PVM pVM, bool fFallback, bool fForced)
                      */
                     VM_SET_MAIN_EXECUTION_ENGINE(pVM, VM_EXEC_ENGINE_NATIVE_API);
                     Log(("NEM: Marked active!\n"));
-                    nemR3LnxDisableGimHyperV(pVM);
+                    rc = nemR3LnxDisableGimHyperV(pVM);
+                    AssertRCReturn(rc, rc);
                     PGMR3EnableNemMode(pVM);
 
                     /*

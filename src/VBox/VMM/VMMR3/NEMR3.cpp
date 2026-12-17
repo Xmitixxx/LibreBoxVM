@@ -96,6 +96,9 @@ VMMR3_INT_DECL(int) NEMR3InitConfig(PVM pVM)
                                   "Enabled"
                                   "|Allow64BitGuests"
                                   "|LovelyMesaDrvWorkaround"
+#if defined(RT_OS_LINUX) && defined(VBOX_VMM_TARGET_X86)
+                                  "|DisableMinimalFallback"
+#endif
 #ifdef RT_OS_WINDOWS
                                   "|UseRing0Runloop"
 #elif defined(RT_OS_DARWIN)

@@ -591,7 +591,7 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
     virtualBox->GetGuestOSType(osTypeId.raw(), pGuestOSType.asOutParam());
 
     BOOL fOsXGuest = FALSE;
-    /*BOOL fWinGuest = FALSE; unused*/
+    BOOL fWinGuest = FALSE;
     BOOL fOs2Guest = FALSE;
     BOOL fW9xGuest = FALSE;
     BOOL fDosGuest = FALSE;
@@ -600,7 +600,7 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
         Bstr guestTypeFamilyId;
         hrc = pGuestOSType->COMGETTER(FamilyId)(guestTypeFamilyId.asOutParam());            H();
         fOsXGuest = guestTypeFamilyId == Bstr("MacOS");
-        /*fWinGuest = guestTypeFamilyId == Bstr("Windows");*/
+        fWinGuest = guestTypeFamilyId == Bstr("Windows");
         fOs2Guest = osTypeId.startsWith(GUEST_OS_ID_STR_PARTIAL("OS2"));
         fW9xGuest = osTypeId.startsWith(GUEST_OS_ID_STR_PARTIAL("Windows9"));    /* Does not include Windows Me. */
         fDosGuest = osTypeId.equals(GUEST_OS_ID_STR_X86("DOS")) || osTypeId.equals(GUEST_OS_ID_STR_X86("Windows31"));
@@ -613,6 +613,7 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
      * Get root node first.
      * This is the only node in the tree.
      */
+    bool fGpuLabel = false;
     PCFGMNODE pRoot = pVMM->pfnCFGMR3GetRootU(pUVM);
     Assert(pRoot);
 
@@ -971,6 +972,10 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
         PCFGMNODE pNEM;
         InsertConfigNode(pRoot, "NEM", &pNEM);
         InsertConfigInteger(pNEM, "Allow64BitGuests", fIsGuest64Bit);
+#ifdef RT_OS_LINUX
+        if (fWinGuest && enmParavirtProvider == ParavirtProvider_HyperV)
+            InsertConfigInteger(pNEM, "DisableMinimalFallback", 1);
+#endif
 
 #if defined(RT_ARCH_AMD64) || defined(RT_ARCH_X86)
         InsertConfigInteger(pNEM, "IBPBOnVMExit", fIBPBOnVMExit);
@@ -1469,6 +1474,7 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
             if (   strGpuName.isNotEmpty() && strGpuName.length() <= 192
                 && pBusMgr->findPCIAddress("vga", 0, Address))
             {
+                fGpuLabel = true;
                 InsertConfigString(pFwCfg, "DmiGpuName", strGpuName.c_str());
                 InsertConfigInteger(pFwCfg, "DmiGpuBdf", (Address.miBus << 8) | (Address.miDevice << 3) | Address.miFn);
             }
@@ -2055,6 +2061,58 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
      */
     if (RT_SUCCESS(vrc))
         vrc = i_configCfgmOverlay(pRoot, virtualBox, pMachine);
+
+    /* Apply Windows profile compatibility after the overlay so that saved
+       vendor preferences remain available when switching guest OS families. */
+    if (RT_SUCCESS(vrc) && fWinGuest)
+    {
+        PCFGMNODE pCpu = pVMM->pfnCFGMR3GetChild(pRoot, "CPUM");
+        PCFGMNODE pLeaves = pCpu ? pVMM->pfnCFGMR3GetChild(pCpu, "HostCPUID") : NULL;
+        bool const fBrand = pLeaves
+                         && pVMM->pfnCFGMR3GetChild(pLeaves, "80000002")
+                         && pVMM->pfnCFGMR3GetChild(pLeaves, "80000003")
+                         && pVMM->pfnCFGMR3GetChild(pLeaves, "80000004");
+        if (fBrand)
+        {
+            /* Windows selects vendor-specific CPU paths. Keep the brand string
+               without implying a different set of MSRs or CPU features. */
+            if (pVMM->pfnCFGMR3Exists(pCpu, "BrandVendorMode"))
+                vrc = pVMM->pfnCFGMR3RemoveValue(pCpu, "BrandVendorMode");
+            if (RT_SUCCESS(vrc))
+                vrc = pVMM->pfnCFGMR3InsertString(pCpu, "BrandVendorMode", "original");
+            if (RT_SUCCESS(vrc))
+                LogRel(("Windows CPU profile: retaining the original CPUID vendor.\n"));
+        }
+#ifdef VBOX_WITH_VMSVGA
+        /* Keep the PCI identity and driver binding. Only the VMSVGA controller
+           sets VMSVGAPciId, so VBoxSVGA can still use accelerated graphics. */
+        if (RT_SUCCESS(vrc) && (fBrand || fGpuLabel))
+        {
+            PCFGMNODE pVga = pVMM->pfnCFGMR3GetChild(pRoot, "Devices/vga/0/Config");
+            bool fVmSvga = false;
+            bool f3D = false;
+            if (   pVga
+                && RT_SUCCESS(pVMM->pfnCFGMR3QueryBoolDef(pVga, "VMSVGAPciId", &fVmSvga, false))
+                && fVmSvga
+                && RT_SUCCESS(pVMM->pfnCFGMR3QueryBoolDef(pVga, "3DEnabled", &f3D, false))
+                && f3D)
+            {
+                const char * const apszFlags[] = { "3DEnabled", "VMSVGA3dEnabled" };
+                for (unsigned i = 0; i < RT_ELEMENTS(apszFlags) && RT_SUCCESS(vrc); ++i)
+                    if (pVMM->pfnCFGMR3Exists(pVga, apszFlags[i]))
+                    {
+                        vrc = pVMM->pfnCFGMR3RemoveValue(pVga, apszFlags[i]);
+                        if (RT_SUCCESS(vrc))
+                            vrc = pVMM->pfnCFGMR3InsertInteger(pVga, apszFlags[i], 0);
+                    }
+                if (RT_SUCCESS(vrc))
+                    LogRel(("Windows hardware profile: using VMSVGA without 3D acceleration.\n"));
+            }
+        }
+#else
+        RT_NOREF(fGpuLabel);
+#endif
+    }
 
     /*
      * Dump all extradata API settings tweaks, both global and per VM.
