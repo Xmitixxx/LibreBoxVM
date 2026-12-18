@@ -11,6 +11,7 @@
 
 class CMachine;
 class QComboBox;
+class QLabel;
 class QLineEdit;
 class QPushButton;
 class QDialog;
@@ -21,6 +22,7 @@ struct UISystemOverrides
     QString brand, vendorMode, bios, efi;
     KFirmwareType firmware = KFirmwareType_EFI;
     bool x86 = false;
+    bool windows = false;
 
     bool operator==(const UISystemOverrides &other) const;
     void load(CMachine &machine);
@@ -34,16 +36,20 @@ public:
     void setValues(const UISystemOverrides &data);
     UISystemOverrides values() const;
     bool confirmChanges(const UISystemOverrides &old) const;
+    void setWindowsGuest(bool enabled);
     void enableEfi(bool enabled);
     QPushButton *leanButton() const { return m_pLean; }
 
 private:
     void populateFirmware();
+    void updateVendor();
+    QLabel *m_pVendor;
     QLineEdit *m_pBrand, *m_pBios, *m_pEfi;
     QComboBox *m_pVendorMode, *m_pFirmware;
     QPushButton *m_pLean;
     QWidget *m_pIdentity;
     bool m_fX86 = false;
+    bool m_fWindows = false;
 };
 
 /** Shared translation context for the hardware controls on all VM settings pages. */

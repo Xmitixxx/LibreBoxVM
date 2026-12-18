@@ -5,6 +5,9 @@
  */
 #pragma once
 #include <iprt/string.h>
+#if defined(RT_ARCH_AMD64) || defined(RT_ARCH_X86)
+# include <iprt/asm-amd64-x86.h>
+#endif
 
 /** Return a 12-byte CPUID signature or NULL for an unrecognized brand.
  *  Standard profiles use common x86 identities. Other labels require opt-in. */
@@ -67,4 +70,18 @@ static inline const char *CPUMBrandVendor(const char *pszBrand, bool *pfAdvanced
         }
     }
     return NULL;
+}
+
+/** Windows probes vendor-specific MSRs during early boot. A brand label
+ *  cannot supply the other x86 vendor's MSR and instruction semantics. */
+static inline bool CPUMWindowsBrandConflicts(const char *pszVendor)
+{
+#if defined(RT_ARCH_AMD64) || defined(RT_ARCH_X86)
+    return pszVendor
+        && (   (!strcmp(pszVendor, "GenuineIntel") && ASMIsAmdCpu())
+            || (!strcmp(pszVendor, "AuthenticAMD") && ASMIsIntelCpu()));
+#else
+    RT_NOREF(pszVendor);
+    return false;
+#endif
 }

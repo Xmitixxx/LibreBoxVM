@@ -43,6 +43,7 @@
 #include "PlatformImpl.h"
 #include "VMMDev.h"
 #include "Global.h"
+#include <VBox/vmm/cpumbrand.h>
 // generated header
 #include "SchemaDefs.h"
 
@@ -2074,14 +2075,35 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
                          && pVMM->pfnCFGMR3GetChild(pLeaves, "80000004");
         if (fBrand)
         {
-            /* Windows selects vendor-specific CPU paths. Keep the brand string
-               without implying a different set of MSRs or CPU features. */
-            if (pVMM->pfnCFGMR3Exists(pCpu, "BrandVendorMode"))
-                vrc = pVMM->pfnCFGMR3RemoveValue(pCpu, "BrandVendorMode");
-            if (RT_SUCCESS(vrc))
-                vrc = pVMM->pfnCFGMR3InsertString(pCpu, "BrandVendorMode", "original");
-            if (RT_SUCCESS(vrc))
-                LogRel(("Windows CPU profile: retaining the original CPUID vendor.\n"));
+            char szMode[16];
+            vrc = pVMM->pfnCFGMR3QueryStringDef(pCpu, "BrandVendorMode", szMode, sizeof(szMode), "auto");
+            bool fConflict = false;
+            if (RT_SUCCESS(vrc) && !strcmp(szMode, "dynamic"))
+            {
+                /* Read the effective brand after applying the CFGM overlay. */
+                uint32_t auBrand[13] = {};
+                static const char * const s_apszRegs[] = { "eax", "ebx", "ecx", "edx" };
+                for (unsigned i = 0; i < 3 && RT_SUCCESS(vrc); ++i)
+                {
+                    PCFGMNODE pLeaf = pVMM->pfnCFGMR3GetChildF(pLeaves, "%RX32", UINT32_C(0x80000002) + i);
+                    for (unsigned j = 0; j < 4 && RT_SUCCESS(vrc); ++j)
+                        vrc = pVMM->pfnCFGMR3QueryU32Def(pLeaf, s_apszRegs[j], &auBrand[4 * i + j], 0);
+                }
+                bool fAdvanced;
+                const char *pszVendor = CPUMBrandVendor(reinterpret_cast<const char *>(auBrand), &fAdvanced);
+                fConflict = CPUMWindowsBrandConflicts(pszVendor);
+                if (fConflict)
+                    LogRel(("Windows CPU profile: %s conflicts with host MSRs, retaining original vendor.\n", pszVendor));
+            }
+            if (RT_SUCCESS(vrc) && (fConflict || !strcmp(szMode, "auto")))
+            {
+                if (pVMM->pfnCFGMR3Exists(pCpu, "BrandVendorMode"))
+                    vrc = pVMM->pfnCFGMR3RemoveValue(pCpu, "BrandVendorMode");
+                if (RT_SUCCESS(vrc))
+                    vrc = pVMM->pfnCFGMR3InsertString(pCpu, "BrandVendorMode", "original");
+                if (RT_SUCCESS(vrc) && !fConflict)
+                    LogRel(("Windows CPU profile: retaining the original CPUID vendor in automatic mode.\n"));
+            }
         }
 #ifdef VBOX_WITH_VMSVGA
         /* Keep the PCI identity and driver binding. Only the VMSVGA controller

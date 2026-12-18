@@ -39,6 +39,7 @@
 #include "UICommon.h"
 #include "UIExtraDataManager.h"
 #include "UIGlobalSession.h"
+#include "UIGuestOSType.h"
 #include "UIIconPool.h"
 #include "UILocalMachineStuff.h"
 #include "UINotificationMessage.h"
@@ -530,6 +531,9 @@ void UIAdvancedSettingsDialogMachine::recorrelate(UISettingsPage *pSettingsPage)
             /* Make changes on 'general' page influent 'display' page: */
             UIMachineSettingsGeneral *pGeneralPage = qobject_cast<UIMachineSettingsGeneral*>(pSettingsPage);
             UIMachineSettingsDisplay *pDisplayPage = qobject_cast<UIMachineSettingsDisplay*>(m_pSelector->idToPage(MachineSettingsPageType_Display));
+            UIMachineSettingsSystem *pSystemPage = qobject_cast<UIMachineSettingsSystem*>(m_pSelector->idToPage(MachineSettingsPageType_System));
+            if (pGeneralPage && pSystemPage && !pGeneralPage->guestOSTypeId().isEmpty())
+                pSystemPage->setWindowsGuest(gpGlobalSession->guestOSTypeManager().isWindows(pGeneralPage->guestOSTypeId()));
             if (pGeneralPage && pDisplayPage)
                 pDisplayPage->setGuestOSTypeId(pGeneralPage->guestOSTypeId());
             break;

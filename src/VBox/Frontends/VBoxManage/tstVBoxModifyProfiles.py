@@ -4,6 +4,7 @@
 """@page pg_tstvboxprofiles Check a disposable VM using the built VBoxManage in PATH."""
 
 import os
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -44,8 +45,10 @@ class ModifyTests(unittest.TestCase):
                         log = (root / vm / 'Logs' / 'VBox.log').read_text(errors='replace')
                         if cpu:
                             self.assertIn(brand, log)
-                            vendor = 'original' if os_id.startswith('Windows') else mode
+                            vendor = 'original' if mode == 'auto' and os_id.startswith('Windows') else mode
                             self.assertRegex(log, r'BrandVendorMode\s+<string>\s+= "' + vendor + '"')
+                            if mode == 'dynamic':
+                                self.assertRegex(log, r'\bName:\s+IBM\s')
                         self.assertEqual('DmiGpuName' in log, gpu)
                         if 'NEM: KVM_CAP' in ' '.join(log.split()) and os_id.startswith('Windows'):
                             self.assertIn("GIM: Using provider 'None'", log)
@@ -57,6 +60,25 @@ class ModifyTests(unittest.TestCase):
                     self.assertIn('accelerate3d="on"', self.manage('showvminfo', vm, '--machinereadable'))
                     if mode == 'dynamic':
                         self.assertIn('BrandVendorMode" value="dynamic"', (root / vm / (vm + '.vbox')).read_text())
+            # Compare both directions against the vendor exposed without a label.
+            native = None
+            for label in ('default', 'Intel Core i5-12600', 'AMD Ryzen 5 7600X'):
+                self.manage('modifyvm', vm, '--ostype', 'Windows10_64', '--x86-vendor-mode', 'dynamic',
+                            '--x86-cpu-brand', label)
+                self.manage('startvm', vm, '--type', 'headless')
+                try:
+                    log = (root / vm / 'Logs' / 'VBox.log').read_text(errors='replace')
+                    match = re.search(r'\bName:\s+(GenuineIntel|AuthenticAMD)\b', log)
+                    if label == 'default':
+                        if not match:
+                            break
+                        native = match.group(1)
+                    else:
+                        self.assertIn(label, log)
+                        self.assertIsNotNone(match)
+                        self.assertEqual(match.group(1), native)
+                finally:
+                    self.manage('controlvm', vm, 'poweroff')
             self.manage('unregistervm', vm)
 
     def test_roundtrip(self):

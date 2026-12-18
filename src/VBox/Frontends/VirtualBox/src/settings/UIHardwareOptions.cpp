@@ -6,6 +6,8 @@
  */
 #include "UIHardwareOptions.h"
 #include "UITranslationEventListener.h"
+#include "UIGlobalSession.h"
+#include "UIGuestOSType.h"
 #include "CMachine.h"
 #include "CFirmwareSettings.h"
 #include "CMedium.h"
@@ -302,6 +304,7 @@ bool UISystemOverrides::operator==(const UISystemOverrides &other) const
 
 void UISystemOverrides::load(CMachine &machine)
 {
+    windows = gpGlobalSession->guestOSTypeManager().isWindows(machine.GetOSTypeId());
     x86 = machine.GetPlatform().GetArchitecture() == KPlatformArchitecture_x86;
     if (x86)
     {
@@ -372,7 +375,7 @@ UIProcessorOptions::UIProcessorOptions(QWidget *pParent, QWidget *pBoard)
     connect(pChooseCpu, &QPushButton::clicked, this, [this]()
     {
         if (chooseModel(m_pBrand, readModels("cpu-models.txt"), false, true)
-            && m_pVendorMode->currentIndex() == 0)
+            && !m_fWindows && m_pVendorMode->currentIndex() == 0)
         {
             bool fAdvanced;
             vendorFor(m_pBrand->text(), fAdvanced);
@@ -385,31 +388,41 @@ UIProcessorOptions::UIProcessorOptions(QWidget *pParent, QWidget *pBoard)
     addItem(m_pVendorMode, QT_TRANSLATE_NOOP("UIHardwareOptions", "Automatic (dynamic for standard profiles)"), "");
     addItem(m_pVendorMode, QT_TRANSLATE_NOOP("UIHardwareOptions", "Dynamic"), "dynamic");
     addItem(m_pVendorMode, QT_TRANSLATE_NOOP("UIHardwareOptions", "Original (name only)"), "original");
-    QLabel *pVendor = new QLabel;
-    pVendor->setWordWrap(true);
-    pCpu->addRow(QString(), pVendor);
-    auto updateVendor = [this, pVendor]()
-    {
-        bool fAdvanced;
-        const QString vendor = vendorFor(m_pBrand->text(), fAdvanced);
-        const int mode = m_pVendorMode->currentIndex();
-        if (vendor.isEmpty() || mode == 2 || (mode == 0 && fAdvanced))
-            pVendor->setText(mode == 0 && fAdvanced && !vendor.isEmpty()
-                ? UIHardwareOptions::tr("Advanced · Original vendor retained. Select Dynamic to use %1.").arg(vendor)
-                : UIHardwareOptions::tr("Original vendor retained."));
-        else
-            pVendor->setText(fAdvanced ? UIHardwareOptions::tr("Advanced · %1 · Risk of kernel panic.").arg(vendor)
-                                       : UIHardwareOptions::tr("Standard · %1").arg(vendor));
-    };
-    connect(m_pBrand, &QLineEdit::textChanged, this, updateVendor);
-    connect(m_pVendorMode, &QComboBox::currentIndexChanged, this, updateVendor);
-    translateWith(this, updateVendor);
+    m_pVendor = new QLabel;
+    m_pVendor->setWordWrap(true);
+    pCpu->addRow(QString(), m_pVendor);
+    connect(m_pBrand, &QLineEdit::textChanged, this, &UIProcessorOptions::updateVendor);
+    connect(m_pVendorMode, &QComboBox::currentIndexChanged, this, &UIProcessorOptions::updateVendor);
+    translateWith(this, [this]() { updateVendor(); });
     m_pLean = new QPushButton;
     translateWith(m_pLean, [this]()
     {
         m_pLean->setText(UIHardwareOptions::tr("Lightweight profile · 1 CPU, 512 MiB RAM, 16 MiB VRAM, 3D off"));
     });
     pLayout->addWidget(m_pLean, 0, Qt::AlignLeft);
+}
+
+void UIProcessorOptions::setWindowsGuest(bool enabled)
+{
+    m_fWindows = enabled;
+    updateVendor();
+}
+
+void UIProcessorOptions::updateVendor()
+{
+    bool fAdvanced;
+    const QString vendor = vendorFor(m_pBrand->text(), fAdvanced);
+    const int mode = m_pVendorMode->currentIndex();
+    m_pVendorMode->setItemText(0, m_fWindows ? UIHardwareOptions::tr("Automatic")
+                                             : UIHardwareOptions::tr("Automatic (dynamic for standard profiles)"));
+    if (   vendor.isEmpty() || mode == 2 || (mode == 0 && (m_fWindows || fAdvanced))
+        || (m_fWindows && CPUMWindowsBrandConflicts(vendor.toLatin1().constData())))
+        m_pVendor->setText(mode == 0 && fAdvanced && !vendor.isEmpty()
+            ? UIHardwareOptions::tr("Advanced · Original vendor retained. Select Dynamic to use %1.").arg(vendor)
+            : UIHardwareOptions::tr("Original vendor retained."));
+    else
+        m_pVendor->setText((m_fWindows || fAdvanced) ? UIHardwareOptions::tr("Advanced · %1 · Risk of kernel panic.").arg(vendor)
+                                   : UIHardwareOptions::tr("Standard · %1").arg(vendor));
 }
 
 void UIProcessorOptions::populateFirmware()
@@ -430,6 +443,7 @@ void UIProcessorOptions::enableEfi(bool enabled)
 
 void UIProcessorOptions::setValues(const UISystemOverrides &data)
 {
+    setWindowsGuest(data.windows);
     m_fX86 = data.x86;
     m_pIdentity->setVisible(data.x86);
     populateFirmware();
@@ -445,6 +459,7 @@ UISystemOverrides UIProcessorOptions::values() const
 {
     UISystemOverrides data;
     data.x86 = m_fX86;
+    data.windows = m_fWindows;
     data.brand = m_pBrand->text();
     data.vendorMode = m_pVendorMode->currentData().toString();
     data.bios = m_pBios->text();
@@ -476,11 +491,23 @@ bool UIProcessorOptions::confirmChanges(const UISystemOverrides &old) const
     {
         bool fAdvanced;
         const QString vendor = vendorFor(data.brand, fAdvanced);
-        if (fAdvanced && !vendor.isEmpty())
-            return QMessageBox::warning(window(), UIHardwareOptions::tr("Advanced CPU profile"),
+        if (   (m_fWindows || fAdvanced) && !vendor.isEmpty()
+            && !(m_fWindows && CPUMWindowsBrandConflicts(vendor.toLatin1().constData())))
+        {
+            QMessageBox warning(QMessageBox::Warning, UIHardwareOptions::tr("Advanced CPU profile"),
                 UIHardwareOptions::tr("Using vendor ID %1 may prevent the system from booting (kernel panic). "
                                       "To undo this change, power off the VM and select Original. Continue?").arg(vendor),
-                QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+                QMessageBox::NoButton, window());
+            warning.addButton(QMessageBox::No);
+            warning.addButton(QMessageBox::Yes);
+            warning.setDefaultButton(QMessageBox::No);
+            warning.setEscapeButton(QMessageBox::No);
+            QCheckBox *pOptIn = new QCheckBox(UIHardwareOptions::tr("Dynamic") + " (" + vendor + ")");
+            warning.setCheckBox(pOptIn);
+            warning.button(QMessageBox::Yes)->setEnabled(false);
+            connect(pOptIn, &QCheckBox::toggled, warning.button(QMessageBox::Yes), &QWidget::setEnabled);
+            return warning.exec() == QMessageBox::Yes && pOptIn->isChecked();
+        }
     }
     return true;
 }
