@@ -28,6 +28,8 @@
 /* Qt includes: */
 #include <QAbstractButton>
 #include <QDir>
+#include <QCoreApplication>
+#include <QFileInfo>
 #include <QLayout>
 
 /* GUI includes: */
@@ -183,6 +185,21 @@ bool UIWizardNewVM::createVM()
 
     /* Set recommended firmware type: */
     comFirmwareSettings.SetFirmwareType(m_fEFIEnabled ? KFirmwareType_EFI : KFirmwareType_BIOS);
+
+#ifdef RT_OS_LINUX
+    /* Keep existing disks, unattended installs and SMP guests on their original firmware.
+       Only opt in newly created Linux guests with compatible hardware. */
+    const auto &osTypes = gpGlobalSession->guestOSTypeManager();
+    if (   !m_fEFIEnabled && !isUnattendedEnabled()
+        && iVPUCount == 1 && m_enmDiskSource != SelectedDiskSource_Existing
+        && m_iMemorySize >= 2048
+        && osTypes.getPlatformArchitecture(m_guestOSTypeId) == KPlatformArchitecture_x86
+        && osTypes.isLinux(m_guestOSTypeId) && osTypes.is64Bit(m_guestOSTypeId)
+        && comFirmwareSettings.GetIOAPICEnabled()
+        && m_machine.GetPlatform().GetChipsetType() == KChipsetType_PIIX3
+        && QFileInfo::exists(QCoreApplication::applicationDirPath() + "/Libreboot-amd64.rom"))
+        m_machine.SetExtraData("VBoxInternal2/BiosRom", "Libreboot");
+#endif
 
     /* Register the VM prior to attaching hard disks: */
     vbox.RegisterMachine(m_machine);

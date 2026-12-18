@@ -181,6 +181,7 @@
 <?if $(env.VBOX_WITH_DTRACE) = "yes" ?>
         <File Id="file_VBoxDTrace.exe" Name="VBoxDTrace.exe" Source="$(env.PATH_OUT)\bin\VBoxDTrace.exe" />
 <?endif?>
+        <File Id="file_Libreboot_amd64_rom" Name="Libreboot-amd64.rom" Source="$(env.PATH_OUT)\bin\Libreboot-amd64.rom" />
         <!-- VBox DLL files -->
         <File Id="file_VBoxDD.dll" Name="VBoxDD.dll" Source="$(env.PATH_OUT)\bin\VBoxDD.dll" />
         <File Id="file_VBoxDD2.dll" Name="VBoxDD2.dll" Source="$(env.PATH_OUT)\bin\VBoxDD2.dll" />

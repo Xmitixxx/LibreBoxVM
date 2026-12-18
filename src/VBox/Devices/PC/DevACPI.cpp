@@ -382,6 +382,8 @@ typedef struct ACPISTATE
     bool                fShowCpu;
     /** If Real Time Clock ACPI object to be shown */
     bool                fShowRtc;
+    /** Skip planting VBox ACPI tables & 0xE0000 RSDP ROM (Coreboot/Libreboot builds its own). */
+    bool                fNoAcpiTables;
     /** I/O port address of PM device. */
     RTIOPORT            uPmIoPortBase;
     /** I/O port address of SMBus device. */
@@ -1994,11 +1996,11 @@ static DECLCALLBACK(VBOXSTRICTRC) acpiR3PM1aCtlWrite(PPDMDEVINS pDevIns, void *p
 
     Log(("acpiR3PM1aCtlWrite: %#x (%#x)\n", u32, u32 & ~(RSR_CNT | IGN_CNT) & 0xffff));
     u32 &= 0xffff;
-    pThis->pm1a_ctl = u32 & ~(RSR_CNT | IGN_CNT);
+    pThis->pm1a_ctl = u32 & ~(RSR_CNT | IGN_CNT | (pThis->fNoAcpiTables ? SLP_EN : 0));
 
     VBOXSTRICTRC rc = VINF_SUCCESS;
     uint32_t const uSleepState = (pThis->pm1a_ctl >> SLP_TYPx_SHIFT) & SLP_TYPx_MASK;
-    if (uSleepState != pThis->uSleepState)
+    if ((!pThis->fNoAcpiTables || (u32 & SLP_EN)) && uSleepState != pThis->uSleepState)
     {
         pThis->uSleepState = uSleepState;
         switch (uSleepState)
@@ -3734,6 +3736,9 @@ static int acpiR3ReadCustomTable(PPDMDEVINS pDevIns, uint8_t **ppu8CustBin, uint
  */
 static int acpiR3PlantTables(PPDMDEVINS pDevIns, PACPISTATE pThis, PACPISTATER3 pThisCC)
 {
+    if (pThis->fNoAcpiTables)
+        return VINF_SUCCESS;
+
     int        rc;
     RTGCPHYS32 GCPhysCur, GCPhysRsdt, GCPhysXsdt, GCPhysFadtAcpi1, GCPhysFadtAcpi2, GCPhysFacs, GCPhysDsdt;
     RTGCPHYS32 GCPhysHpet = 0;
@@ -4388,7 +4393,12 @@ static DECLCALLBACK(int) acpiR3Construct(PPDMDEVINS pDevIns, int iInstance, PCFG
                                   "|TpmMmioAddress"
                                   "|SsdtTpmFilePath"
                                   "|GcmPatchIdOnAcpiEnable"
+                                  "|NoAcpiTables"
                                   , "");
+
+    rc = pHlp->pfnCFGMQueryBoolDef(pCfg, "NoAcpiTables", &pThis->fNoAcpiTables, false);
+    if (RT_FAILURE(rc))
+        return PDMDEV_SET_ERROR(pDevIns, rc, N_("Configuration error: Failed to read \"NoAcpiTables\""));
 
     /* query whether we are supposed to present an IOAPIC */
     rc = pHlp->pfnCFGMQueryU8Def(pCfg, "IOAPIC", &pThis->u8UseIOApic, 1);
@@ -4786,16 +4796,21 @@ static DECLCALLBACK(int) acpiR3Construct(PPDMDEVINS pDevIns, int iInstance, PCFG
     /** @todo Part of this is redone by acpiR3MemSetup, we only need to init the
      *        au8RSDPPage here. However, there should be no harm in doing it
      *        twice, so the lazy bird is taking the quick way out for now. */
-    RTGCPHYS32 GCPhysRsdp = apicR3FindRsdpSpace();
-    if (!GCPhysRsdp)
-        return PDMDEV_SET_ERROR(pDevIns, VERR_NO_MEMORY, N_("Can not find space for RSDP. ACPI is disabled"));
+    if (!pThis->fNoAcpiTables)
+    {
+        RTGCPHYS32 GCPhysRsdp = apicR3FindRsdpSpace();
+        if (!GCPhysRsdp)
+            return PDMDEV_SET_ERROR(pDevIns, VERR_NO_MEMORY, N_("Can not find space for RSDP. ACPI is disabled"));
 
-    rc = acpiR3PlantTables(pDevIns, pThis, pThisCC);
-    AssertRCReturn(rc, rc);
+        rc = acpiR3PlantTables(pDevIns, pThis, pThisCC);
+        AssertRCReturn(rc, rc);
 
-    rc = PDMDevHlpROMRegister(pDevIns, GCPhysRsdp, 0x1000, pThis->au8RSDPPage, 0x1000,
-                              PGMPHYS_ROM_FLAGS_PERMANENT_BINARY, "ACPI RSDP");
-    AssertRCReturn(rc, rc);
+        rc = PDMDevHlpROMRegister(pDevIns, GCPhysRsdp, 0x1000, pThis->au8RSDPPage, 0x1000,
+                                  PGMPHYS_ROM_FLAGS_PERMANENT_BINARY, "ACPI RSDP");
+        AssertRCReturn(rc, rc);
+    }
+    else
+        LogRel(("ACPI: Skipping VBox ACPI tables & 0xE0000 RSDP ROM (NoAcpiTables=true).\n"));
 
     /*
      * Create the PM I/O ports.  These can be unmapped and remapped.

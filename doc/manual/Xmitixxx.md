@@ -25,6 +25,27 @@ In **System → Processor → QEMU**, **QEMU models** queries the installed emul
 - The adapted CPU names in `cpu-models.txt` come from [TechAPI](https://github.com/GetTechAPI/TechAPI) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - The selection of graphics devices in `gpu-models.txt` comes from version 2026.10.01 of the [PCI ID Project](https://pci-ids.ucw.cz/) under GPL-2.0-or-later. Both catalogs cover a selection of devices.
 
+## Libreboot
+
+On Linux, the new VM wizard selects Libreboot 25.06 for manual x86-64 Linux installations with legacy BIOS, PIIX3, I/O APIC, one virtual CPU, at least 2 GiB of RAM and no reused disk. The ROM must be installed beside the manager. Existing VMs, Windows guests, UEFI and unattended installations keep their previous defaults.
+
+With the VM powered off, open **Settings → System → Motherboard** in Expert mode. Disable UEFI and check **Libreboot**. To return to the built-in BIOS, uncheck **Libreboot** and clear the BIOS ROM path. Keep UEFI enabled for disks that require it.
+
+SeaBIOS boots local media first. Press **Esc** at the Libreboot prompt to select the DVD, GRUB, Memtest or U-Boot. Select the DVD directly if GRUB cannot find the ISO. Libreboot supplies its own ACPI and SMBIOS tables, so custom GPU labels may be absent. The session uses VMSVGA for the framebuffer without changing the saved graphics controller.
+
+**Experimental support.** On Linux/KVM, Libreboot uses the userspace APIC. With multiple vCPUs and the KVM paravirtualization provider, LibreBoxVM selects native guest timers for the session to prevent startup stalls. Hardware acceleration stays enabled. The VM keeps its saved provider setting. Debian 13 Live reached the desktop and Tiny10 reached Windows Setup with two vCPUs. On a Windows host using WHPX, Libreboot launched the Windows 7 SP1 x64 ISO, but the display went black after the kernel started. Use the built-in BIOS for Windows 7. A full Windows installation with Libreboot still needs testing.
+
+### Firmware provenance
+
+The PC BIOS, VGA, ACPI and fw_cfg changes adapt the [HyperBox firmware port](https://github.com/cpuY-team/HyperBox/blob/aea066919a20ff410baccada6bf2d3daa5b52057/docs/FIRMWARE.md). The 12 MiB [source ROM](https://github.com/cpuY-team/HyperBox/blob/aea066919a20ff410baccada6bf2d3daa5b52057/src/VBox/Devices/EFI/FirmwareBin/HyperBox-Libreboot-amd64.rom) is Libreboot 25.06 for QEMU i440fx. See [Libreboot releases and source archives](https://libreboot.org/download.html) for the upstream project and component licenses.
+
+The only ROM change is the CBFS `bootorder` payload at offset `0x15ece4`. Replace the 15 bytes `/rom@img/grub2\n` with 15 LF bytes to remove the forced GRUB priority and preserve the CBFS layout. GRUB remains available from the menu.
+
+| ROM | SHA-256 |
+| --- | --- |
+| HyperBox original | `c4bee8e970e8979fe21bfe8e5c90ecd2f68fb2da91fe7be80edda314424de3bc` |
+| LibreBoxVM | `ddfb79cde961ac34ea62d4d2f5f487a0f5e55ee7e7b43d53be5c41225d050863` |
+
 ## Linux graphical interface
 
 Extract `virtualbox-gui-linux-amd64.tar.gz` and run `./vbox gui` inside the extracted directory. Install Qt libraries compatible with the Qt 6.12 build, including Qt Help and State Machine. On Arch Linux, the relevant packages are `qt6-base`, `qt6-tools`, and `qt6-scxml`. To inspect missing libraries, run `LD_LIBRARY_PATH="$PWD/bin" ldd bin/UICommon.so`. For QEMU sessions, install Python 3 and put the desired `qemu-system-*` executables on your PATH.
@@ -64,6 +85,7 @@ Apply these options with `./vbox modifyvm TestVM` while the VM is powered off.
 
 | Option | Effect |
 | --- | --- |
+| `--firmware bios --bios-rom libreboot` | Select bundled Libreboot. Use `--bios-rom default` to restore the built-in BIOS. |
 | `--firmware bios --bios-rom /path/bios.bin` | Select a custom x86 system BIOS. |
 | `--firmware efi64 --efi-rom /path/efi.fd` | Select EFI firmware compatible with VirtualBox and the guest architecture. |
 | `--x86-vendor-mode auto` | Select the x86 vendor mode. Values are `auto`, `dynamic`, and `original`. |
@@ -110,7 +132,7 @@ export KBUILD_PATH="$PWD/kBuild/kBuild"
 export PATH="$KBUILD_PATH/bin/linux.amd64:$PATH"
 python3 configure.py --disable-qt --disable-openwatcom --disable-makeself --with-libstdc++-path=/usr/include/c++/16
 . ./env.sh
-kmk -j8 VBOX_GCC_WERR=-Wno-error=maybe-uninitialized VBOX_YASM_Wno-segreg-in-64bit= VBOX_SVN_REV=115404 KBUILD_TYPE=release VBOX_WITH_DRIVERLESS_FORCED=1 VBOX_WITHOUT_ADDITIONS=1 VBOX_WITHOUT_DOCS=1 VBOX_WITHOUT_TESTCASES=1 VBoxManage VBoxEmulate VBoxSVC VBoxC VBoxDD VBoxHeadless VBoxXPCOMIPCD VBoxXPCOMIPCC VBoxXPCOMBase-xpt-inst VBoxXPCOM-autoreg VBoxSVCM VBoxDD2 VBoxVMM VBoxSharedClipboard VBoxSharedFolders VBoxGuestPropSvc VBoxGuestControlSvc VBoxHostChannel VBoxDragAndDropSvc
+kmk -j8 VBOX_GCC_WERR=-Wno-error=maybe-uninitialized VBOX_YASM_Wno-segreg-in-64bit= VBOX_SVN_REV=115404 KBUILD_TYPE=release VBOX_WITH_DRIVERLESS_FORCED=1 VBOX_WITHOUT_ADDITIONS=1 VBOX_WITHOUT_DOCS=1 VBOX_WITHOUT_TESTCASES=1 LibrebootFirmware VBoxManage VBoxEmulate VBoxSVC VBoxC VBoxDD VBoxHeadless VBoxXPCOMIPCD VBoxXPCOMIPCC VBoxXPCOMBase-xpt-inst VBoxXPCOM-autoreg VBoxSVCM VBoxDD2 VBoxVMM VBoxSharedClipboard VBoxSharedFolders VBoxGuestPropSvc VBoxGuestControlSvc VBoxHostChannel VBoxDragAndDropSvc
 export PATH="$PWD/out/linux.amd64/release/bin:$PATH"
 export LD_LIBRARY_PATH="$PWD/out/linux.amd64/release/bin"
 python3 -B src/VBox/Frontends/VBoxManage/tstVBoxEmulate.py

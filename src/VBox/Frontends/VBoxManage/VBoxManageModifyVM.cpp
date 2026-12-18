@@ -1085,8 +1085,10 @@ RTEXITCODE handleModifyVM(HandlerArg *a)
                         hrc = errorArgumentHr(ModifyVM::tr("Custom BIOS requires an x86 VM"));
                         break;
                     }
-                    if (   RT_FAILURE(RTPathAbs(ValueUnion.psz, szPath, sizeof(szPath)))
-                        || !RTFileExists(szPath))
+                    if (c == MODIFYVM_BIOS_ROM && !RTStrICmp(ValueUnion.psz, "libreboot"))
+                        RTStrCopy(szPath, sizeof(szPath), "Libreboot");
+                    else if (   RT_FAILURE(RTPathAbs(ValueUnion.psz, szPath, sizeof(szPath)))
+                             || !RTFileExists(szPath))
                     {
                         hrc = errorArgumentHr(ModifyVM::tr("Invalid firmware file '%s'"), ValueUnion.psz);
                         break;

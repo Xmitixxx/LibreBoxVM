@@ -1423,6 +1423,36 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
         hrc = pMachine->COMGETTER(GraphicsAdapter)(pGraphicsAdapter.asOutParam());           H();
         GraphicsControllerType_T enmGraphicsController;
         hrc = pGraphicsAdapter->COMGETTER(GraphicsControllerType)(&enmGraphicsController);          H();
+        FirmwareType_T eFwType =  FirmwareType_BIOS;
+        hrc = firmwareSettings->COMGETTER(FirmwareType)(&eFwType);                          H();
+
+#ifdef VBOX_WITH_EFI
+        BOOL fEfiEnabled = (eFwType >= FirmwareType_EFI) && (eFwType <= FirmwareType_EFIDUAL);
+#else
+        BOOL fEfiEnabled = false;
+#endif
+
+        Utf8Str strBiosRom;
+        if (!fEfiEnabled)
+            GetExtraDataBoth(virtualBox, pMachine, "VBoxInternal2/BiosRom", &strBiosRom);
+        bool const fLibreboot = strBiosRom == "Libreboot";
+        if (fLibreboot)
+        {
+            if (chipsetType != ChipsetType_PIIX3 || !fIOAPIC)
+                return pVMM->pfnVMR3SetError(pUVM, VERR_INVALID_PARAMETER, RT_SRC_POS,
+                                             N_("Libreboot requires the PIIX3 chipset and I/O APIC."));
+            char szRom[RTPATH_MAX];
+            vrc = RTPathAppPrivateArchTop(szRom, sizeof(szRom));
+            if (RT_SUCCESS(vrc))
+                vrc = RTPathAppend(szRom, sizeof(szRom), "Libreboot-amd64.rom");
+            AssertRCReturn(vrc, vrc);
+            strBiosRom = szRom;
+#ifdef VBOX_WITH_VMSVGA
+            /* The i440fx payload expects a linear framebuffer on BAR 1. */
+            if (enmGraphicsController != GraphicsControllerType_Null)
+                enmGraphicsController = GraphicsControllerType_VMSVGA;
+#endif
+        }
         switch (enmGraphicsController)
         {
             case GraphicsControllerType_Null:
@@ -1480,14 +1510,6 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
                 InsertConfigInteger(pFwCfg, "DmiGpuBdf", (Address.miBus << 8) | (Address.miDevice << 3) | Address.miFn);
             }
         };
-        FirmwareType_T eFwType =  FirmwareType_BIOS;
-        hrc = firmwareSettings->COMGETTER(FirmwareType)(&eFwType);                          H();
-
-#ifdef VBOX_WITH_EFI
-        BOOL fEfiEnabled = (eFwType >= FirmwareType_EFI) && (eFwType <= FirmwareType_EFIDUAL);
-#else
-        BOOL fEfiEnabled = false;
-#endif
         if (!fEfiEnabled)
         {
             /*
@@ -1498,8 +1520,21 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
             InsertConfigInteger(pInst, "Trusted",              1); /* boolean */
             InsertConfigNode(pInst,    "Config", &pBiosCfg);
             configureGpuLabel(pBiosCfg);
-            Utf8Str strBiosRom;
-            GetExtraDataBoth(virtualBox, pMachine, "VBoxInternal2/BiosRom", &strBiosRom);
+            if (fLibreboot)
+            {
+                InsertConfigInteger(pBiosCfg, "CorebootMode", 1);
+                PCFGMNODE pVga = pVMM->pfnCFGMR3GetChild(pDevices, "vga/0/Config");
+                if (pVga)
+                    InsertConfigInteger(pVga, "NoVgaBios", 1);
+                PCFGMNODE pFwDev, pFwInst, pFwCfg;
+                InsertConfigNode(pDevices, "qemu-fw-cfg", &pFwDev);
+                InsertConfigNode(pFwDev, "0", &pFwInst);
+                InsertConfigInteger(pFwInst, "Trusted", 1);
+                InsertConfigNode(pFwInst, "Config", &pFwCfg);
+                InsertConfigInteger(pFwCfg, "DmaEnabled", 1);
+                InsertConfigInteger(pFwCfg, "NumCPUs", cCpus);
+                InsertConfigInteger(pFwCfg, "BootMenu", 1);
+            }
             if (strBiosRom.isNotEmpty())
                 InsertConfigString(pBiosCfg, "BiosRom", strBiosRom.c_str());
             InsertConfigInteger(pBiosCfg,  "NumCPUs",              cCpus);
@@ -1877,6 +1912,8 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
             InsertConfigNode(pInst,    "Config", &pCfg);
             hrc = pBusMgr->assignPCIDevice("acpi", pInst);                                  H();
 
+            if (fLibreboot)
+                InsertConfigInteger(pCfg, "NoAcpiTables", 1);
             InsertConfigInteger(pCfg,  "NumCPUs",          cCpus);
 
             InsertConfigInteger(pCfg,  "IOAPIC", fIOAPIC);

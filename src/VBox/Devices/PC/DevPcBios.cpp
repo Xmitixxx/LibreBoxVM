@@ -44,6 +44,7 @@
 #include <iprt/mem.h>
 #include <iprt/string.h>
 #include <iprt/uuid.h>
+#include <iprt/zero.h>
 #include <iprt/cdefs.h>
 #include <VBox/bios.h>
 #include <VBox/err.h>
@@ -230,7 +231,9 @@ typedef struct DEVPCBIOS
     RTIOPORT        ControlPort;
     /** True=use new port number for BIOS control (used by APM). */
     bool            fNewControlPort;
-    bool            afPadding[3+4];
+    /** True=Coreboot/Libreboot firmware mode (skip VBox DMI/low-ROM/LAN-ROM). */
+    bool            fCorebootMode;
+    bool            afPadding[2+4];
     /** The BIOS I/O port, either at 0x040f or 0x8900
      *  (old saved state). */
     IOMMMIOHANDLE   hIoPortControl;
@@ -1226,6 +1229,15 @@ static DECLCALLBACK(int) pcbiosInitComplete(PPDMDEVINS pDevIns)
         }
     }
 
+    if (pThis->fCorebootMode)
+    {
+        /* QEMU / coreboot CMOS registers for memory above 4GB in 64KB units.
+         * Written after SATA/SCSI CMOS init so SATA LUN#3 (0x58..0x5f) cannot clobber them. */
+        pcbiosCmosWrite(pDevIns, 0x5b, RT_BYTE1(c64KBAbove4GB));
+        pcbiosCmosWrite(pDevIns, 0x5c, RT_BYTE2(c64KBAbove4GB));
+        pcbiosCmosWrite(pDevIns, 0x5d, RT_BYTE3(c64KBAbove4GB));
+    }
+
     /* Calculate and store AT-style CMOS checksum. */
     uint16_t    cksum = 0;
     for (i = 0x10; i < 0x2e; ++i)
@@ -1246,6 +1258,15 @@ static DECLCALLBACK(void) pcbiosMemSetup(PPDMDEVINS pDevIns, PDMDEVMEMSETUPCTX e
     RT_NOREF1(enmCtx);
     PDEVPCBIOS pThis = PDMDEVINS_2_DATA(pDevIns, PDEVPCBIOS);
     LogFlow(("pcbiosMemSetup:\n"));
+
+    if (pThis->fCorebootMode)
+    {
+        /* Keep the 0xC0000..0xFFFFF legacy BIOS/option-ROM window writable RAM
+         * (just like i440FX PAM R/W DRAM) after every reset. */
+        int rc = PDMDevHlpROMProtectShadow(pDevIns, 0x000c0000, _256K, PGMROMPROT_READ_RAM_WRITE_RAM);
+        AssertLogRelRC(rc);
+        return;
+    }
 
     if (pThis->u8IOAPIC)
         FwCommonPlantMpsFloatPtr(pDevIns, pThis->u32MPTableAddr);
@@ -1464,11 +1485,16 @@ static DECLCALLBACK(int)  pcbiosConstruct(PPDMDEVINS pDevIns, int iInstance, PCF
                                   "|DmiExposeProcInf"
                                   "|CheckShutdownStatusForSoftReset"
                                   "|ClearShutdownStatusOnHardReset"
+                                  "|CorebootMode"
                                   ,
                                   "NetBoot");
     /*
      * Init the data.
      */
+    rc = pHlp->pfnCFGMQueryBoolDef(pCfg, "CorebootMode", &pThis->fCorebootMode, false);
+    if (RT_FAILURE(rc))
+        return PDMDEV_SET_ERROR(pDevIns, rc, N_("Configuration error: Querying \"CorebootMode\" as boolean failed"));
+
     rc = pHlp->pfnCFGMQueryU16Def(pCfg, "NumCPUs", &pThis->cCpus, 1);
     if (RT_FAILURE(rc))
         return PDMDEV_SET_ERROR(pDevIns, rc, N_("Configuration error: Querying \"NumCPUs\" as integer failed"));
@@ -1685,7 +1711,7 @@ static DECLCALLBACK(int)  pcbiosConstruct(PPDMDEVINS pDevIns, int iInstance, PCF
                 pThis->cbPcBios = (uint32_t)cbPcBios;
                 if (    RT_ALIGN(pThis->cbPcBios, _64K) == pThis->cbPcBios
                     &&  pThis->cbPcBios == cbPcBios
-                    &&  pThis->cbPcBios <= 32 * _64K
+                    &&  pThis->cbPcBios <= (pThis->fCorebootMode ? 16 * _1M : 32 * _64K)
                     &&  pThis->cbPcBios >= _64K)
                 {
                     pThis->pu8PcBios = (uint8_t *)PDMDevHlpMMHeapAlloc(pDevIns, pThis->cbPcBios);
@@ -1761,100 +1787,133 @@ static DECLCALLBACK(int)  pcbiosConstruct(PPDMDEVINS pDevIns, int iInstance, PCF
     const uint8_t *pu8PcBiosBinary = pThis->pu8PcBios;
     uint32_t       cbPcBiosBinary  = pThis->cbPcBios;
 
-    /*
-     * Query the machine's UUID for SMBIOS/DMI use.
-     */
-    RTUUID  uuid;
-    rc = pHlp->pfnCFGMQueryBytes(pCfg, "UUID", &uuid, sizeof(uuid));
-    if (RT_FAILURE(rc))
-        return PDMDEV_SET_ERROR(pDevIns, rc,
-                                N_("Configuration error: Querying \"UUID\" failed"));
-
-    bool fUuidLe;
-    rc = pHlp->pfnCFGMQueryBoolDef(pCfg, "UuidLe", &fUuidLe, false);
-    if (RT_FAILURE(rc))
-        return PDMDEV_SET_ERROR(pDevIns, rc,
-                                N_("Configuration error: Querying \"UuidLe\" failed"));
-
-    if (!fUuidLe)
+    if (!pThis->fCorebootMode)
     {
         /*
-         * UUIDs are stored little endian actually (see chapter 7.2.1 System — UUID
-         * of the DMI/SMBIOS spec) but to not force reactivation of existing guests we have
-         * to carry this bug along... (see also DevEFI.cpp when changing this)
-         *
-         * Convert the UUID to network byte order. Not entirely straightforward as
-         * parts are MSB already...
+         * Query the machine's UUID for SMBIOS/DMI use.
          */
-        uuid.Gen.u32TimeLow = RT_H2BE_U32(uuid.Gen.u32TimeLow);
-        uuid.Gen.u16TimeMid = RT_H2BE_U16(uuid.Gen.u16TimeMid);
-        uuid.Gen.u16TimeHiAndVersion = RT_H2BE_U16(uuid.Gen.u16TimeHiAndVersion);
-    }
+        RTUUID  uuid;
+        rc = pHlp->pfnCFGMQueryBytes(pCfg, "UUID", &uuid, sizeof(uuid));
+        if (RT_FAILURE(rc))
+            return PDMDEV_SET_ERROR(pDevIns, rc,
+                                    N_("Configuration error: Querying \"UUID\" failed"));
 
-    uint16_t cbDmiTables = 0;
-    uint16_t cDmiTables = 0;
-    rc = FwCommonPlantDMITable(pDevIns, pThis->au8DMIPage, VBOX_DMI_TABLE_SIZE,
-                               &uuid, pCfg, pThis->cCpus, &cbDmiTables, &cDmiTables,
-                               false /*fUefi*/);
-    if (RT_FAILURE(rc))
-        return rc;
+        bool fUuidLe;
+        rc = pHlp->pfnCFGMQueryBoolDef(pCfg, "UuidLe", &fUuidLe, false);
+        if (RT_FAILURE(rc))
+            return PDMDEV_SET_ERROR(pDevIns, rc,
+                                    N_("Configuration error: Querying \"UuidLe\" failed"));
 
-    /* Look for _SM_/_DMI_ anchor strings within the BIOS and replace the table headers. */
-    unsigned       offAnchor  = ~0U;
-    unsigned const cbToSearch = pThis->cbPcBios - 32;
-    for (unsigned off = 0; off <= cbToSearch; off += 16)
-    {
-        if (   pThis->pu8PcBios[off + 0x00] != '_'
-            || pThis->pu8PcBios[off + 0x01] != 'S'
-            || pThis->pu8PcBios[off + 0x02] != 'M'
-            || pThis->pu8PcBios[off + 0x03] != '_'
-            || pThis->pu8PcBios[off + 0x10] != '_'
-            || pThis->pu8PcBios[off + 0x11] != 'D'
-            || pThis->pu8PcBios[off + 0x12] != 'M'
-            || pThis->pu8PcBios[off + 0x13] != 'I'
-            || pThis->pu8PcBios[off + 0x14] != '_')
-        { /* likely */ }
-        else
+        if (!fUuidLe)
         {
-            offAnchor = off;
-            FwCommonPlantSmbiosAndDmiHdrs(pDevIns, pThis->pu8PcBios + off, cbDmiTables, cDmiTables);
-            break;
+            /*
+             * UUIDs are stored little endian actually (see chapter 7.2.1 System — UUID
+             * of the DMI/SMBIOS spec) but to not force reactivation of existing guests we have
+             * to carry this bug along... (see also DevEFI.cpp when changing this)
+             *
+             * Convert the UUID to network byte order. Not entirely straightforward as
+             * parts are MSB already...
+             */
+            uuid.Gen.u32TimeLow = RT_H2BE_U32(uuid.Gen.u32TimeLow);
+            uuid.Gen.u16TimeMid = RT_H2BE_U16(uuid.Gen.u16TimeMid);
+            uuid.Gen.u16TimeHiAndVersion = RT_H2BE_U16(uuid.Gen.u16TimeHiAndVersion);
         }
-    }
-    AssertLogRel(offAnchor <= cbToSearch);
 
-    if (pThis->u8IOAPIC)
+        uint16_t cbDmiTables = 0;
+        uint16_t cDmiTables = 0;
+        rc = FwCommonPlantDMITable(pDevIns, pThis->au8DMIPage, VBOX_DMI_TABLE_SIZE,
+                                   &uuid, pCfg, pThis->cCpus, &cbDmiTables, &cDmiTables,
+                                   false /*fUefi*/);
+        if (RT_FAILURE(rc))
+            return rc;
+
+        /* Look for _SM_/_DMI_ anchor strings within the BIOS and replace the table headers. */
+        unsigned       offAnchor  = ~0U;
+        unsigned const cbToSearch = pThis->cbPcBios - 32;
+        for (unsigned off = 0; off <= cbToSearch; off += 16)
+        {
+            if (   pThis->pu8PcBios[off + 0x00] != '_'
+                || pThis->pu8PcBios[off + 0x01] != 'S'
+                || pThis->pu8PcBios[off + 0x02] != 'M'
+                || pThis->pu8PcBios[off + 0x03] != '_'
+                || pThis->pu8PcBios[off + 0x10] != '_'
+                || pThis->pu8PcBios[off + 0x11] != 'D'
+                || pThis->pu8PcBios[off + 0x12] != 'M'
+                || pThis->pu8PcBios[off + 0x13] != 'I'
+                || pThis->pu8PcBios[off + 0x14] != '_')
+            { /* likely */ }
+            else
+            {
+                offAnchor = off;
+                FwCommonPlantSmbiosAndDmiHdrs(pDevIns, pThis->pu8PcBios + off, cbDmiTables, cDmiTables);
+                break;
+            }
+        }
+        AssertLogRel(offAnchor <= cbToSearch);
+
+        if (pThis->u8IOAPIC)
+        {
+            pThis->u32MPTableAddr = VBOX_DMI_TABLE_BASE + VBOX_DMI_TABLE_SIZE;
+            FwCommonPlantMpsTable(pDevIns, pThis->au8DMIPage /* aka VBOX_DMI_TABLE_BASE */ + VBOX_DMI_TABLE_SIZE,
+                                  _4K - VBOX_DMI_TABLE_SIZE, pThis->cCpus);
+            LogRel(("PcBios: MPS table at %08x\n", pThis->u32MPTableAddr));
+        }
+
+        rc = PDMDevHlpROMRegister(pDevIns, VBOX_DMI_TABLE_BASE, _4K, pThis->au8DMIPage, _4K,
+                                  PGMPHYS_ROM_FLAGS_PERMANENT_BINARY, "DMI tables");
+        if (RT_FAILURE(rc))
+            return rc;
+
+        /*
+         * Map the BIOS into memory.
+         * There are two mappings:
+         *      1. 0x000e0000 to 0x000fffff contains the last 128 kb of the bios.
+         *         The bios code might be 64 kb in size, and will then start at 0xf0000.
+         *      2. 0xfffxxxxx to 0xffffffff contains the entire bios.
+         */
+        AssertReleaseMsg(cbPcBiosBinary >= _64K, ("cbPcBiosBinary=%#x\n", cbPcBiosBinary));
+        AssertReleaseMsg(RT_ALIGN_Z(cbPcBiosBinary, _64K) == cbPcBiosBinary,
+                         ("cbPcBiosBinary=%#x\n", cbPcBiosBinary));
+        cb = RT_MIN(cbPcBiosBinary, 128 * _1K); /* Effectively either 64 or 128K. */
+        rc = PDMDevHlpROMRegister(pDevIns, 0x00100000 - cb, cb, &pu8PcBiosBinary[cbPcBiosBinary - cb], cb,
+                                  PGMPHYS_ROM_FLAGS_PERMANENT_BINARY, "PC BIOS - 0xfffff");
+        if (RT_FAILURE(rc))
+            return rc;
+        rc = PDMDevHlpROMRegister(pDevIns, (uint32_t)-(int32_t)cbPcBiosBinary, cbPcBiosBinary, pu8PcBiosBinary, cbPcBiosBinary,
+                                  PGMPHYS_ROM_FLAGS_PERMANENT_BINARY, "PC BIOS - 0xffffffff");
+        if (RT_FAILURE(rc))
+            return rc;
+    }
+    else
     {
-        pThis->u32MPTableAddr = VBOX_DMI_TABLE_BASE + VBOX_DMI_TABLE_SIZE;
-        FwCommonPlantMpsTable(pDevIns, pThis->au8DMIPage /* aka VBOX_DMI_TABLE_BASE */ + VBOX_DMI_TABLE_SIZE,
-                              _4K - VBOX_DMI_TABLE_SIZE, pThis->cCpus);
-        LogRel(("PcBios: MPS table at %08x\n", pThis->u32MPTableAddr));
+        /*
+         * Coreboot / Libreboot mode:
+         * VirtualBox leaves 0x000c0000..0x000fffff unmapped between conventional RAM (0..640K)
+         * and extended RAM (1M+). Register a 256 KiB shadowed RAM window at 0x000c0000..0x000fffff
+         * and immediately switch it to READ_RAM_WRITE_RAM so coreboot and SeaBIOS can write
+         * SeaBIOS, SeaVGABIOS, PIRQ, and runtime tables there (emulating i440FX PAM R/W DRAM).
+         * Map the full ROM image at the top of 4GB (0xFFFFFFFF - cb + 1) where the x86 reset
+         * vector 0xFFFFFFF0 executes.
+         */
+        rc = PDMDevHlpROMRegister(pDevIns, 0x000c0000, _256K, &g_abRTZero64K[0], sizeof(g_abRTZero64K),
+                                  PGMPHYS_ROM_FLAGS_SHADOWED | PGMPHYS_ROM_FLAGS_PERMANENT_BINARY,
+                                  "Coreboot/Libreboot PAM RAM (0xc0000-0xfffff)");
+        if (RT_FAILURE(rc))
+            return rc;
+        rc = PDMDevHlpROMProtectShadow(pDevIns, 0x000c0000, _256K, PGMROMPROT_READ_RAM_WRITE_RAM);
+        if (RT_FAILURE(rc))
+            return rc;
+
+        AssertReleaseMsg(cbPcBiosBinary >= _64K, ("cbPcBiosBinary=%#x\n", cbPcBiosBinary));
+        AssertReleaseMsg(RT_ALIGN_Z(cbPcBiosBinary, _64K) == cbPcBiosBinary,
+                         ("cbPcBiosBinary=%#x\n", cbPcBiosBinary));
+        RTGCPHYS const GCPhysRom = (uint32_t)-(int32_t)cbPcBiosBinary;
+        LogRel(("PcBios: Coreboot/Libreboot mapping %#x bytes at %RGp..0xffffffff\n", cbPcBiosBinary, GCPhysRom));
+        rc = PDMDevHlpROMRegister(pDevIns, GCPhysRom, cbPcBiosBinary, pu8PcBiosBinary, cbPcBiosBinary,
+                                  PGMPHYS_ROM_FLAGS_PERMANENT_BINARY, "Coreboot/Libreboot ROM");
+        if (RT_FAILURE(rc))
+            return rc;
     }
-
-    rc = PDMDevHlpROMRegister(pDevIns, VBOX_DMI_TABLE_BASE, _4K, pThis->au8DMIPage, _4K,
-                              PGMPHYS_ROM_FLAGS_PERMANENT_BINARY, "DMI tables");
-    if (RT_FAILURE(rc))
-        return rc;
-
-    /*
-     * Map the BIOS into memory.
-     * There are two mappings:
-     *      1. 0x000e0000 to 0x000fffff contains the last 128 kb of the bios.
-     *         The bios code might be 64 kb in size, and will then start at 0xf0000.
-     *      2. 0xfffxxxxx to 0xffffffff contains the entire bios.
-     */
-    AssertReleaseMsg(cbPcBiosBinary >= _64K, ("cbPcBiosBinary=%#x\n", cbPcBiosBinary));
-    AssertReleaseMsg(RT_ALIGN_Z(cbPcBiosBinary, _64K) == cbPcBiosBinary,
-                     ("cbPcBiosBinary=%#x\n", cbPcBiosBinary));
-    cb = RT_MIN(cbPcBiosBinary, 128 * _1K); /* Effectively either 64 or 128K. */
-    rc = PDMDevHlpROMRegister(pDevIns, 0x00100000 - cb, cb, &pu8PcBiosBinary[cbPcBiosBinary - cb], cb,
-                              PGMPHYS_ROM_FLAGS_PERMANENT_BINARY, "PC BIOS - 0xfffff");
-    if (RT_FAILURE(rc))
-        return rc;
-    rc = PDMDevHlpROMRegister(pDevIns, (uint32_t)-(int32_t)cbPcBiosBinary, cbPcBiosBinary, pu8PcBiosBinary, cbPcBiosBinary,
-                              PGMPHYS_ROM_FLAGS_PERMANENT_BINARY, "PC BIOS - 0xffffffff");
-    if (RT_FAILURE(rc))
-        return rc;
 
     /*
      * Get the LAN boot ROM file name.
@@ -1875,9 +1934,10 @@ static DECLCALLBACK(int)  pcbiosConstruct(PPDMDEVINS pDevIns, int iInstance, PCF
     }
 
     /*
-     * Not loading LAN ROM for old CPUs.
+     * Not loading LAN ROM for old CPUs or Coreboot/Libreboot mode.
      */
-    if (   enmMicroarch != kCpumMicroarch_Intel_8086
+    if (   !pThis->fCorebootMode
+        && enmMicroarch != kCpumMicroarch_Intel_8086
         && enmMicroarch != kCpumMicroarch_Intel_80186
         && enmMicroarch != kCpumMicroarch_NEC_V20
         && enmMicroarch != kCpumMicroarch_NEC_V30

@@ -346,6 +346,8 @@ if defined(VBOX_WITH_VBOXIMGMOUNT)
  	vboximg-mount
 endif
 
+VBOX_LNX_NO_STRIP += Libreboot-amd64.rom
+
 # EFI firmware
 ifdef VBOX_WITH_EFIFW_PACKING
  VBOX_LNX_NO_STRIP += \

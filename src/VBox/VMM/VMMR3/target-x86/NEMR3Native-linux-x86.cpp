@@ -106,9 +106,40 @@ static int nemR3LnxInitSetupVm(PVM pVM, PRTERRINFO pErrInfo)
      * for best performance. This must be done before any vCPU is created.
      */
     PCFGMNODE pCfgmApic = CFGMR3GetChild(CFGMR3GetRoot(pVM), "/Devices/apic");
+    /* SeaBIOS on coreboot needs the legacy PIC timer routed via LINT0.
+       Use the userspace APIC for this firmware while retaining KVM execution. */
+    PCFGMNODE pBios = CFGMR3GetChild(CFGMR3GetRoot(pVM), "/Devices/pcbios/0/Config");
+    bool fCoreboot = false;
+    if (pBios)
+    {
+        int rc = CFGMR3QueryBoolDef(pBios, "CorebootMode", &fCoreboot, false);
+        AssertLogRelRCReturn(rc, rc);
+    }
+
+    /* The KVM guest clock can stall SMP guests with the userspace APIC.
+       Keep hardware acceleration and let the guest use its native timers. */
+    if (fCoreboot && pVM->cCpus > 1)
+    {
+        PCFGMNODE pGim = CFGMR3GetChild(CFGMR3GetRoot(pVM), "/GIM");
+        if (pGim)
+        {
+            char szProvider[64];
+            int rc = CFGMR3QueryStringDef(pGim, "Provider", szProvider, sizeof(szProvider), "None");
+            AssertLogRelRCReturn(rc, rc);
+            if (!strcmp(szProvider, "KVM"))
+            {
+                rc = CFGMR3RemoveValue(pGim, "Provider");
+                AssertLogRelRCReturn(rc, rc);
+                rc = CFGMR3InsertString(pGim, "Provider", "None");
+                AssertLogRelRCReturn(rc, rc);
+                LogRel(("NEM: Using native guest timers for Libreboot SMP on KVM.\n"));
+            }
+        }
+    }
+
     if (   pCfgmApic
         && pVM->nem.s.fKvmApic
-        && 1) /** @todo */
+        && !fCoreboot)
     {
         /* If setting this fails log an error but continue. */
         RT_ZERO(CapEn);
@@ -1704,6 +1735,9 @@ static VBOXSTRICTRC nemHCLnxHandleInterruptFF(PVM pVM, PVMCPU pVCpu, struct kvm_
         Log8(("Queuing NMI on %u\n", pVCpu->idCpu));
     }
 
+    /* Acknowledge a vector only when the userspace interrupt slot is free.
+       KVM manages readiness internally with the split irqchip. */
+    int iPendingIrq = -1;
     /*
      * APIC or PIC interrupt?
      */
@@ -1711,7 +1745,8 @@ static VBOXSTRICTRC nemHCLnxHandleInterruptFF(PVM pVM, PVMCPU pVCpu, struct kvm_
     {
         if (pRun->s.regs.regs.rflags & X86_EFL_IF)
         {
-            if (KvmEvents.interrupt.shadow == 0)
+            if (   KvmEvents.interrupt.shadow == 0
+                && (pVM->nem.s.fKvmApic || pRun->ready_for_interrupt_injection))
             {
                 /*
                  * If CR8 is in KVM, update the VBox copy so PDMGetInterrupt will
@@ -1724,21 +1759,7 @@ static VBOXSTRICTRC nemHCLnxHandleInterruptFF(PVM pVM, PVMCPU pVCpu, struct kvm_
                 int rc = PDMGetInterrupt(pVCpu, &bInterrupt);
                 if (RT_SUCCESS(rc))
                 {
-                    if (pVM->nem.s.fKvmApic)
-                    {
-                        Assert(!VMCPU_FF_IS_SET(pVCpu, VMCPU_FF_INTERRUPT_APIC));
-                        struct kvm_interrupt Irq;
-                        Irq.irq = bInterrupt;
-                        rcLnx = ioctl(pVCpu->nem.s.fdVCpu, KVM_INTERRUPT, &Irq);
-                        AssertLogRelMsgReturn(rcLnx == 0, ("rcLnx=%d errno=%d\n", rcLnx, errno), VERR_NEM_IPE_5);
-                    }
-                    else
-                    {
-                        Assert(KvmEvents.interrupt.injected == false);
-                        KvmEvents.interrupt.nr       = bInterrupt;
-                        KvmEvents.interrupt.soft     = false;
-                        KvmEvents.interrupt.injected = true;
-                    }
+                    iPendingIrq = bInterrupt;
 
                     Log8(("Queuing interrupt %#x on %u: %04x:%08RX64 efl=%#x\n", bInterrupt, pVCpu->idCpu,
                           pVCpu->cpum.GstCtx.cs.Sel, pVCpu->cpum.GstCtx.rip, pVCpu->cpum.GstCtx.eflags.u));
@@ -1768,6 +1789,15 @@ static VBOXSTRICTRC nemHCLnxHandleInterruptFF(PVM pVM, PVMCPU pVCpu, struct kvm_
     rcLnx = ioctl(pVCpu->nem.s.fdVCpu, KVM_SET_VCPU_EVENTS, &KvmEvents);
     AssertLogRelMsgReturn(rcLnx == 0, ("rcLnx=%d errno=%d\n", rcLnx, errno), VERR_NEM_IPE_5);
 
+    /* Queue the vector after restoring event state so a pending interrupt
+       cannot be overwritten by KVM_SET_VCPU_EVENTS. */
+    if (iPendingIrq >= 0)
+    {
+        struct kvm_interrupt Irq;
+        Irq.irq = iPendingIrq;
+        rcLnx = ioctl(pVCpu->nem.s.fdVCpu, KVM_INTERRUPT, &Irq);
+        AssertLogRelMsgReturn(rcLnx == 0, ("rcLnx=%d errno=%d\n", rcLnx, errno), VERR_NEM_IPE_5);
+    }
     return VINF_SUCCESS;
 }
 
@@ -2139,8 +2169,9 @@ static VBOXSTRICTRC nemHCLnxHandleExit(PVMCC pVM, PVMCPUCC pVCpu, struct kvm_run
 
         case KVM_EXIT_SET_TPR:
             STAM_REL_COUNTER_INC(&pVCpu->nem.s.StatExitSetTpr);
-            AssertFailed();
-            break;
+            /* With the userspace APIC, lowering CR8 exits to userspace so
+               newly unmasked interrupts can be delivered before re-entry. */
+            return PDMApicSetTpr(pVCpu, (uint8_t)pRun->cr8 << 4);
 
         case KVM_EXIT_TPR_ACCESS:
             STAM_REL_COUNTER_INC(&pVCpu->nem.s.StatExitTprAccess);
@@ -2291,7 +2322,7 @@ static VBOXSTRICTRC nemHCLnxHandleExit(PVMCC pVM, PVMCPUCC pVCpu, struct kvm_run
             AssertLogRelMsgFailedReturn(("Unknown exit reason %u on VCpu #%u at %04x:%RX64!\n", pRun->exit_reason, pVCpu->idCpu, pRun->s.regs.sregs.cs.selector, pRun->s.regs.regs.rip), VERR_NEM_IPE_1);
     }
 
-    RT_NOREF(pVM, pVCpu, pRun);
+    LogRel(("NEM: Unhandled KVM exit %u\n", pRun->exit_reason));
     return VERR_NOT_IMPLEMENTED;
 }
 

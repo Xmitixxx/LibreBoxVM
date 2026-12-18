@@ -11,7 +11,7 @@ Open **Settings** for a powered-off virtual machine and select **Expert** mode.
 | Location | Added options |
 | --- | --- |
 | **System → Processor** | Standard and Advanced x86 CPU profiles, custom CPU names, and Automatic, Dynamic, and Original vendor ID modes. The lightweight profile sets the CPU count, RAM, VRAM, and 3D settings. |
-| **System → Motherboard** | UEFI variant selection and custom BIOS or EFI ROM files. |
+| **System → Motherboard** | [Libreboot](doc/manual/Xmitixxx.md#libreboot), the built-in BIOS, UEFI variants and custom ROM files. |
 | **Display → Screen** | GPU profiles, a customizable SMBIOS GPU label, and QEMU graphics options. |
 | **Storage** | VM disk, external image, and ISO selection for QEMU sessions, with VirtIO storage support. |
 

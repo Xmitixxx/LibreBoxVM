@@ -508,6 +508,13 @@ if   !defined(VBOX_ONLY_ADDITIONS) \
  endif # VBOX_WITH_EFI && !VBOX_ONLY_SDK
 
 
+ ifndef VBOX_ONLY_SDK
+  INSTALLS += LibrebootFirmware
+  LibrebootFirmware_INST = $(INST_BIN)
+  LibrebootFirmware_MODE = 0644
+  LibrebootFirmware_SOURCES = $(PATH_ROOT)/src/VBox/Devices/EFI/FirmwareBin/Libreboot-amd64.rom
+ endif
+
  ifdef VBOX_WITH_EXTPACKS_FROM_BUILD_SERVER
   #
   # Get the extension pack from from the build server to facility the automatic

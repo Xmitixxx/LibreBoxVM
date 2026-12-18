@@ -10,6 +10,7 @@
 #include "KFirmwareType.h"
 
 class CMachine;
+class QCheckBox;
 class QComboBox;
 class QLabel;
 class QLineEdit;
@@ -44,6 +45,7 @@ private:
     void populateFirmware();
     void updateVendor();
     QLabel *m_pVendor;
+    QCheckBox *m_pLibreboot;
     QLineEdit *m_pBrand, *m_pBios, *m_pEfi;
     QComboBox *m_pVendorMode, *m_pFirmware;
     QPushButton *m_pLean;

@@ -117,6 +117,8 @@ class ModifyTests(unittest.TestCase):
                                   ('--x86-cpu-brand', 'X' * 49), ('--serial-console', 'relative'),
                                   ('--bios-rom', str(root / 'missing'))]:
                 self.manage(*modify, option, value, valid=False)
+            self.manage(*modify, '--bios-rom', 'libreboot')
+            self.assertIn('VBoxInternal2/BiosRom" value="Libreboot"', config.read_text())
             self.manage(*modify, '--bios-rom', 'default', '--efi-rom', 'default', '--gpu-name', 'default',
                         '--x86-cpu-brand', 'default', '--serial-console', 'off')
             self.assertFalse(ET.parse(config).findall('.//{*}CpuIdLeaf'))

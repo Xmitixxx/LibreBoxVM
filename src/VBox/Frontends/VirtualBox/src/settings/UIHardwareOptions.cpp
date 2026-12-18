@@ -107,7 +107,7 @@ static void addItem(QComboBox *pCombo, const char *pszText, const QString &value
     translateItem(pCombo, pCombo->count() - 1, pszText);
 }
 
-static QLineEdit *addField(QFormLayout *pForm, const char *strName, const char *strHint, bool fFile = false)
+static QLineEdit *addField(QFormLayout *pForm, const char *strName, const char *strHint, bool fFile = false, QCheckBox *pPreset = 0)
 {
     QLineEdit *pEdit = new QLineEdit;
     QLabel *pLabel = fieldLabel(pEdit, strName, strHint);
@@ -123,6 +123,12 @@ static QLineEdit *addField(QFormLayout *pForm, const char *strName, const char *
         {
             pBrowse->setText(UIHardwareOptions::tr("Browse…"));
         });
+        if (pPreset)
+        {
+            pLine->insertWidget(0, pPreset);
+            QObject::connect(pPreset, &QCheckBox::toggled, pEdit, &QWidget::setDisabled);
+            QObject::connect(pPreset, &QCheckBox::toggled, pBrowse, &QWidget::setDisabled);
+        }
         pLine->addWidget(pBrowse);
         QObject::connect(pBrowse, &QPushButton::clicked, pEdit, [pEdit, strName]()
         {
@@ -359,8 +365,9 @@ UIProcessorOptions::UIProcessorOptions(QWidget *pParent, QWidget *pBoard)
         populateFirmware();
         m_pFirmware->setCurrentIndex(index);
     });
+    m_pLibreboot = new QCheckBox("Libreboot");
     m_pBios = addField(pBoot, QT_TRANSLATE_NOOP("UIHardwareOptions", "BIOS ROM"),
-                       QT_TRANSLATE_NOOP("UIHardwareOptions", "Built-in BIOS"), true);
+                       QT_TRANSLATE_NOOP("UIHardwareOptions", "Built-in BIOS"), true, m_pLibreboot);
     m_pEfi = addField(pBoot, QT_TRANSLATE_NOOP("UIHardwareOptions", "EFI ROM"),
                       QT_TRANSLATE_NOOP("UIHardwareOptions", "Built-in EFI"), true);
     QVBoxLayout *pLayout = new QVBoxLayout(this);
@@ -439,6 +446,7 @@ void UIProcessorOptions::populateFirmware()
 void UIProcessorOptions::enableEfi(bool enabled)
 {
     m_pFirmware->setEnabled(enabled);
+    m_pLibreboot->setEnabled(!enabled);
 }
 
 void UIProcessorOptions::setValues(const UISystemOverrides &data)
@@ -449,7 +457,8 @@ void UIProcessorOptions::setValues(const UISystemOverrides &data)
     populateFirmware();
     m_pFirmware->setCurrentIndex(qMax(0, m_pFirmware->findData(data.firmware)));
     qobject_cast<QFormLayout *>(m_pBios->parentWidget()->layout())->setRowVisible(1, data.x86);
-    m_pBios->setText(data.bios);
+    m_pLibreboot->setChecked(data.bios == "Libreboot");
+    m_pBios->setText(m_pLibreboot->isChecked() ? QString() : data.bios);
     m_pEfi->setText(data.efi);
     m_pBrand->setText(data.brand);
     m_pVendorMode->setCurrentIndex(qMax(0, m_pVendorMode->findData(data.vendorMode)));
@@ -462,7 +471,7 @@ UISystemOverrides UIProcessorOptions::values() const
     data.windows = m_fWindows;
     data.brand = m_pBrand->text();
     data.vendorMode = m_pVendorMode->currentData().toString();
-    data.bios = m_pBios->text();
+    data.bios = m_pLibreboot->isChecked() ? QString("Libreboot") : m_pBios->text();
     data.efi = m_pEfi->text();
     data.firmware = KFirmwareType(m_pFirmware->currentData().toInt());
     return data;
@@ -472,7 +481,7 @@ bool UIProcessorOptions::confirmChanges(const UISystemOverrides &old) const
 {
     const UISystemOverrides data = values();
     QStringList changes;
-    if (data.bios != old.bios)
+    if (data.bios != old.bios && data.bios != "Libreboot")
         changes << data.bios;
     if (data.efi != old.efi)
         changes << data.efi;

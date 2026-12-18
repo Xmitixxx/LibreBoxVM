@@ -436,6 +436,10 @@ typedef struct DEVQEMUFWCFG
     bool                                fRamfbSupported;
     /** Flag whether the DMA interface is available. */
     bool                                fDmaEnabled;
+    /** Number of guest vCPUs exposed via fw_cfg (HyperBox/coreboot/SeaBIOS). */
+    uint16_t                            cCpus;
+    /** Flag whether the SeaBIOS boot menu is enabled via fw_cfg. */
+    bool                                fBootMenu;
 
     /** Scratch buffer for config item specific data. */
     union
@@ -475,6 +479,54 @@ static DECLCALLBACK(int) qemuFwCfgR3SetupVersion(PDEVQEMUFWCFG pThis, PCQEMUFWCF
     RT_NOREF(pThis, pItem);
     memcpy(&pThis->u.ab[0], &pThis->u32Version, sizeof(pThis->u32Version));
     *pcbItem = sizeof(pThis->u32Version);
+    return VINF_SUCCESS;
+}
+
+
+/**
+ * @interface_method_impl{QEMUFWCFGITEM,pfnSetup, Sets up the below-4GB RAM size configuration item.}
+ */
+static DECLCALLBACK(int) qemuFwCfgR3SetupRamSize(PDEVQEMUFWCFG pThis, PCQEMUFWCFGITEM pItem, uint32_t *pcbItem)
+{
+    RT_NOREF(pItem);
+    pThis->u.u64 = (uint64_t)PDMDevHlpMMPhysGetRamSizeBelow4GB(pThis->pDevIns);
+    *pcbItem = sizeof(pThis->u.u64);
+    return VINF_SUCCESS;
+}
+
+
+/**
+ * @interface_method_impl{QEMUFWCFGITEM,pfnSetup, Sets up the nographic (0 = graphics enabled) configuration item.}
+ */
+static DECLCALLBACK(int) qemuFwCfgR3SetupNoGraphic(PDEVQEMUFWCFG pThis, PCQEMUFWCFGITEM pItem, uint32_t *pcbItem)
+{
+    RT_NOREF(pItem);
+    pThis->u.u16 = 0; /* Graphics enabled */
+    *pcbItem = sizeof(pThis->u.u16);
+    return VINF_SUCCESS;
+}
+
+
+/**
+ * @interface_method_impl{QEMUFWCFGITEM,pfnSetup, Sets up the CPU count configuration item.}
+ */
+static DECLCALLBACK(int) qemuFwCfgR3SetupCpuCount(PDEVQEMUFWCFG pThis, PCQEMUFWCFGITEM pItem, uint32_t *pcbItem)
+{
+    RT_NOREF(pItem);
+    pThis->u.u16 = pThis->cCpus;
+    *pcbItem = sizeof(pThis->u.u16);
+    return VINF_SUCCESS;
+}
+
+
+/**
+ * @interface_method_impl{QEMUFWCFGITEM,pfnSetup, Sets up the SeaBIOS boot menu configuration item.}
+ */
+static DECLCALLBACK(int) qemuFwCfgR3SetupBootMenu(PDEVQEMUFWCFG pThis, PCQEMUFWCFGITEM pItem, uint32_t *pcbItem)
+{
+    RT_NOREF(pItem);
+    pThis->u.u16 = pThis->fBootMenu ? 1 : 0;
+    *pcbItem = sizeof(pThis->u.u16);
     return VINF_SUCCESS;
 }
 
@@ -785,6 +837,11 @@ static const QEMUFWCFGITEM g_aQemuFwCfgItems[] =
     /** u16Selector                         pszItem         pszCfgmKey           pfnSetup                    pfnRead                         pfnWrite                   pfnCleanup */
     { QEMU_FW_CFG_ITEM_SIGNATURE,           "Signature",    NULL,                qemuFwCfgR3SetupSignature,  qemuFwCfgR3ReadSimple,          NULL,                      NULL                      },
     { QEMU_FW_CFG_ITEM_VERSION,             "Version",      NULL,                qemuFwCfgR3SetupVersion,    qemuFwCfgR3ReadSimple,          NULL,                      NULL                      },
+    { QEMU_FW_CFG_ITEM_RAM_SIZE,            "RamSize",      NULL,                qemuFwCfgR3SetupRamSize,    qemuFwCfgR3ReadSimple,          NULL,                      NULL                      },
+    { QEMU_FW_CFG_ITEM_GRAPHICS_ENABLED,    "NoGraphic",    NULL,                qemuFwCfgR3SetupNoGraphic,  qemuFwCfgR3ReadSimple,          NULL,                      NULL                      },
+    { QEMU_FW_CFG_ITEM_SMP_CPU_COUNT,       "NbCpus",       NULL,                qemuFwCfgR3SetupCpuCount,   qemuFwCfgR3ReadSimple,          NULL,                      NULL                      },
+    { QEMU_FW_CFG_ITEM_BOOT_MENU,           "BootMenu",     NULL,                qemuFwCfgR3SetupBootMenu,   qemuFwCfgR3ReadSimple,          NULL,                      NULL                      },
+    { QEMU_FW_CFG_ITEM_MAX_CPU_COUNT,       "MaxCpus",      NULL,                qemuFwCfgR3SetupCpuCount,   qemuFwCfgR3ReadSimple,          NULL,                      NULL                      },
     { QEMU_FW_CFG_ITEM_KERNEL_SIZE,         "KrnlSz",       "KernelImage",       qemuFwCfgR3SetupCfgmFileSz, qemuFwCfgR3ReadSimple,          NULL,                      NULL                      },
     { QEMU_FW_CFG_ITEM_KERNEL_DATA,         "KrnlDat",      "KernelImage",       qemuFwCfgR3SetupCfgmFile,   qemuFwCfgR3ReadVfsFile,         NULL,                      qemuFwCfgR3CleanupVfsFile },
     { QEMU_FW_CFG_ITEM_INITRD_SIZE,         "InitrdSz",     "InitrdImage",       qemuFwCfgR3SetupCfgmFileSz, qemuFwCfgR3ReadSimple,          NULL,                      NULL                      },
@@ -840,9 +897,11 @@ static int qemuFwCfgItemSelect(PDEVQEMUFWCFG pThis, uint16_t uCfgItem)
     {
         for (uint32_t i = 0; i < RT_ELEMENTS(g_aQemuFwCfgItems); i++)
         {
-            pCfgItem = &g_aQemuFwCfgItems[i];
-            if (pCfgItem->uCfgItem == uCfgItem)
+            if (g_aQemuFwCfgItems[i].uCfgItem == uCfgItem)
+            {
+                pCfgItem = &g_aQemuFwCfgItems[i];
                 break;
+            }
         }
     }
 
@@ -1077,6 +1136,15 @@ static DECLCALLBACK(VBOXSTRICTRC) qemuFwCfgIoPortRead(PPDMDEVINS pDevIns, void *
                 rc = PDMDevHlpDBGFStop(pDevIns, RT_SRC_POS, "Port=%#x cb=%d\n", offPort, cb);
             break;
         }
+
+        case QEMU_FW_CFG_OFF_DMA_HIGH:
+            if (cb == 4 && pThis->fDmaEnabled)
+                *pu32 = RT_H2BE_U32((uint32_t)(QEMU_FW_CFG_DMA_ADDR_SIGNATURE >> 32));
+            break;
+        case QEMU_FW_CFG_OFF_DMA_LOW:
+            if (cb == 4 && pThis->fDmaEnabled)
+                *pu32 = RT_H2BE_U32((uint32_t)(QEMU_FW_CFG_DMA_ADDR_SIGNATURE & UINT32_MAX));
+            break;
 
         default:
             rc = PDMDevHlpDBGFStop(pDevIns, RT_SRC_POS, "Port=%#x cb=%d\n", offPort, cb);
@@ -2240,12 +2308,22 @@ static DECLCALLBACK(int) qemuFwCfgConstruct(PPDMDEVINS pDevIns, int iInstance, P
                                            "|InitrdImage"
                                            "|SetupImage"
                                            "|CmdLine"
-                                           "|QemuRamfbSupport",
+                                           "|QemuRamfbSupport"
+                                           "|NumCPUs"
+                                           "|BootMenu",
                                            "");
 
     int rc = pHlp->pfnCFGMQueryBoolDef(pCfg, "DmaEnabled", &pThis->fDmaEnabled, false);
     if (RT_FAILURE(rc))
         return PDMDEV_SET_ERROR(pDevIns, rc, N_("Configuration error: Failed to read \"DmaEnabled\""));
+
+    rc = pHlp->pfnCFGMQueryU16Def(pCfg, "NumCPUs", &pThis->cCpus, 1);
+    if (RT_FAILURE(rc))
+        return PDMDEV_SET_ERROR(pDevIns, rc, N_("Configuration error: Failed to read \"NumCPUs\""));
+
+    rc = pHlp->pfnCFGMQueryBoolDef(pCfg, "BootMenu", &pThis->fBootMenu, false);
+    if (RT_FAILURE(rc))
+        return PDMDEV_SET_ERROR(pDevIns, rc, N_("Configuration error: Failed to read \"BootMenu\""));
 
     /*
      * Init the data.

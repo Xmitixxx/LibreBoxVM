@@ -900,8 +900,9 @@ static uint32_t vbe_ioport_read_data(PVGASTATE pThis, uint32_t addr)
             switch (idxVbe)
             {
                 case VBE_DISPI_INDEX_VBOX_VIDEO:
-                    /* Reading from the port means that the old additions are requesting the number of monitors. */
-                    val = 1;
+                    /* In QEMU/coreboot Bochs VBE ID5 mode, index 0xa is VIDEO_MEMORY_64K.
+                     * Otherwise (VBox Guest Additions), it reports monitor count (1). */
+                    val = pThis->vbe_regs[VBE_DISPI_INDEX_ID] == 0xb0c5 ? (pThis->vram_size >> 16) : 1;
                     break;
                 case VBE_DISPI_INDEX_CFG:
                     val = vbe_read_cfg(pThis);
@@ -996,6 +997,7 @@ static VBOXSTRICTRC vbe_ioport_write_data(PPDMDEVINS pDevIns, PVGASTATE pThis, P
                 val == VBE_DISPI_ID2 ||
                 val == VBE_DISPI_ID3 ||
                 val == VBE_DISPI_ID4 ||
+                val == 0xb0c5        || /* VBE_DISPI_ID5 (QEMU/coreboot bochs driver) */
                 /* VBox extensions. */
                 val == VBE_DISPI_ID_VBOX_VIDEO ||
                 val == VBE_DISPI_ID_ANYX       ||
@@ -6880,6 +6882,7 @@ static DECLCALLBACK(int)   vgaR3Construct(PPDMDEVINS pDevIns, int iInstance, PCF
                                             "|VMSVGA3dVideoAcceleration"
 # endif
                                             "|SuppressNewYearSplash"
+                                            "|NoVgaBios"
                                             "|3DEnabled";
 
     PDMDEV_VALIDATE_CONFIG_RETURN(pDevIns, s_szMscWorkaround, "");
@@ -7171,7 +7174,7 @@ static DECLCALLBACK(int)   vgaR3Construct(PPDMDEVINS pDevIns, int iInstance, PCF
 
 # ifdef CONFIG_BOCHS_VBE
         REG_PORT(0x1ce,  1, vgaIoPortWriteVbeIndex, vgaIoPortReadVbeIndex,  "VBE Index",                &pThis->hIoPortVbeIndex);
-        REG_PORT(0x1cf,  1, vgaIoPortWriteVbeData,  vgaIoPortReadVbeData,   "VBE Data",                 &pThis->hIoPortVbeData);
+        REG_PORT(0x1cf,  2, vgaIoPortWriteVbeData,  vgaIoPortReadVbeData,   "VBE Data",                 &pThis->hIoPortVbeData);
 # endif /* CONFIG_BOCHS_VBE */
 
 # ifdef VBOX_WITH_HGSMI
@@ -7197,6 +7200,21 @@ static DECLCALLBACK(int)   vgaR3Construct(PPDMDEVINS pDevIns, int iInstance, PCF
                                          "VGA - VGA Video Buffer", &pThis->hMmioLegacy);
         AssertRCReturn(rc, rc);
 
+        /*
+         * Optional skip of VGA BIOS ROM registration at 0xC0000 (e.g. Coreboot/Libreboot
+         * where SeaBIOS loads its own SeaVGABIOS into 0xC0000).
+         */
+        bool fNoVgaBios = false;
+        rc = pHlp->pfnCFGMQueryBoolDef(pCfg, "NoVgaBios", &fNoVgaBios, false);
+        if (RT_FAILURE(rc))
+            return PDMDEV_SET_ERROR(pDevIns, rc, N_("Configuration error: Querying \"NoVgaBios\" as a boolean failed"));
+
+        if (fNoVgaBios)
+        {
+            LogRel(("VGA: Skipping VGA BIOS ROM registration at 0xC0000 (NoVgaBios=true).\n"));
+        }
+        else
+        {
         /*
          * Get the VGA BIOS ROM file name.
          */
@@ -7317,6 +7335,7 @@ static DECLCALLBACK(int)   vgaR3Construct(PPDMDEVINS pDevIns, int iInstance, PCF
         rc = PDMDevHlpROMRegister(pDevIns, 0x000c0000, RT_MAX(cbVgaBiosBinary, 36*_1K), pbVgaBiosBinary, cbVgaBiosBinary,
                                   fFlags, "VGA BIOS");
         AssertRCReturn(rc, rc);
+        } /* !fNoVgaBios */
     }
 
     /*
@@ -7815,7 +7834,7 @@ static DECLCALLBACK(int) vgaRZConstruct(PPDMDEVINS pDevIns)
 
 # ifdef CONFIG_BOCHS_VBE
         REG_PORT(0x1ce,  1, vgaIoPortWriteVbeIndex, vgaIoPortReadVbeIndex,  "VBE Index",                pThis->hIoPortVbeIndex);
-        REG_PORT(0x1cf,  1, vgaIoPortWriteVbeData,  vgaIoPortReadVbeData,   "VBE Data",                 pThis->hIoPortVbeData);
+        REG_PORT(0x1cf,  2, vgaIoPortWriteVbeData,  vgaIoPortReadVbeData,   "VBE Data",                 pThis->hIoPortVbeData);
 # endif /* CONFIG_BOCHS_VBE */
 
 # undef REG_PORT
