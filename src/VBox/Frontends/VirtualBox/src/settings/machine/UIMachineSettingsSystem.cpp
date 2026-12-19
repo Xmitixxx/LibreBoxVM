@@ -26,6 +26,7 @@
  */
 
 /* Qt includes: */
+#include <QMessageBox>
 #include <QVBoxLayout>
 
 /* GUI includes: */
@@ -967,7 +968,21 @@ QPushButton *UIMachineSettingsSystem::leanButton() const
 
 bool UIMachineSettingsSystem::confirmOverrides() const
 {
-    return !isMachineOffline() || m_pProcessorOptions->confirmChanges(m_pCache->base().m_overrides);
+    if (!isMachineOffline())
+        return true;
+    const UISystemOverrides overrides = m_pProcessorOptions->values();
+    if (   overrides.x86
+        && overrides.bios == "Libreboot"
+        && !m_pEditorMotherboardFeatures->isEnabledEfi()
+        && (   chipsetType() != KChipsetType_PIIX3
+            || (   !m_pEditorMotherboardFeatures->isEnabledIoApic()
+                && m_pEditorVCPU->value() == 1)))
+    {
+        QMessageBox::warning(window(), tr("Firmware"),
+                             tr("Libreboot requires the PIIX3 chipset and I/O APIC."));
+        return false;
+    }
+    return m_pProcessorOptions->confirmChanges(m_pCache->base().m_overrides);
 }
 
 bool UIMachineSettingsSystem::saveData()

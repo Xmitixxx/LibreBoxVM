@@ -73,15 +73,16 @@ static inline const char *CPUMBrandVendor(const char *pszBrand, bool *pfAdvanced
 }
 
 /** Windows probes vendor-specific MSRs during early boot. A brand label
- *  cannot supply the other x86 vendor's MSR and instruction semantics. */
-static inline bool CPUMWindowsBrandConflicts(const char *pszVendor)
+ *  cannot supply the MSRs or instruction semantics associated with another vendor. */
+static inline bool CPUMWindowsBrandConflicts(const char *pszVendor, bool fAdvanced)
 {
 #if defined(RT_ARCH_AMD64) || defined(RT_ARCH_X86)
     return pszVendor
-        && (   (!strcmp(pszVendor, "GenuineIntel") && ASMIsAmdCpu())
+        && (   fAdvanced
+            || (!strcmp(pszVendor, "GenuineIntel") && ASMIsAmdCpu())
             || (!strcmp(pszVendor, "AuthenticAMD") && ASMIsIntelCpu()));
 #else
-    RT_NOREF(pszVendor);
+    RT_NOREF(pszVendor, fAdvanced);
     return false;
 #endif
 }

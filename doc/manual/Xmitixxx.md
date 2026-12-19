@@ -16,7 +16,7 @@ On x86, **CPU profiles** groups Intel and AMD x86 profiles under **Standard**. T
 - **Dynamic** applies the vendor associated with the selected profile. Non-x86 CPU profiles use synthetic vendor identifiers. Some guests may fail to boot with these identifiers. Debian 13 Live encountered a kernel panic with the Wii U profile and the IBM vendor identifier.
 - **Original** keeps the base vendor and applies the selected name. If the guest fails to boot, power off the VM, choose this mode, save, and restart the VM.
 
-Unknown names retain the base vendor behavior. Manually configured CPUID vendor leaves take precedence. CPU names are limited to 48 ASCII characters. Each VM stores its own vendor mode.
+Windows guests retain the original vendor for advanced profiles and cross-vendor Intel/AMD profiles, including in Dynamic mode. Unknown names retain the base vendor behavior. Manually configured CPUID vendor leaves take precedence. CPU names are limited to 48 ASCII characters. Each VM stores its own vendor mode.
 
 The GPU name is an SMBIOS Type 41 label on x86 VMs running with BIOS or EFI. Guest drivers use the controller's existing PCI IDs and may display the virtual GPU model. On Linux, run `sudo dmidecode -t 41` or read the PCI device's `label` file when available. To convert a legacy GPU ID that the catalog recognizes into a name, reopen Settings and save.
 
@@ -29,11 +29,13 @@ In **System → Processor → QEMU**, **QEMU models** queries the installed emul
 
 On Linux, the new VM wizard selects Libreboot 25.06 for manual x86-64 Linux installations with legacy BIOS, PIIX3, I/O APIC, one virtual CPU, at least 2 GiB of RAM and no reused disk. The ROM must be installed beside the manager. Existing VMs, Windows guests, UEFI and unattended installations keep their previous defaults.
 
-With the VM powered off, open **Settings → System → Motherboard** in Expert mode. Disable UEFI and check **Libreboot**. To return to the built-in BIOS, uncheck **Libreboot** and clear the BIOS ROM path. Keep UEFI enabled for disks that require it.
+With the VM powered off, open **Settings → System → Motherboard** in Expert mode. Disable UEFI, select the PIIX3 chipset, enable I/O APIC, and check **Libreboot**. To return to the built-in BIOS, uncheck **Libreboot** and clear the BIOS ROM path. Keep UEFI enabled for disks that require it.
 
 SeaBIOS boots local media first. Press **Esc** at the Libreboot prompt to select the DVD, GRUB, Memtest or U-Boot. Select the DVD directly if GRUB cannot find the ISO. Libreboot supplies its own ACPI and SMBIOS tables, so custom GPU labels may be absent. The session uses VMSVGA for the framebuffer without changing the saved graphics controller.
 
-**Experimental support.** On Linux/KVM, Libreboot uses the userspace APIC. With multiple vCPUs and the KVM paravirtualization provider, LibreBoxVM selects native guest timers for the session to prevent startup stalls. Hardware acceleration stays enabled. The VM keeps its saved provider setting. Debian 13 Live reached the desktop and Tiny10 reached Windows Setup with two vCPUs. On a Windows host using WHPX, Libreboot launched the Windows 7 SP1 x64 ISO, but the display went black after the kernel started. Use the built-in BIOS for Windows 7. A full Windows installation with Libreboot still needs testing.
+**Experimental support.** On Linux/KVM, Libreboot uses the userspace APIC. With multiple vCPUs and the KVM paravirtualization provider, LibreBoxVM selects native guest timers for the session to prevent startup stalls. Hardware acceleration stays enabled. The VM keeps its saved provider setting. Debian 13 Live reached the desktop and Tiny10 reached Windows Setup with two vCPUs. On a Windows host using WHPX, Libreboot launched the Windows 7 SP1 x64 ISO, but the display went black after the kernel started. A cold boot of a Windows 7 VM on a Windows host uses the built-in BIOS for the session and reports the fallback. The saved firmware selection stays intact. For other Windows guests using the Libreboot VMSVGA controller, 3D acceleration is disabled for the session. Tiny10 x64 was installed to a blank SATA disk using the built-in BIOS, then reached the desktop using Libreboot with the installation ISO ejected. Running the entire Windows installation under Libreboot still needs testing.
+
+On the tested Linux host, the Tiny10 installer stalled while reading an IDE optical drive. Moving the same ISO to a SATA optical drive let file extraction complete. Use SATA for the installation media when troubleshooting this symptom.
 
 ### Firmware provenance
 

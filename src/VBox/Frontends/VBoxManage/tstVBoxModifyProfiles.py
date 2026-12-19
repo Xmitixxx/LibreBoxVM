@@ -45,9 +45,9 @@ class ModifyTests(unittest.TestCase):
                         log = (root / vm / 'Logs' / 'VBox.log').read_text(errors='replace')
                         if cpu:
                             self.assertIn(brand, log)
-                            vendor = 'original' if mode == 'auto' and os_id.startswith('Windows') else mode
+                            vendor = 'original' if os_id.startswith('Windows') else mode
                             self.assertRegex(log, r'BrandVendorMode\s+<string>\s+= "' + vendor + '"')
-                            if mode == 'dynamic':
+                            if mode == 'dynamic' and not os_id.startswith('Windows'):
                                 self.assertRegex(log, r'\bName:\s+IBM\s')
                         self.assertEqual('DmiGpuName' in log, gpu)
                         if 'NEM: KVM_CAP' in ' '.join(log.split()) and os_id.startswith('Windows'):
@@ -79,6 +79,30 @@ class ModifyTests(unittest.TestCase):
                         self.assertEqual(match.group(1), native)
                 finally:
                     self.manage('controlvm', vm, 'poweroff')
+            self.manage('unregistervm', vm)
+
+    @unittest.skipUnless(os.environ.get('VBOX_TEST_PROFILE_BOOT') == '1', 'requires a working x86 VM backend')
+    def test_libreboot_windows_3d_fallback(self):
+        """A firmware-induced switch to VMSVGA also needs the Windows 3D safeguard."""
+        with tempfile.TemporaryDirectory(prefix='vbox-libreboot-boot-') as name:
+            root = Path(name)
+            self.env = dict(os.environ, VBOX_USER_HOME=name, VBOX_IPC_SOCKETID=root.name)
+            vm = 'LibrebootBoot'
+            self.manage('createvm', '--name', vm, '--ostype', 'Windows10_64', '--basefolder', name, '--register')
+            self.manage('modifyvm', vm, '--memory', '512', '--nic1', 'none', '--firmware', 'bios',
+                        '--bios-rom', 'libreboot', '--chipset', 'piix3', '--ioapic', 'on',
+                        '--graphicscontroller', 'vboxsvga', '--accelerate-3d', 'on')
+            self.manage('startvm', vm, '--type', 'headless')
+            try:
+                log = (root / vm / 'Logs' / 'VBox.log').read_text(errors='replace')
+                self.assertIn('Libreboot Windows compatibility', log)
+                self.assertRegex(log, r'CorebootMode\s+<integer>\s+= 0x0*1\b')
+                self.assertRegex(log, r'3DEnabled\s+<integer>\s+= 0x0+\s')
+                info = self.manage('showvminfo', vm, '--machinereadable')
+                self.assertIn('accelerate3d="on"', info)
+                self.assertIn('graphicscontroller="vboxsvga"', info)
+            finally:
+                self.manage('controlvm', vm, 'poweroff')
             self.manage('unregistervm', vm)
 
     def test_roundtrip(self):

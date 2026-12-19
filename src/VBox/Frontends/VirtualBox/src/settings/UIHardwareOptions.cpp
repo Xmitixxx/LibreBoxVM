@@ -423,12 +423,12 @@ void UIProcessorOptions::updateVendor()
     m_pVendorMode->setItemText(0, m_fWindows ? UIHardwareOptions::tr("Automatic")
                                              : UIHardwareOptions::tr("Automatic (dynamic for standard profiles)"));
     if (   vendor.isEmpty() || mode == 2 || (mode == 0 && (m_fWindows || fAdvanced))
-        || (m_fWindows && CPUMWindowsBrandConflicts(vendor.toLatin1().constData())))
-        m_pVendor->setText(mode == 0 && fAdvanced && !vendor.isEmpty()
+        || (m_fWindows && CPUMWindowsBrandConflicts(vendor.toLatin1().constData(), fAdvanced)))
+        m_pVendor->setText(!m_fWindows && mode == 0 && fAdvanced && !vendor.isEmpty()
             ? UIHardwareOptions::tr("Advanced · Original vendor retained. Select Dynamic to use %1.").arg(vendor)
             : UIHardwareOptions::tr("Original vendor retained."));
     else
-        m_pVendor->setText((m_fWindows || fAdvanced) ? UIHardwareOptions::tr("Advanced · %1 · Risk of kernel panic.").arg(vendor)
+        m_pVendor->setText(fAdvanced ? UIHardwareOptions::tr("Advanced · %1 · Risk of kernel panic.").arg(vendor)
                                    : UIHardwareOptions::tr("Standard · %1").arg(vendor));
 }
 
@@ -500,8 +500,7 @@ bool UIProcessorOptions::confirmChanges(const UISystemOverrides &old) const
     {
         bool fAdvanced;
         const QString vendor = vendorFor(data.brand, fAdvanced);
-        if (   (m_fWindows || fAdvanced) && !vendor.isEmpty()
-            && !(m_fWindows && CPUMWindowsBrandConflicts(vendor.toLatin1().constData())))
+        if (!m_fWindows && fAdvanced && !vendor.isEmpty())
         {
             QMessageBox warning(QMessageBox::Warning, UIHardwareOptions::tr("Advanced CPU profile"),
                 UIHardwareOptions::tr("Using vendor ID %1 may prevent the system from booting (kernel panic). "
