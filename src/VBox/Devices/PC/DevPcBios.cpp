@@ -52,6 +52,7 @@
 
 #include "VBoxDD.h"
 #include "VBoxDD2.h"
+#include <iprt/sha.h>
 #include "DevPcBios.h"
 #include "DevFwCommon.h"
 
@@ -1408,6 +1409,37 @@ static int pcbiosBootFromCfg(PPDMDEVINS pDevIns, PCFGMNODE pCfg, const char *psz
 
 
 /**
+ * Windows 7 needs VGA mode changes that the framebuffer-only SeaVGABIOS
+ * cannot provide. Substitute the same VGA option ROM as the classic BIOS
+ * in the private image, leaving the firmware file and SeaBIOS intact.
+ */
+static bool pcbiosLibrebootVga(uint8_t *pbRom, uint32_t cbRom)
+{
+    /* These CBFS offsets apply only to the bundled Libreboot 25.06 image. */
+    static const uint8_t s_abHash[RTSHA256_HASH_SIZE] =
+    {
+        0xdd, 0xfb, 0x79, 0xcd, 0xe9, 0x61, 0xac, 0x34, 0xea, 0x62, 0xd4, 0xd2, 0xf5, 0xf4, 0x87, 0xa0,
+        0xf5, 0xe5, 0x5e, 0xe7, 0xe7, 0xb4, 0x3d, 0x53, 0xbe, 0x5c, 0x41, 0x22, 0x5d, 0x05, 0x08, 0x63
+    };
+    if (cbRom != 12 * _1M || g_cbVgaBiosBinary386 != _32K || !RTSha256Check(pbRom, cbRom, s_abHash))
+        return false;
+
+    /* Split the free CBFS entry, preserving 64-byte alignment and the boot block. */
+    const uint32_t offOld = 0xace80;
+    const uint32_t offNew = 0x15ee80;
+    const uint32_t offFree = RT_ALIGN_32(offNew + 48 + _32K, 64);
+    memcpy(pbRom + offFree, pbRom + offNew, 28);
+    uint32_t cbEntry = RT_H2BE_U32(0xbfbfc0 - offFree - 28);
+    memcpy(pbRom + offFree + 8, &cbEntry, sizeof(cbEntry));
+    memcpy(pbRom + offNew, pbRom + offOld, 48);
+    cbEntry = RT_H2BE_U32(_32K);
+    memcpy(pbRom + offNew + 8, &cbEntry, sizeof(cbEntry));
+    memcpy(pbRom + offNew + 48, g_abVgaBiosBinary386, _32K);
+    memcpy(pbRom + offOld + 24, "unusedxx", 8); /* Exclude old entry from vgaroms/. */
+    return true;
+}
+
+/**
  * @interface_method_impl{PDMDEVREG,pfnConstruct}
  */
 static DECLCALLBACK(int)  pcbiosConstruct(PPDMDEVINS pDevIns, int iInstance, PCFGMNODE pCfg)
@@ -1485,7 +1517,7 @@ static DECLCALLBACK(int)  pcbiosConstruct(PPDMDEVINS pDevIns, int iInstance, PCF
                                   "|DmiExposeProcInf"
                                   "|CheckShutdownStatusForSoftReset"
                                   "|ClearShutdownStatusOnHardReset"
-                                  "|CorebootMode"
+                                  "|CorebootMode|LibrebootVga"
                                   ,
                                   "NetBoot");
     /*
@@ -1744,6 +1776,18 @@ static DECLCALLBACK(int)  pcbiosConstruct(PPDMDEVINS pDevIns, int iInstance, PCF
         if (RT_FAILURE(rc))
             return rc;
 
+        bool fLibrebootVga;
+        rc = pHlp->pfnCFGMQueryBoolDef(pCfg, "LibrebootVga", &fLibrebootVga, false);
+        if (RT_FAILURE(rc))
+            return rc;
+        if (pThis->fCorebootMode && fLibrebootVga)
+        {
+            if (!pcbiosLibrebootVga(pThis->pu8PcBios, pThis->cbPcBios))
+                return PDMDEV_SET_ERROR(pDevIns, VERR_NOT_SUPPORTED,
+                                        N_("Windows 7 VGA compatibility requires the bundled Libreboot 25.06 ROM. "
+                                           "Restore the bundled ROM or select the built-in BIOS."));
+            LogRel(("PcBios: Libreboot using the Windows 7 VGA option ROM\n"));
+        }
         LogRel(("PcBios: Using BIOS ROM '%s' with a size of %#x bytes\n", pThis->pszPcBiosFile, pThis->cbPcBios));
     }
     else

@@ -1436,22 +1436,6 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
         Utf8Str strBiosRom;
         if (!fEfiEnabled)
             GetExtraDataBoth(virtualBox, pMachine, "VBoxInternal2/BiosRom", &strBiosRom);
-#ifdef RT_OS_WINDOWS
-        /* Windows 7 loses video after the Libreboot handoff on WHPX.
-           Leave the configuration intact and keep the original device layout
-           when restoring a saved machine. */
-        if (   strBiosRom == "Libreboot"
-            && mMachineState != MachineState_Restoring
-            && (   osTypeId.equals(GUEST_OS_ID_STR_X86("Windows7"))
-                || osTypeId.equals(GUEST_OS_ID_STR_X64("Windows7"))))
-        {
-            strBiosRom.setNull();
-            LogRel(("Libreboot: Using the built-in BIOS for Windows 7 on a Windows host.\n"));
-            i_atVMRuntimeErrorCallbackF(0, "LibrebootWindows7Video",
-                                       N_("This Windows 7 VM will use the built-in BIOS for this session because Libreboot "
-                                          "can lose video during startup on a Windows host."));
-        }
-#endif
         fLibreboot = strBiosRom == "Libreboot";
         if (fLibreboot)
         {
@@ -1540,6 +1524,9 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
             if (fLibreboot)
             {
                 InsertConfigInteger(pBiosCfg, "CorebootMode", 1);
+                if (   osTypeId.equals(GUEST_OS_ID_STR_X86("Windows7"))
+                    || osTypeId.equals(GUEST_OS_ID_STR_X64("Windows7")))
+                    InsertConfigInteger(pBiosCfg, "LibrebootVga", 1);
                 PCFGMNODE pVga = pVMM->pfnCFGMR3GetChild(pDevices, "vga/0/Config");
                 if (pVga)
                     InsertConfigInteger(pVga, "NoVgaBios", 1);
