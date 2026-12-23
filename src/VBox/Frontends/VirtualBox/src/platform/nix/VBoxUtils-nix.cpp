@@ -42,6 +42,10 @@
 #include "VBoxUtils-nix.h"
 
 /* Other VBox includes: */
+#include <VBox/version.h> /* VBOX_PRODUCT */
+
+/* Other VBox includes: */
+#include <VBox/version.h>
 #include <iprt/assert.h>
 #include <iprt/env.h>
 #include <iprt/process.h>
@@ -370,7 +374,7 @@ void NativeWindowSubsystem::toggleHostScrenSaver(bool fInhibit, QVector<DBusScre
         QDBusReply<uint> reply;
         if (fInhibit)
         {
-            reply = screenSaverInterface.call("Inhibit", "Oracle VirtualBox", "ScreenSaverInhibit");
+            reply = screenSaverInterface.call("Inhibit", VBOX_PRODUCT, "ScreenSaverInhibit");
             if (reply.isValid())
                 inOutInhibitMethods[i]->m_iCookie = reply.value();
         }

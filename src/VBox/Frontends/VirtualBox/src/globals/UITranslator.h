@@ -153,6 +153,10 @@ public:
     /* Converts megabytes string to bytes string. */
     static QString megabyteStringToByteString(const QString &strMegaByteString);
 
+    /** Returns the translation with the LibreBoxVM name and links in place of the VirtualBox ones. */
+    virtual QString translate(const char *pszContext, const char *pszSource,
+                              const char *pszDisambiguation = 0, int cNumber = -1) const RT_OVERRIDE;
+
 private:
 
     /** Constructs translator passing @a pParent to the base-class. */

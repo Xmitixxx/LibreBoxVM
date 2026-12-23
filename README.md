@@ -37,19 +37,19 @@ Select the correct Windows version in the VM settings before starting the VM. Li
 
 1. Download `LibreBoxVM-Windows-x64.zip` from [GitHub Releases](https://github.com/Xmitixxx/LibreBoxVM/releases) and extract the entire folder.
 2. Enable hardware virtualization in the host firmware and **Windows Hypervisor Platform** in Windows Features. Restart the host after enabling the feature.
-3. On a PC without an existing VirtualBox installation, run `Setup.cmd` as administrator. It registers machine-wide COM components. The setup script stops if it finds an existing installation or preview directory.
-4. Launch `C:\Program Files\LibreBoxVM Preview\VirtualBox.exe` as a regular user. See `Preview.txt` for removal instructions.
+3. On a PC without an existing VirtualBox or LibreBoxVM installation, run `Setup.cmd` as administrator. It registers machine-wide COM components. The setup script stops if it finds an existing installation or preview directory.
+4. Open **LibreBoxVM** from the Start menu as a regular user, or press Windows+R and type `libreboxvm`. See `Preview.txt` for removal instructions.
 
 This unsigned preview uses Windows Hypervisor Platform. Use NAT for networking. The package excludes USB filter and bridged networking drivers. For a new Windows 7 x64 VM, select **Windows 7 (64-bit)** and use the legacy BIOS. On the tested Windows host, UEFI stalled with two virtual CPUs. One virtual CPU worked with UEFI. Keep the existing firmware type on installed systems that depend on it.
 
 ### Linux x86-64
 
-1. Download `virtualbox-gui-linux-amd64.tar.gz` from the [GitHub releases page](https://github.com/Xmitixxx/LibreBoxVM/releases).
-2. Extract the archive and run `./vbox gui` from the extracted directory.
+1. Download `libreboxvm-linux-amd64.tar.gz` from the [GitHub releases page](https://github.com/Xmitixxx/LibreBoxVM/releases).
+2. Extract the archive to a permanent folder and run `./install.sh` from it. This adds the `libreboxvm` command and a menu entry for your user. You can also run `./libreboxvm` without installing.
 
 The package requires Qt 6.12, including Qt Help and Qt State Machine. Native VM execution requires access to KVM. Optional QEMU sessions require Python 3 and the appropriate `qemu-system-*` executables.
 
-Both previews exclude the Guest Additions ISO and host kernel drivers. 3D acceleration, physical PCI passthrough and macOS host support still need validation. Existing archive and executable names use VirtualBox and VBox.
+Both previews exclude the Guest Additions ISO and host kernel drivers. 3D acceleration, physical PCI passthrough and macOS host support still need validation. Command-line tools and libraries keep their VBox names for compatibility.
 
 ## Documentation and contributions
 

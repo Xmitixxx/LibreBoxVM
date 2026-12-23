@@ -1814,7 +1814,7 @@ void UIMachineLogic::sltTakeScreenshot()
     uimachine()->acquireSettingsFilePath(strSettingsFilePath);
     const QFileInfo fi(strSettingsFilePath);
     const QString strCurrentTime = QDateTime::currentDateTime().toString("dd_MM_yyyy_hh_mm_ss");
-    const QString strFormatDefaultFileName = QString("VirtualBox").append("_").append(uimachine()->machineName()).append("_").append(strCurrentTime);
+    const QString strFormatDefaultFileName = QString("LibreBoxVM").append("_").append(uimachine()->machineName()).append("_").append(strCurrentTime);
     const QString strDefaultFileName = QDir(fi.absolutePath()).absoluteFilePath(strFormatDefaultFileName);
 
     /* Formatting temporary filename for screenshot. It is saved in system temporary directory if available, else in VM folder: */

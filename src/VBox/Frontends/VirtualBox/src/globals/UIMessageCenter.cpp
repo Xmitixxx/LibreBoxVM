@@ -77,7 +77,7 @@ void UIMessageCenter::destroy()
 
 void UIMessageCenter::sltShowHelpWebDialog()
 {
-    uiCommon().openURL("https://www.virtualbox.org");
+    uiCommon().openURL("https://xmitixxx.github.io/LibreBoxVM/");
 }
 
 void UIMessageCenter::sltShowBugTracker()
@@ -97,9 +97,7 @@ void UIMessageCenter::sltShowOracle()
 
 void UIMessageCenter::sltShowOnlineDocumentation()
 {
-    QString strUrl = QString("https://docs.oracle.com/en/virtualization/virtualbox/%1.%2/user/index.html")
-                             .arg(VBOX_VERSION_MAJOR).arg(VBOX_VERSION_MINOR);
-    uiCommon().openURL(strUrl);
+    uiCommon().openURL("https://github.com/Xmitixxx/LibreBoxVM/blob/main/doc/manual/Xmitixxx.md");
 }
 
 void UIMessageCenter::sltShowHelpAboutDialog()

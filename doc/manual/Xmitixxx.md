@@ -4,7 +4,7 @@ This preview is based on VirtualBox OSE 7.2.97 and includes the Qt Manager, VBox
 
 ## Interface language
 
-In the Manager, go to **File → Preferences → Language**. The CPU, GPU, BIOS, EFI, storage, and QEMU options follow the VirtualBox interface language, including in an open Settings window. Model names, technical identifiers, commands, and output from external tools appear in their original form.
+In the Manager, go to **File → Preferences → Language**. The CPU, GPU, BIOS, EFI, storage, and QEMU options follow the interface language, including in an open Settings window. Model names, technical identifiers, commands, and output from external tools appear in their original form.
 
 ## CPU and GPU profiles
 
@@ -50,7 +50,7 @@ The only ROM change is the CBFS `bootorder` payload at offset `0x15ece4`. Replac
 
 ## Linux graphical interface
 
-Extract `virtualbox-gui-linux-amd64.tar.gz` and run `./vbox gui` inside the extracted directory. Install Qt libraries compatible with the Qt 6.12 build, including Qt Help and State Machine. On Arch Linux, the relevant packages are `qt6-base`, `qt6-tools`, and `qt6-scxml`. To inspect missing libraries, run `LD_LIBRARY_PATH="$PWD/bin" ldd bin/UICommon.so`. For QEMU sessions, install Python 3 and put the desired `qemu-system-*` executables on your PATH.
+Extract `libreboxvm-linux-amd64.tar.gz` and run `./libreboxvm` inside the extracted directory. Run `./install.sh` to add the `libreboxvm` command and a menu entry for your user, and `./install.sh --remove` to undo it. Install Qt libraries compatible with the Qt 6.12 build, including Qt Help and State Machine. On Arch Linux, the relevant packages are `qt6-base`, `qt6-tools`, and `qt6-scxml`. To inspect missing libraries, run `LD_LIBRARY_PATH="$PWD/bin" ldd bin/UICommon.so`. For QEMU sessions, install Python 3 and put the desired `qemu-system-*` executables on your PATH.
 
 In **Settings**, **OK** saves the permanent settings together and **Cancel** discards your edits.
 
@@ -69,21 +69,21 @@ Save permanent settings and reopen **Settings** before configuring QEMU. Expand 
 
 ## Getting started
 
-Extract the archive into a private directory. The launcher uses a separate VM registry under `$XDG_CONFIG_HOME/VirtualBox-Xmitixxx-Preview` or `~/.config/VirtualBox-Xmitixxx-Preview`. Native execution requires access to KVM. The package was built on EndeavourOS with GCC 16. Older distributions may require a local build.
+Extract the archive into a private directory. The launcher uses a separate VM registry under `$XDG_CONFIG_HOME/LibreBoxVM` or `~/.config/LibreBoxVM`. If only the `VirtualBox-Xmitixxx-Preview` directory of an earlier release exists, the launcher keeps using it. Native execution requires access to KVM. The package was built on EndeavourOS with GCC 16. Older distributions may require a local build.
 
 ```sh
-./vbox --version
-./vbox createvm --name TestVM --ostype Other_64 --basefolder "$PWD/machines" --register
-./vbox modifyvm TestVM --lean --memory 1024 --nic1 none
-./vbox showvminfo TestVM
-./vbox emulate --help
+./libreboxvm --version
+./libreboxvm createvm --name TestVM --ostype Other_64 --basefolder "$PWD/machines" --register
+./libreboxvm modifyvm TestVM --lean --memory 1024 --nic1 none
+./libreboxvm showvminfo TestVM
+./libreboxvm emulate --help
 ```
 
-A new empty VM needs a disk or boot medium. For native execution, run `./vbox headless --startvm TestVM --vrde off`. Native disk writes persist.
+A new empty VM needs a disk or boot medium. For native execution, run `./libreboxvm headless --startvm TestVM --vrde off`. Native disk writes persist.
 
 ## Native VM settings
 
-Apply these options with `./vbox modifyvm TestVM` while the VM is powered off.
+Apply these options with `./libreboxvm modifyvm TestVM` while the VM is powered off.
 
 | Option | Effect |
 | --- | --- |
@@ -99,7 +99,7 @@ Apply these options with `./vbox modifyvm TestVM` while the VM is powered off.
 Use trusted ROMs suited to the VM. Changing the CPU name replaces the configured CPUID leaves from 0x80000002 through 0x80000004. Run the following command to clear the overrides and disable COM1.
 
 ```sh
-./vbox modifyvm TestVM --bios-rom default --efi-rom default --gpu-name default --x86-cpu-brand default --serial-console off
+./libreboxvm modifyvm TestVM --bios-rom default --efi-rom default --gpu-name default --x86-cpu-brand default --serial-console off
 ```
 
 ## QEMU sessions
@@ -107,12 +107,12 @@ Use trusted ROMs suited to the VM. Changing the CPU name replaces the configured
 Install Python 3 and put the desired `qemu-system-*` executables on your PATH. QEMU runs as a separate process and is installed separately from the preview. The launcher defaults to TCG acceleration with networking disabled.
 
 ```sh
-./vbox emulate --disk test.vdi --lean --serial --headless
-./vbox emulate --arch aarch64 --kernel Image --append 'console=ttyAMA0' --serial --headless
-./vbox emulate --arch x86_64 --accel kvm --disk test.qcow2 --gpu virtio --virtio-net
-./vbox emulate --arch ppc64 --machine pseries --dry-run
-./vbox showvminfo TestVM --machinereadable
-./vbox emulate --vm TestVM --medium DISK_UUID --serial --headless
+./libreboxvm emulate --disk test.vdi --lean --serial --headless
+./libreboxvm emulate --arch aarch64 --kernel Image --append 'console=ttyAMA0' --serial --headless
+./libreboxvm emulate --arch x86_64 --accel kvm --disk test.qcow2 --gpu virtio --virtio-net
+./libreboxvm emulate --arch ppc64 --machine pseries --dry-run
+./libreboxvm showvminfo TestVM --machinereadable
+./libreboxvm emulate --vm TestVM --medium DISK_UUID --serial --headless
 ```
 
 - `--vm` reads the memory size and CPU count of a powered-off VM. For `--medium`, use the attached disk UUID shown as ImageUUID. The launcher uses VBoxManage mediumio to make a temporary raw copy. Allow enough space for the full virtual capacity and keep the VM powered off during the copy. This imports the disk and the basic VM resource settings. QEMU configures its own devices and firmware and starts without the VirtualBox saved state.
@@ -120,7 +120,7 @@ Install Python 3 and put the desired `qemu-system-*` executables on your PATH. Q
 - VirtIO storage, `--virtio-net`, `--gpu virtio`, and `--gpu virtio-gl` require guest drivers. GL mode requires GTK, OpenGL, and compatible QEMU modules.
 - The built-in board presets cover x86, Arm, and RISC-V. Use `--arch` and `--machine` for another QEMU target. Select firmware, PCI devices, and acceleration that the board supports.
 - `--accel hvf` on macOS and `--accel whpx` on Windows select the corresponding QEMU accelerators when available. These host platforms, macOS guests, 3D, and Hyper-V performance still need validation. Windows and macOS use the existing drivers.
-- On Linux, `--affinity shared-l3` selects the largest allowed group of cores sharing an L3 cache. Use it to test cache locality on processors such as Ryzen. `performance` and `efficiency` use the cpu_core and cpu_atom lists on hybrid CPUs. You can also specify a list such as `0-3,6`. For native execution, use `./vbox emulate --native --vm TestVM --affinity shared-l3`. Performance depends on the system and workload.
+- On Linux, `--affinity shared-l3` selects the largest allowed group of cores sharing an L3 cache. Use it to test cache locality on processors such as Ryzen. `performance` and `efficiency` use the cpu_core and cpu_atom lists on hybrid CPUs. You can also specify a list such as `0-3,6`. For native execution, use `./libreboxvm emulate --native --vm TestVM --affinity shared-l3`. Performance depends on the system and workload.
 - `--accel kvm --vfio 0000:01:00.0` requires a Linux PCI function already bound to vfio-pci and alone in its IOMMU group. Configure the device binding before starting the launcher. Use a dedicated device for this experimental option because the guest gains control of the hardware. Physical VFIO still needs validation.
 - `--dry-run` prints the arguments as JSON without starting the VM or copying a disk.
 

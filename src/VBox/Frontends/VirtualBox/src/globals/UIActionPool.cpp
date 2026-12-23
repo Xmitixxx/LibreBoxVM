@@ -3842,12 +3842,7 @@ void UIActionPool::updateMenuHelp()
     fSeparator = addAction(pMenu, action(UIActionIndex_Simple_OnlineDocumentation)) || fSeparator;
     /* 'Web Site' action: */
     fSeparator = addAction(pMenu, action(UIActionIndex_Simple_WebSite)) || fSeparator;
-    /* 'Bug Tracker' action: */
-    fSeparator = addAction(pMenu, action(UIActionIndex_Simple_BugTracker)) || fSeparator;
-    /* 'Forums' action: */
-    fSeparator = addAction(pMenu, action(UIActionIndex_Simple_Forums)) || fSeparator;
-    /* 'Oracle' action: */
-    fSeparator = addAction(pMenu, action(UIActionIndex_Simple_Oracle)) || fSeparator;
+    /* The upstream 'Bug Tracker', 'Forums' and 'Oracle' actions don't apply to LibreBoxVM. */
 
 #ifndef VBOX_WS_MAC
     /* Separator? */

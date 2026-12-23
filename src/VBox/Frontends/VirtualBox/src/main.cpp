@@ -506,6 +506,10 @@ extern "C" DECLEXPORT(int) TrustedMain(int argc, char **argv, char ** /*envp*/)
 
         /* Create application: */
         QApplication a(argc, argv);
+#ifdef VBOX_WS_NIX
+        /* Lets the desktop match the windows with libreboxvm.desktop: */
+        QGuiApplication::setDesktopFileName("libreboxvm");
+#endif
 
 #ifdef VBOX_WS_MAC
         /* Disable menu icons on MacOS X host: */

@@ -4766,8 +4766,6 @@ void UIActionPoolManager::updateMenuCloudWrapper(UIMenu *pMenu)
         fSeparator = false;
     }
 
-    /* 'Try Page' action: */
-    fSeparator = addAction(pMenu, action(UIActionIndexMN_M_Cloud_S_TryPage)) || fSeparator;
     /* 'Help' action: */
     fSeparator = addAction(pMenu, action(UIActionIndexMN_M_Cloud_S_Help)) || fSeparator;
 

@@ -552,7 +552,6 @@ void UICloudProfileManagerWidget::prepareActions()
     addAction(m_pActionPool->action(UIActionIndexMN_M_Cloud_S_Import));
     addAction(m_pActionPool->action(UIActionIndexMN_M_Cloud_S_Remove));
     addAction(m_pActionPool->action(UIActionIndexMN_M_Cloud_T_Details));
-    addAction(m_pActionPool->action(UIActionIndexMN_M_Cloud_S_TryPage));
     addAction(m_pActionPool->action(UIActionIndexMN_M_Cloud_S_Help));
 }
 
@@ -600,7 +599,6 @@ void UICloudProfileManagerWidget::prepareToolBar()
         m_pToolBar->addAction(m_pActionPool->action(UIActionIndexMN_M_Cloud_S_Remove));
         m_pToolBar->addAction(m_pActionPool->action(UIActionIndexMN_M_Cloud_T_Details));
         m_pToolBar->addSeparator();
-        m_pToolBar->addAction(m_pActionPool->action(UIActionIndexMN_M_Cloud_S_TryPage));
         m_pToolBar->addAction(m_pActionPool->action(UIActionIndexMN_M_Cloud_S_Help));
 
 #ifdef VBOX_WS_MAC

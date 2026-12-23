@@ -243,6 +243,32 @@ void UITranslator::loadLanguage(const QString &strLangId /* = QString() */)
     s_fTranslationInProgress = false;
 }
 
+QString UITranslator::translate(const char *pszContext, const char *pszSource,
+                                const char *pszDisambiguation /* = 0 */, int cNumber /* = -1 */) const
+{
+    QString strResult = QTranslator::translate(pszContext, pszSource, pszDisambiguation, cNumber);
+
+    /* The translations cover upstream VirtualBox. Rename the product here instead of in every language file.
+     * The Extension Pack and the Guest Additions keep their name because they are upstream downloads: */
+    const QByteArray source = QByteArray::fromRawData(pszSource, (int)qstrlen(pszSource));
+    if (   (source.contains("VirtualBox") || source.contains("virtualbox.org"))
+        && !source.contains("Extension Pack")
+        && !source.contains("Guest Additions"))
+    {
+        /* Built-in English has no translation: */
+        if (strResult.isEmpty())
+            strResult = QString::fromUtf8(pszSource);
+        strResult.replace("https://docs.oracle.com/en/virtualization/virtualbox/index.html",
+                          "https://github.com/Xmitixxx/LibreBoxVM/blob/main/doc/manual/Xmitixxx.md");
+        /* No trailing slash, it would close the <a> tags which don't quote the link: */
+        strResult.replace("https://www.virtualbox.org", "https://xmitixxx.github.io/LibreBoxVM");
+        strResult.replace("virtualbox.org", "xmitixxx.github.io/LibreBoxVM");
+        strResult.replace("Oracle VirtualBox", "LibreBoxVM");
+        strResult.replace("VirtualBox", "LibreBoxVM");
+    }
+    return strResult;
+}
+
 /* static */
 QString UITranslator::vboxLanguageSubDirectory()
 {

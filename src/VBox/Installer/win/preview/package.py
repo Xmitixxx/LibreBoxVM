@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pefile
 
-# VirtualBox.exe has more imports than the default limit, beyond which pefile
+# The manager has more imports than the default limit, beyond which pefile
 # silently drops the remaining DLLs.
 pefile.MAX_IMPORT_SYMBOLS = 0x100000
 
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[5]
 PLUGINS = ('platforms/qwindows', 'styles/qmodernwindowsstyle', 'imageformats/qsvg', 'imageformats/qico',
            'imageformats/qjpeg', 'iconengines/qsvgicon', 'tls/qschannelbackend',
            'networkinformation/qnetworklistmanager', 'sqldrivers/qsqlite')
-REQUIRED = ('VirtualBox.exe', 'VirtualBoxVM.exe', 'VBoxManage.exe', 'VBoxHeadless.exe', 'VBoxSVC.exe', 'VBoxC.dll',
+REQUIRED = ('LibreBoxVM.exe', 'VirtualBoxVM.exe', 'VBoxManage.exe', 'VBoxHeadless.exe', 'VBoxSVC.exe', 'VBoxC.dll',
             'VBoxProxyStub.dll', 'VBoxVMM.dll', 'VBoxDD.dll', 'VBoxDD2.dll', 'UICommon.dll', 'VBoxEFI-amd64.fd',
             'Libreboot-amd64.rom', 'cpu-models.txt', 'gpu-models.txt')
 
@@ -64,6 +64,7 @@ def main():
     for pattern in ('*.exe', '*.dll', '*-models.txt', 'VBoxEFI-x86.fd', 'VBoxEFI-amd64.fd', 'Libreboot-amd64.rom'):
         for file in args.bin.glob(pattern):
             copy(file, app)
+    (app / 'VirtualBox.exe').rename(app / 'LibreBoxVM.exe')
     absent = [name for name in REQUIRED if not (app / name).exists()]
     if absent:
         raise SystemExit('Missing from the build: ' + ', '.join(absent))
@@ -85,7 +86,7 @@ def main():
     if missing:
         raise SystemExit('Unresolved imports: ' + ', '.join(sorted(missing)))
 
-    for name in ('README.md', 'LICENSE.txt', 'COPYING', 'COPYING.LIB', 'COPYING.CDDL'):
+    for name in ('README.md', 'LICENSE.txt', 'COPYING', 'COPYING.LIB', 'COPYING.CDDL', 'THIRD_PARTY_LICENSES.txt'):
         copy(ROOT / name, dest)
     shutil.copytree(ROOT / 'doc/manual/en_US/dita/licensing/vbox-base', dest / 'licenses')
     # cmd.exe needs CRLF line endings.

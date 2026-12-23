@@ -33,15 +33,13 @@
 #include "UIExecutionQueue.h"
 #include "UIExtension.h"
 #include "UIExtraDataManager.h"
+#include "UICommon.h"
 #include "UIGlobalSession.h"
 #include "UIModalWindowManager.h"
 #include "UINotificationCenter.h"
 #include "UIUpdateDefs.h"
 #include "UIUpdateManager.h"
 #include "UIVersion.h"
-#ifdef VBOX_WITH_UPDATE_REQUEST
-# include "UICommon.h"
-#endif
 
 /* COM includes: */
 #include "CExtPack.h"
@@ -303,12 +301,16 @@ void UIUpdateManager::shutdown()
 
 void UIUpdateManager::sltForceCheck()
 {
-    /* Force call for new version check: */
-    sltCheckIfUpdateIsNecessary(true /* force call */);
+    /* The upstream server only knows about VirtualBox, so show the LibreBoxVM releases instead: */
+    uiCommon().openURL("https://github.com/Xmitixxx/LibreBoxVM/releases");
 }
 
 void UIUpdateManager::sltCheckIfUpdateIsNecessary(bool fForcedCall /* = false */)
 {
+    /* Never offer to replace LibreBoxVM with an upstream VirtualBox release: */
+    if (!fForcedCall)
+        return;
+
     /* If already running: */
     if (m_fIsRunning)
     {

@@ -677,7 +677,6 @@ void UIVirtualBoxWidget::updateToolbar()
             m_pToolBar->addAction(actionPool()->action(UIActionIndexMN_M_Cloud_S_Remove));
             m_pToolBar->addAction(actionPool()->action(UIActionIndexMN_M_Cloud_T_Details));
             m_pToolBar->addSeparator();
-            m_pToolBar->addAction(actionPool()->action(UIActionIndexMN_M_Cloud_S_TryPage));
             m_pToolBar->addAction(actionPool()->action(UIActionIndexMN_M_Cloud_S_Help));
             break;
         }
