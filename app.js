@@ -44,21 +44,23 @@ $('copy').onclick = async () => {
 // Show the newest GitHub release. If GitHub cannot be reached, the links in index.html stay.
 // Every release is a pre-release, so /releases/latest would not find them.
 const repo = 'https://github.com/Xmitixxx/LibreBoxVM/releases/';
-const files = { linux: [/linux.*\.tar\.gz$/i, '.tar.gz'], windows: [/windows.*\.zip$/i, '.zip'] };
+// Windows releases before alpha.16 are ZIP archives.
+const files = { linux: /linux.*\.tar\.gz$/i, windows: /(setup.*\.exe|windows.*\.zip)$/i };
 fetch('https://api.github.com/repos/Xmitixxx/LibreBoxVM/releases?per_page=15')
   .then(r => { if (!r.ok) throw r.status; return r.json(); })
   .then(all => {
     const list = all.filter(r => !r.draft).sort((a, b) => b.published_at.localeCompare(a.published_at));
     const version = r => r.tag_name.replace(/^v/, '');
     const asset = (r, re) => r.assets.find(a => a.state === 'uploaded' && re.test(a.name) && a.browser_download_url.startsWith(repo + 'download/'));
-    const newest = list.find(r => Object.values(files).some(([re]) => asset(r, re)));
+    const newest = list.find(r => Object.values(files).some(re => asset(r, re)));
     if (!newest) return;
     $('ver').textContent = version(newest);
     $('notes').href = repo + 'tag/' + encodeURIComponent(newest.tag_name);
-    for (const [id, [re, ext]] of Object.entries(files)) {
+    for (const [id, re] of Object.entries(files)) {
       const from = list.find(r => asset(r, re));
       if (!from) continue;
       const a = asset(from, re);
+      const ext = a.name.match(/(\.tar)?\.\w+$/)[0];
       $(id).href = a.browser_download_url;
       $(id).textContent = `Download ${from === newest ? '' : version(from) + ' '}${ext} (${Math.round(a.size / 1e6)} MB)`;
     }

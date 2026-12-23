@@ -47,13 +47,13 @@ Model name:  <b id="name">IBM Espresso (Nintendo Wii U)</b></pre><hr>
 <div><h3>39 languages</h3><p>The added menus and warnings follow the language you select in Preferences.</p></div>
 </div></div></section>
 
-<section class="band get" id="download"><div class="in"><h2>Download 0.1.0-alpha.15</h2>
+<section class="band get" id="download"><div class="in"><h2>Download <span id="ver">0.1.0-alpha.16</span></h2>
 <div class="two">
-<div><h3>Linux x86-64</h3><ol><li>Install Qt 6.12 with Qt Help and Qt State Machine.</li><li>Check that your user can access KVM.</li><li>Extract the archive and run <code>./install.sh</code>.</li><li>Open LibreBoxVM from the menu or run <code>libreboxvm</code>.</li></ol>
-<a class="btn" href="https://github.com/Xmitixxx/LibreBoxVM/releases/download/v0.1.0-alpha.15/libreboxvm-linux-amd64.tar.gz">Download .tar.gz (60 MB)</a></div>
-<div><h3>Windows x64</h3><ol><li>Turn on Windows Hypervisor Platform, then restart.</li><li>Remove any VirtualBox or earlier LibreBoxVM installation.</li><li>Extract the ZIP and run <code>Setup.cmd</code> as administrator.</li><li>Open LibreBoxVM from the Start menu.</li></ol>
-<a class="btn" href="https://github.com/Xmitixxx/LibreBoxVM/releases/download/v0.1.0-alpha.15/LibreBoxVM-Windows-x64.zip">Download .zip (65 MB)</a></div></div>
-<p class="note">The Windows build is unsigned. Its setup was tested automatically, but no VM has been started with this exact build. Checksums, release notes and older builds are on the <a href="https://github.com/Xmitixxx/LibreBoxVM/releases">releases page</a>.</p></div></section>
+<div><h3>Linux x86-64</h3><ol><li>Use a recent distribution with glibc 2.42, such as Arch Linux.</li><li>Install Qt 6.12 with Qt Help and Qt State Machine.</li><li>Check that your user can access KVM.</li><li>Extract the archive and run <code>./install.sh</code>.</li><li>Open LibreBoxVM from the menu or run <code>libreboxvm</code>.</li></ol>
+<a class="btn" id="linux" href="https://github.com/Xmitixxx/LibreBoxVM/releases/download/v0.1.0-alpha.16/libreboxvm-linux-amd64.tar.gz">Download .tar.gz (60 MB)</a></div>
+<div><h3>Windows x64</h3><ol><li>Uninstall VirtualBox if you have it. Earlier LibreBoxVM releases are upgraded.</li><li>Shut down your VMs and run the installer.</li><li>Let it turn on Windows Hypervisor Platform, then restart if it asks.</li><li>Open LibreBoxVM from the Start menu.</li></ol>
+<a class="btn" id="windows" href="https://github.com/Xmitixxx/LibreBoxVM/releases/download/v0.1.0-alpha.16/LibreBoxVM-Setup-x64.exe">Download .exe (53 MB)</a></div></div>
+<p class="note">The Windows installer is unsigned, so SmartScreen may show a warning. Read the <a id="notes" href="https://github.com/Xmitixxx/LibreBoxVM/releases/tag/v0.1.0-alpha.16">release notes</a> for test results and known issues. Checksums and older builds are on the <a href="https://github.com/Xmitixxx/LibreBoxVM/releases">releases page</a>.</p></div></section>
 
 <section class="band" id="faq"><div class="in"><h2>Before you install</h2><div class="faq">
 <details open><summary>Is it ready for everyday use?</summary><p>No. It is an alpha preview, so keep important VMs on a stable hypervisor and back up any disk you test with.</p></details>
