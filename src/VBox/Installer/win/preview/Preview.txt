@@ -1,0 +1,24 @@
+LibreBoxVM - Experimental Windows x64 preview
+
+Independent fork of VirtualBox, not affiliated with or supported by Oracle.
+Source: https://github.com/Xmitixxx/LibreBoxVM/tree/@COMMIT@
+
+This unsigned preview requires Windows Hypervisor Platform. Enable it in
+Windows Features and restart Windows before starting a VM.
+Extract the whole folder and run Setup.cmd as administrator on a PC without
+an existing VirtualBox or LibreBoxVM installation. Setup registers
+machine-wide COM components. Then launch VirtualBox.exe from
+Program Files\LibreBoxVM Preview as a regular user.
+
+No kernel drivers, USB filters, bridged networking or Guest Additions are
+included. Use NAT.
+
+To remove the preview, close all VMs and the manager, then run these commands
+from an elevated cmd.exe and delete the folder:
+cd /d "C:\Program Files\LibreBoxVM Preview"
+VBoxSVC.exe /UnregServer
+regsvr32 /u VBoxC.dll
+regsvr32 /u VBoxProxyStub.dll
+
+See the licenses folder for third-party notices. Qt 6.8.3 source archives:
+https://download.qt.io/archive/qt/6.8/6.8.3/submodules/

@@ -1,0 +1,134 @@
+name: Windows x64 preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'doc/**', 'src/VBox/Installer/linux/**']
+  pull_request:
+    paths-ignore: ['**/*.md', 'doc/**', 'src/VBox/Installer/linux/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LB: C:/LB
+  LB_MSYS: C:/msys64/ucrt64/bin
+  LB_QT: C:/LB/Qt/6.8.3/msvc2022_64
+  WDK_VERSION: 10.0.26100.6584
+  SDK_VERSION: 10.0.26100.9457
+
+jobs:
+  build:
+    # Visual Studio 2022 (MSVC 14.4x) is required, so do not use windows-latest.
+    runs-on: windows-2022
+    timeout-minutes: 240
+    steps:
+      - name: Keep LF line endings and allow long paths
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Restore Qt and the Windows headers
+        id: deps
+        uses: actions/cache@v6
+        with:
+          path: |
+            C:/LB/Qt
+            C:/LB/wdk
+            C:/LB/whp
+          key: windows-deps-qt6.8.3-wdk${{ env.WDK_VERSION }}-sdk${{ env.SDK_VERSION }}
+
+      - name: Download Qt and the Windows headers
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory -Force $env:LB | Out-Null
+          Set-Location $env:LB
+          python -m pip install --quiet aqtinstall
+          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -O Qt -m qtscxml qt5compat
+          $nuget = 'https://api.nuget.org/v3-flatcontainer'
+          curl.exe -fsSL --retry 3 "$nuget/microsoft.windows.wdk.x64/$env:WDK_VERSION/microsoft.windows.wdk.x64.$env:WDK_VERSION.nupkg" -o "$env:RUNNER_TEMP/wdk.zip"
+          curl.exe -fsSL --retry 3 "$nuget/microsoft.windows.sdk.cpp/$env:SDK_VERSION/microsoft.windows.sdk.cpp.$env:SDK_VERSION.nupkg" -o "$env:RUNNER_TEMP/sdk.zip"
+          7z x "$env:RUNNER_TEMP/wdk.zip" -owdk c/Include c/Lib -y | Select-Object -Last 3
+          # Only the Hypervisor Platform headers: the rest comes from the installed SDK.
+          7z e "$env:RUNNER_TEMP/sdk.zip" -owhp -r 'WinHv*.h' -y | Select-Object -Last 3
+
+      - name: Set up the toolchain
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          C:\msys64\usr\bin\pacman.exe -Sy --noconfirm --needed mingw-w64-ucrt-x86_64-yasm mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-libxslt mingw-w64-ucrt-x86_64-libxml2
+          python -m pip install --quiet pefile
+          # kBuild does not support spaces in tool paths.
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -version '[17,18)' -products * -property installationPath | Select-Object -First 1
+          New-Item -ItemType Junction -Path C:\LB\VC -Target "$vs\VC" | Out-Null
+          New-Item -ItemType Junction -Path C:\LB\Kits -Target "${env:ProgramFiles(x86)}\Windows Kits\10" | Out-Null
+          $msvc = Get-ChildItem C:\LB\VC\Tools\MSVC -Filter '14.4*' | Sort-Object { [version]$_.Name } | Select-Object -Last 1
+          "LB_MSVC=$($msvc.Name)" >> $env:GITHUB_ENV
+          "LB_PYTHON=$((python -c 'import sys; print(sys.executable)').Replace('\', '/'))" >> $env:GITHUB_ENV
+          Copy-Item .github/windows/LocalConfig.kmk LocalConfig.kmk
+          foreach ($f in "C:\LB\VC\Tools\MSVC\$($msvc.Name)\atlmfc\include\atlbase.h", 'C:\LB\Kits\Include\10.0.22621.0\um\windows.h',
+                         'C:\LB\wdk\c\Include\10.0.26100.0\km\ntifs.h', 'C:\LB\whp\WinHvPlatform.h', "$env:LB_QT/bin/moc.exe",
+                         "$env:LB_MSYS/yasm.exe", "$env:LB_MSYS/nasm.exe", "$env:LB_MSYS/xsltproc.exe", "$env:LB_MSYS/xmllint.exe") {
+            if (-not (Test-Path $f)) { throw "Missing $f" }
+          }
+          "MSVC $($msvc.Name)"
+
+      - name: Build
+        shell: cmd
+        run: |
+          set "SRC=%GITHUB_WORKSPACE:\=/%"
+          set "KBUILD_PATH=%SRC%/kBuild/kBuild"
+          set "KBUILD_DEVTOOLS=%SRC%/tools"
+          set "PATH_OUT_BASE=%SRC%/out"
+          set KBUILD_TARGET=win
+          set KBUILD_TARGET_ARCH=amd64
+          set KBUILD_HOST=win
+          set KBUILD_HOST_ARCH=amd64
+          set "CL=/I%LB%/whp /I%LB%/wdk/c/Include/10.0.26100.0/um"
+          set "PATH=%GITHUB_WORKSPACE%\kBuild\kBuild\bin\win.amd64;%LB_QT:/=\%\bin;%PATH%"
+          kmk -j%NUMBER_OF_PROCESSORS% VBOX_WITH_DRIVERLESS_FORCED=1 KBUILD_TYPE=release LibrebootFirmware VBoxManage VBoxSVC VBoxHeadless VBoxRT VBoxVMM VBoxDD VBoxDD2 VBoxDDU VirtualBox VirtualBoxVM UICommon VBoxC VBoxProxyStub VirtualBoxProfiles VirtualBox-inst-nls VBoxSharedClipboard VBoxSharedFolders VBoxGuestPropSvc VBoxGuestControlSvc VBoxHostChannel VBoxDragAndDropSvc > build.log 2>&1
+          if errorlevel 1 (
+            findstr /i /c:"error C" /c:"error LNK" /c:"fatal error" /c:"error:" /c:"***" /c:"No rule" build.log
+            powershell -NoProfile -Command "Get-Content build.log -Tail 60"
+            exit /b 1
+          )
+
+      - name: Package
+        run: python src/VBox/Installer/win/preview/package.py --bin out/win.amd64/release/bin --qt $env:LB_QT --redist C:/LB/VC/Redist/MSVC --commit $env:GITHUB_SHA --output dist
+
+      - name: Install the package and create a VM
+        shell: cmd
+        run: |
+          call dist\LibreBoxVM-Windows-x64\Setup.cmd || exit /b 1
+          cd /d "%ProgramFiles%\LibreBoxVM Preview"
+          VBoxManage --version || exit /b 1
+          VBoxManage createvm --name CI --ostype Windows10_64 --basefolder "%RUNNER_TEMP%\vms" --register || exit /b 1
+          VBoxManage modifyvm CI --cpus 2 --memory 1024 --bios-rom libreboot || exit /b 1
+          VBoxManage showvminfo CI || exit /b 1
+          VBoxManage unregistervm CI --delete || exit /b 1
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: LibreBoxVM-Windows-x64
+          path: dist
+          if-no-files-found: error
+
+      - name: Upload the build log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-build-log
+          path: build.log
+          if-no-files-found: ignore
