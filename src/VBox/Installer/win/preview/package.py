@@ -53,7 +53,7 @@ def main():
     parser.add_argument('--bin', type=Path, required=True, help='kBuild bin directory')
     parser.add_argument('--qt', type=Path, required=True, help='Qt msvc2022_64 directory')
     parser.add_argument('--redist', type=Path, required=True, help='Visual C++ Redist/MSVC directory')
-    parser.add_argument('--commit', required=True, help='source commit, for Preview.txt')
+    parser.add_argument('--commit', required=True, help='source commit, for Source.txt')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
 
@@ -89,10 +89,8 @@ def main():
     for name in ('README.md', 'LICENSE.txt', 'COPYING', 'COPYING.LIB', 'COPYING.CDDL', 'THIRD_PARTY_LICENSES.txt'):
         copy(ROOT / name, dest)
     shutil.copytree(ROOT / 'doc/manual/en_US/dita/licensing/vbox-base', dest / 'licenses')
-    # cmd.exe needs CRLF line endings.
-    for name in ('Setup.cmd', 'Preview.txt'):
-        text = (ROOT / 'src/VBox/Installer/win/preview' / name).read_text('ascii').replace('@COMMIT@', args.commit)
-        (dest / name).write_text(text, 'ascii', newline='\r\n')
+    text = (ROOT / 'src/VBox/Installer/win/preview/Source.txt').read_text('ascii').replace('@COMMIT@', args.commit)
+    (dest / 'Source.txt').write_text(text, 'ascii', newline='\r\n')
 
     subprocess.run([str(app / 'VBoxManage.exe'), '--version'], check=True)
     print(f'{dest}: {sum(1 for f in dest.rglob("*") if f.is_file())} files')

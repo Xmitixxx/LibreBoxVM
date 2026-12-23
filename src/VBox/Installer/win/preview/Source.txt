@@ -1,0 +1,7 @@
+LibreBoxVM - Experimental Windows x64 preview
+
+Independent fork of VirtualBox, not affiliated with or supported by Oracle.
+LibreBoxVM source: https://github.com/Xmitixxx/LibreBoxVM/tree/@COMMIT@
+Qt 6.8.3 source: https://download.qt.io/archive/qt/6.8/6.8.3/submodules/
+
+The licenses folder has the license texts and third-party notices.

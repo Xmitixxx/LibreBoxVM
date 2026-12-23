@@ -16,6 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  LB_VERSION: 0.1.0-alpha.16
   LB: C:/LB
   LB_MSYS: C:/msys64/ucrt64/bin
   LB_QT: C:/LB/Qt/6.8.3/msvc2022_64
@@ -106,23 +107,85 @@ jobs:
           )
 
       - name: Package
-        run: python src/VBox/Installer/win/preview/package.py --bin out/win.amd64/release/bin --qt $env:LB_QT --redist C:/LB/VC/Redist/MSVC --commit $env:GITHUB_SHA --output dist
-
-      - name: Install the package and create a VM
-        shell: cmd
         run: |
-          call dist\LibreBoxVM-Windows-x64\Setup.cmd || exit /b 1
-          cd /d "%ProgramFiles%\LibreBoxVM"
-          VBoxManage --version || exit /b 1
-          VBoxManage createvm --name CI --ostype Windows10_64 --basefolder "%RUNNER_TEMP%\vms" --register || exit /b 1
-          VBoxManage modifyvm CI --cpus 2 --memory 1024 --bios-rom libreboot || exit /b 1
-          VBoxManage showvminfo CI || exit /b 1
-          VBoxManage unregistervm CI --delete || exit /b 1
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          python src/VBox/Installer/win/preview/package.py --bin out/win.amd64/release/bin --qt $env:LB_QT --redist C:/LB/VC/Redist/MSVC --commit $env:GITHUB_SHA --output stage
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --yes --no-progress }
+          & $iscc /Qp "/DSource=$env:GITHUB_WORKSPACE\stage\LibreBoxVM-Windows-x64" "/DAppVersion=$env:LB_VERSION" "/O$env:GITHUB_WORKSPACE\dist" src\VBox\Installer\win\preview\LibreBoxVM.iss
+
+      - name: Test the installer
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = "$env:ProgramFiles\LibreBoxVM"
+          $preview = "$env:ProgramFiles\LibreBoxVM Preview"
+          $manage = "$dir\VBoxManage.exe"
+          $log = "$env:RUNNER_TEMP\setup.log"
+          function Install([int[]] $expected, [string] $tasks = '') {
+            $p = Start-Process dist\LibreBoxVM-Setup-x64.exe "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /RESTARTEXITCODE=3010 /TASKS=`"$tasks`" /LOG=`"$log`"" -Wait -PassThru
+            "Setup exit code $($p.ExitCode)"
+            if ($p.ExitCode -notin $expected) { Get-Content $log -Tail 60; throw "Expected exit code $expected" }
+          }
+          function Uninstall {
+            $p = Start-Process "$dir\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+            if ($p.ExitCode) { throw "Uninstall exit code $($p.ExitCode)" }
+            for ($i = 0; (Test-Path $dir) -and $i -lt 10; $i++) { Start-Sleep 1 }
+            foreach ($path in $dir, "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\LibreBoxVM.lnk", 'Registry::HKEY_CLASSES_ROOT\VirtualBox.VirtualBox',
+                              'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\libreboxvm.exe') {
+              if (Test-Path $path) { Get-ChildItem $path; throw "Left after uninstalling: $path" }
+            }
+          }
+          function Manage { & $manage @args; if ($LASTEXITCODE) { throw "VBoxManage $args failed" } }
+
+          "== Upgrade from the releases installed by Setup.cmd"
+          foreach ($old in 'alpha.14', 'alpha.15') {
+            $url = "https://github.com/Xmitixxx/LibreBoxVM/releases/download/v0.1.0-$old/LibreBoxVM-Windows-x64.zip"
+            curl.exe -fsSL --retry 3 $url -o "$env:RUNNER_TEMP\old.zip"
+            if ($LASTEXITCODE) { throw "Cannot download $old" }
+            7z x "$env:RUNNER_TEMP\old.zip" "-o$env:RUNNER_TEMP\$old" -y | Out-Null
+            cmd /c "$((Get-ChildItem "$env:RUNNER_TEMP\$old" -Recurse -Filter Setup.cmd).FullName)" | Out-Null
+            if ($LASTEXITCODE) { throw "Setup.cmd of $old failed" }
+            Install 0
+            if (Test-Path $preview) { throw 'The preview folder is still there' }
+            Manage --version
+            if ($old -eq 'alpha.14') { Uninstall }
+          }
+
+          "== Upgrade over itself, keeping the VMs"
+          Manage createvm --name CI --ostype Windows10_64 --basefolder "$env:RUNNER_TEMP\vms" --register
+          Manage modifyvm CI --cpus 2 --memory 1024 --bios-rom libreboot
+          Install 0
+          Manage showvminfo CI
+
+          "== Refuse to install while the manager is running"
+          $p = Start-Process libreboxvm -PassThru
+          Start-Sleep 5
+          Install 7
+          Stop-Process -Id $p.Id
+
+          "== Uninstall, keeping the VMs"
+          Uninstall
+          if (-not (Test-Path "$env:RUNNER_TEMP\vms\CI\CI.vbox")) { throw 'The VM is gone' }
+
+          "== Refuse to install next to another VirtualBox"
+          $key = 'HKLM:\SOFTWARE\Oracle\VirtualBox'
+          New-Item $key -Force | Out-Null
+          Set-ItemProperty $key InstallDir $env:RUNNER_TEMP
+          Install 7
+          Remove-Item $key
+
+          "== Clean install, turning on Windows Hypervisor Platform"
+          Install 0, 3010 'whp'
+          Select-String $log -Pattern 'dism|Need to restart|Cannot' | ForEach-Object Line
+          (Get-CimInstance Win32_OptionalFeature -Filter "Name='HypervisorPlatform'" | Out-String).Trim()
+          Manage showvminfo CI
+          Manage unregistervm CI --delete
 
       - name: Start the manager
         run: |
           # A missing DLL stops the process before Qt loads its platform plugin.
-          # Start it by name, which also checks the registration done by Setup.cmd.
+          # Start it by name, which also checks the App Paths registration.
           $p = Start-Process libreboxvm -PassThru
           for ($i = 0; $i -lt 30; $i++) {
             Start-Sleep 2
@@ -141,7 +204,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: LibreBoxVM-Windows-x64
+          name: LibreBoxVM-Setup-x64
           path: dist
           if-no-files-found: error
 

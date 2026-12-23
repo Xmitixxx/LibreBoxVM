@@ -20,6 +20,7 @@ ART = HERE.parent
 GUI = ROOT / 'src/VBox/Frontends/VirtualBox/images/OSE'
 BIOS_LOGO = ROOT / 'src/VBox/Devices/Graphics/BIOS/vbox_bios_splash.bmp'
 EFI_LOGO = ROOT / 'src/VBox/Devices/EFI/Firmware/VBoxPkg/Logo/Logo.bmp'
+WIN_SETUP = ROOT / 'src/VBox/Installer/win/preview'
 EFI_BIN = ROOT / 'src/VBox/Devices/EFI/FirmwareBin'
 LOGO = (HERE / 'libreboxvm.svg').read_text()
 CUBE = LOGO[LOGO.index('<path'):LOGO.rindex('</svg>')]
@@ -56,6 +57,17 @@ def boot_logo():
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 75"><rect width="590" height="75"/>'
            f'{wordmark(72, 0, 1)}</svg>')
     return render(svg, 590, 75).convert('RGB')
+
+
+def wizard():
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 314"><defs>'
+           '<linearGradient id="g" x2="1" y2="1"><stop stop-color="#471a3b"/><stop offset="1" stop-color="#1c0517"/>'
+           '</linearGradient></defs><rect width="164" height="314" fill="url(#g)"/>'
+           f'<g transform="translate(20 130) scale(9)" opacity=".1">{CUBE}</g>'
+           f'<g transform="translate(34 40) scale(3)">{CUBE}</g>'
+           '<text x="82" y="160" text-anchor="middle" font-family="Cantarell" font-weight="800" font-size="24" '
+           'fill="#fbeef5">Libre<tspan fill="#ff8f6b">BoxVM</tspan></text></svg>')
+    return render(svg, 164 * 2, 314 * 2).convert('RGB')
 
 
 def bmp_parts(data):
@@ -109,6 +121,11 @@ def main():
     icons = [icon(size) for size in sizes]
     icons[-1].save(ART / 'win/OSE/VirtualBox_win.ico', sizes=[(s, s) for s in sizes], append_images=icons[:-1])
     icon(1024).save(ART / 'darwin/OSE/VirtualBox.icns')
+
+    wizard().save(WIN_SETUP / 'wizard.bmp')
+    small = Image.new('RGB', (110, 110), 'white')
+    small.paste(icon(110), mask=icon(110))
+    small.save(WIN_SETUP / 'wizard-small.bmp')
 
     logo = boot_logo()
     logo.save(BIOS_LOGO, dpi=(72, 72))
