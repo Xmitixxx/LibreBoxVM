@@ -144,4 +144,4 @@ src/VBox/Installer/linux/package-headless-preview.sh dist
 
 To verify a new platform manually, start a disposable VM from a known image, check PCI and CPUID identifiers in the guest, test COM1 output, and restore the defaults. Test BIOS and EFI boot separately and verify that the source disk is unchanged after a temporary QEMU session.
 
-For the graphical archive, enable Qt 6 during configuration and also build `VirtualBox`, `VirtualBoxVM`, `UICommon`, `VBoxKeyboard`, `VirtualBox-inst-nls`, and `VirtualBoxProfiles`. Then run `src/VBox/Installer/linux/package-headless-preview.sh dist --gui`. When building with Qt 6.12, some Manager sources may require additional explicit includes.
+For the graphical archive, enable Qt 6 during configuration and also build `VirtualBox`, `VirtualBoxVM`, `UICommon`, `VBoxKeyboard`, `VirtualBox-inst-nls`, and `VirtualBoxProfiles`. `VBoxSVC` must be built with `VBOX_WITH_QTGUI=1`, or it refuses to start a VM in a window. Then run `src/VBox/Installer/linux/package-headless-preview.sh dist --gui`. When building with Qt 6.12, some Manager sources may require additional explicit includes.

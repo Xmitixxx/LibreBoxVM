@@ -8,6 +8,11 @@ name=libreboxvm-cli-linux-amd64
 dest=${1:?Pass an output directory}
 if [[ ${2:-} == --gui ]]; then
     name=libreboxvm-linux-amd64
+    # Without VBOX_WITH_QTGUI, VBoxSVC rejects every start that opens a window.
+    if ! grep -aq 'GUI/Qt/separate' "$src/VBoxSVC"; then
+        echo "$src/VBoxSVC cannot open VM windows. Rebuild it with VBOX_WITH_QTGUI=1." >&2
+        exit 1
+    fi
 fi
 mkdir -p "$dest"
 work=$(mktemp -d)
