@@ -160,21 +160,24 @@ begin
   end;
 end;
 
-{ Returns True if a manager or VM is running from Dir. The server exits a few seconds after its last client. }
+{ Returns True if a manager or VM is running from Dir. The server normally exits a few seconds after its last
+  client, but stays for minutes if a client crashed or was killed. It has no work left then, so it is stopped. }
 function CheckRunning(const Dir: String): Boolean;
 var
-  I: Integer;
+  I, Code: Integer;
 begin
-  Result := CountProcesses(Dir, False) > 0;
   I := 0;
-  while not Result and (CountProcesses(Dir, True) > 0) do
+  while (CountProcesses(Dir, False) = 0) and (CountProcesses(Dir, True) > 0) and (I < 15) do
   begin
     I := I + 1;
-    if I > 20 then
-      Result := True
-    else
-      Sleep(1000);
+    if I = 12 then
+    begin
+      Log('Stopping the idle server');
+      Exec(ExpandConstant('{sys}\taskkill.exe'), '/f /im VBoxSVC.exe', '', SW_HIDE, ewWaitUntilTerminated, Code);
+    end;
+    Sleep(1000);
   end;
+  Result := CountProcesses(Dir, True) > 0;
 end;
 
 { Returns the COM server of the registered VirtualBox, or an empty string. }

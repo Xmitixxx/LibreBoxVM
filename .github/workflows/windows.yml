@@ -115,6 +115,31 @@ jobs:
           if (-not (Test-Path $iscc)) { choco install innosetup --yes --no-progress }
           & $iscc /Qp "/DSource=$env:GITHUB_WORKSPACE\stage\LibreBoxVM-Windows-x64" "/DAppVersion=$env:LB_VERSION" "/O$env:GITHUB_WORKSPACE\dist" src\VBox\Installer\win\preview\LibreBoxVM.iss
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: LibreBoxVM-Setup-x64
+          path: dist
+          if-no-files-found: error
+
+      - name: Upload the build log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-build-log
+          path: build.log
+          if-no-files-found: ignore
+
+  test:
+    # Separate from the build, so that a failed test can be rerun and the installer stays available.
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: LibreBoxVM-Setup-x64
+          path: dist
+
       - name: Test the installer
         run: |
           $ErrorActionPreference = 'Stop'
@@ -201,17 +226,3 @@ jobs:
           if ($title -notlike 'LibreBoxVM*') { throw 'Unexpected window title' }
           if (-not (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\LibreBoxVM.lnk")) { throw 'No Start menu shortcut' }
           Stop-Process -Id $p.Id
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: LibreBoxVM-Setup-x64
-          path: dist
-          if-no-files-found: error
-
-      - name: Upload the build log
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: windows-build-log
-          path: build.log
-          if-no-files-found: ignore
