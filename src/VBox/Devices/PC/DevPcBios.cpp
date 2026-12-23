@@ -1246,6 +1246,18 @@ static DECLCALLBACK(int) pcbiosInitComplete(PPDMDEVINS pDevIns)
     pcbiosCmosWrite(pDevIns, 0x2e, RT_BYTE1(cksum));
     pcbiosCmosWrite(pDevIns, 0x2f, RT_BYTE2(cksum));
 
+    /* The bundled image is built with CONFIG_MAX_CPUS=4. Coreboot gives up on
+       multiprocessor setup above that, leaving the guest with a single CPU. */
+    if (pThis->fCorebootMode && pThis->cCpus > 4)
+    {
+        LogRel(("PcBios: Libreboot supports 4 CPUs, %u configured. The guest will only see one.\n", pThis->cCpus));
+        int rc = PDMDevHlpVMSetRuntimeError(pDevIns, 0 /*fFlags*/, "LibrebootCpuLimit",
+                                            N_("Libreboot supports up to 4 virtual CPUs. This VM has %u, so the guest will only use one. "
+                                               "Reduce the processor count to 4 or fewer, or select the built-in BIOS or UEFI"),
+                                            pThis->cCpus);
+        AssertRC(rc);
+    }
+
     LogFlow(("%s: returns VINF_SUCCESS\n", __FUNCTION__));
     return VINF_SUCCESS;
 }
@@ -1408,12 +1420,8 @@ static int pcbiosBootFromCfg(PPDMDEVINS pDevIns, PCFGMNODE pCfg, const char *psz
 }
 
 
-/**
- * Windows 7 needs VGA mode changes that the framebuffer-only SeaVGABIOS
- * cannot provide. Substitute the same VGA option ROM as the classic BIOS
- * in the private image, leaving the firmware file and SeaBIOS intact.
- */
-static bool pcbiosLibrebootVga(uint8_t *pbRom, uint32_t cbRom)
+/** Adapt only the private copy of the bundled ROM. The on-disk image stays intact. */
+static bool pcbiosPrepareLibreboot(uint8_t *pbRom, uint32_t cbRom, bool fVga)
 {
     /* These CBFS offsets apply only to the bundled Libreboot 25.06 image. */
     static const uint8_t s_abHash[RTSHA256_HASH_SIZE] =
@@ -1421,21 +1429,48 @@ static bool pcbiosLibrebootVga(uint8_t *pbRom, uint32_t cbRom)
         0xdd, 0xfb, 0x79, 0xcd, 0xe9, 0x61, 0xac, 0x34, 0xea, 0x62, 0xd4, 0xd2, 0xf5, 0xf4, 0x87, 0xa0,
         0xf5, 0xe5, 0x5e, 0xe7, 0xe7, 0xb4, 0x3d, 0x53, 0xbe, 0x5c, 0x41, 0x22, 0x5d, 0x05, 0x08, 0x63
     };
-    if (cbRom != 12 * _1M || g_cbVgaBiosBinary386 != _32K || !RTSha256Check(pbRom, cbRom, s_abHash))
+    if (cbRom != 12 * _1M || (fVga && g_cbVgaBiosBinary386 != _32K) || !RTSha256Check(pbRom, cbRom, s_abHash))
         return false;
 
-    /* Split the free CBFS entry, preserving 64-byte alignment and the boot block. */
-    const uint32_t offOld = 0xace80;
-    const uint32_t offNew = 0x15ee80;
-    const uint32_t offFree = RT_ALIGN_32(offNew + 48 + _32K, 64);
-    memcpy(pbRom + offFree, pbRom + offNew, 28);
+    /* Coreboot supplies no _S5 object. Advertise the power-off value handled
+       by DevACPI, otherwise Windows stops at "safe to power off". Append
+       Name (\_S5, Package (4) { 5, 5, 0, 0 }) to a relocated DSDT. */
+    static const uint8_t s_abS5[] = { 0x08, 0x5c, '_', 'S', '5', '_', 0x12, 0x08, 0x04, 0x0a, 5, 0x0a, 5, 0, 0 };
+    const uint32_t offOldDsdt = 0x34e80;
+    const uint32_t offDsdt = 0x15ee80; /* Start of free CBFS entry. */
+    const uint32_t cbDsdt = 4044 + sizeof(s_abS5);
+    const uint32_t offVga = RT_ALIGN_32(offDsdt + 44 + cbDsdt, 64);
+    const uint32_t offFree = fVga ? RT_ALIGN_32(offVga + 48 + _32K, 64) : offVga;
+
+    /* Preserve CBFS alignment and the boot block. Entry sizes are big endian. */
+    memcpy(pbRom + offFree, pbRom + offDsdt, 28);
     uint32_t cbEntry = RT_H2BE_U32(0xbfbfc0 - offFree - 28);
     memcpy(pbRom + offFree + 8, &cbEntry, sizeof(cbEntry));
-    memcpy(pbRom + offNew, pbRom + offOld, 48);
-    cbEntry = RT_H2BE_U32(_32K);
-    memcpy(pbRom + offNew + 8, &cbEntry, sizeof(cbEntry));
-    memcpy(pbRom + offNew + 48, g_abVgaBiosBinary386, _32K);
-    memcpy(pbRom + offOld + 24, "unusedxx", 8); /* Exclude old entry from vgaroms/. */
+    memcpy(pbRom + offDsdt, pbRom + offOldDsdt, 44 + 4044);
+    pbRom[offOldDsdt + 24] = '_'; /* Retire the original fallback/dsdt.aml. */
+    cbEntry = RT_H2BE_U32(cbDsdt);
+    memcpy(pbRom + offDsdt + 8, &cbEntry, sizeof(cbEntry));
+    uint8_t *pbDsdt = pbRom + offDsdt + 44;
+    memcpy(pbDsdt + 4044, s_abS5, sizeof(s_abS5));
+    cbEntry = RT_H2LE_U32(cbDsdt);
+    memcpy(pbDsdt + 4, &cbEntry, sizeof(cbEntry));
+    pbDsdt[9] = 0;
+    uint8_t bSum = 0;
+    for (uint32_t i = 0; i < cbDsdt; ++i)
+        bSum += pbDsdt[i];
+    pbDsdt[9] = (uint8_t)(0 - bSum);
+
+    /* Windows switches video modes, which the framebuffer-only SeaVGABIOS cannot do.
+       Windows 7 Setup stays black without it and Windows 10 freezes on the boot logo. */
+    if (fVga)
+    {
+        const uint32_t offOld = 0xace80;
+        memcpy(pbRom + offVga, pbRom + offOld, 48);
+        cbEntry = RT_H2BE_U32(_32K);
+        memcpy(pbRom + offVga + 8, &cbEntry, sizeof(cbEntry));
+        memcpy(pbRom + offVga + 48, g_abVgaBiosBinary386, _32K);
+        pbRom[offOld + 24] = '_'; /* Exclude old entry from vgaroms/. */
+    }
     return true;
 }
 
@@ -1780,13 +1815,14 @@ static DECLCALLBACK(int)  pcbiosConstruct(PPDMDEVINS pDevIns, int iInstance, PCF
         rc = pHlp->pfnCFGMQueryBoolDef(pCfg, "LibrebootVga", &fLibrebootVga, false);
         if (RT_FAILURE(rc))
             return rc;
-        if (pThis->fCorebootMode && fLibrebootVga)
+        if (pThis->fCorebootMode)
         {
-            if (!pcbiosLibrebootVga(pThis->pu8PcBios, pThis->cbPcBios))
+            if (pcbiosPrepareLibreboot(pThis->pu8PcBios, pThis->cbPcBios, fLibrebootVga))
+                LogRel(("PcBios: Libreboot ACPI S5 enabled%s\n", fLibrebootVga ? " with Windows VGA" : ""));
+            else if (fLibrebootVga)
                 return PDMDEV_SET_ERROR(pDevIns, VERR_NOT_SUPPORTED,
-                                        N_("Windows 7 VGA compatibility requires the bundled Libreboot 25.06 ROM. "
+                                        N_("Windows VGA compatibility requires the bundled Libreboot 25.06 ROM. "
                                            "Restore the bundled ROM or select the built-in BIOS."));
-            LogRel(("PcBios: Libreboot using the Windows 7 VGA option ROM\n"));
         }
         LogRel(("PcBios: Using BIOS ROM '%s' with a size of %#x bytes\n", pThis->pszPcBiosFile, pThis->cbPcBios));
     }

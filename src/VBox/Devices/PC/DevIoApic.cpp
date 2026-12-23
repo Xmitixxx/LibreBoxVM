@@ -1544,6 +1544,30 @@ static DECLCALLBACK(int) ioapicR3LoadExec(PPDMDEVINS pDevIns, PSSMHANDLE pSSM, u
         for (uint8_t idx = 0; idx < RT_ELEMENTS(pThis->bmFlipFlop); idx++)
             pHlp->pfnSSMGetU64(pSSM, &pThis->bmFlipFlop[idx]);
 
+    int rc = pHlp->pfnSSMHandleGetStatus(pSSM);
+    AssertRCReturn(rc, rc);
+
+    /*
+     * Tell the APIC about the restored level triggered entries like we do when the guest
+     * programs them. A hypervisor provided APIC depends on it for forwarding the EOIs,
+     * without which the lines would stay blocked after the first interrupt.
+     */
+    PIOAPICCC pThisCC = PDMDEVINS_2_DATA_CC(pDevIns, PIOAPICCC);
+    for (uint8_t idxRte = 0; idxRte < RT_ELEMENTS(pThis->au64RedirTable); idxRte++)
+    {
+        uint64_t const u64Rte = pThis->au64RedirTable[idxRte];
+        if (IOAPIC_RTE_GET_TRIGGER_MODE(u64Rte) == IOAPIC_RTE_TRIGGER_MODE_LEVEL)
+        {
+            rc = pThisCC->pIoApicHlp->pfnRteChanged(pDevIns, idxRte,
+                                                    IOAPIC_RTE_GET_DEST(u64Rte),
+                                                    IOAPIC_RTE_GET_DEST_MODE(u64Rte),
+                                                    IOAPIC_RTE_GET_DELIVERY_MODE(u64Rte),
+                                                    IOAPIC_RTE_GET_VECTOR(u64Rte),
+                                                    IOAPIC_RTE_GET_TRIGGER_MODE(u64Rte));
+            AssertLogRelRCReturn(rc, rc);
+        }
+    }
+
     return VINF_SUCCESS;
 }
 

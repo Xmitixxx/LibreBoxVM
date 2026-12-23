@@ -106,40 +106,8 @@ static int nemR3LnxInitSetupVm(PVM pVM, PRTERRINFO pErrInfo)
      * for best performance. This must be done before any vCPU is created.
      */
     PCFGMNODE pCfgmApic = CFGMR3GetChild(CFGMR3GetRoot(pVM), "/Devices/apic");
-    /* SeaBIOS on coreboot needs the legacy PIC timer routed via LINT0.
-       Use the userspace APIC for this firmware while retaining KVM execution. */
-    PCFGMNODE pBios = CFGMR3GetChild(CFGMR3GetRoot(pVM), "/Devices/pcbios/0/Config");
-    bool fCoreboot = false;
-    if (pBios)
-    {
-        int rc = CFGMR3QueryBoolDef(pBios, "CorebootMode", &fCoreboot, false);
-        AssertLogRelRCReturn(rc, rc);
-    }
-
-    /* The KVM guest clock can stall SMP guests with the userspace APIC.
-       Keep hardware acceleration and let the guest use its native timers. */
-    if (fCoreboot && pVM->cCpus > 1)
-    {
-        PCFGMNODE pGim = CFGMR3GetChild(CFGMR3GetRoot(pVM), "/GIM");
-        if (pGim)
-        {
-            char szProvider[64];
-            int rc = CFGMR3QueryStringDef(pGim, "Provider", szProvider, sizeof(szProvider), "None");
-            AssertLogRelRCReturn(rc, rc);
-            if (!strcmp(szProvider, "KVM"))
-            {
-                rc = CFGMR3RemoveValue(pGim, "Provider");
-                AssertLogRelRCReturn(rc, rc);
-                rc = CFGMR3InsertString(pGim, "Provider", "None");
-                AssertLogRelRCReturn(rc, rc);
-                LogRel(("NEM: Using native guest timers for Libreboot SMP on KVM.\n"));
-            }
-        }
-    }
-
     if (   pCfgmApic
-        && pVM->nem.s.fKvmApic
-        && !fCoreboot)
+        && pVM->nem.s.fKvmApic)
     {
         /* If setting this fails log an error but continue. */
         RT_ZERO(CapEn);
@@ -175,6 +143,35 @@ static int nemR3LnxInitSetupVm(PVM pVM, PRTERRINFO pErrInfo)
     }
     else
         pVM->nem.s.fKvmApic = false;
+
+    PCFGMNODE pBios = CFGMR3GetChild(CFGMR3GetRoot(pVM), "/Devices/pcbios/0/Config");
+    bool fCoreboot = false;
+    if (pBios)
+    {
+        int rc = CFGMR3QueryBoolDef(pBios, "CorebootMode", &fCoreboot, false);
+        AssertLogRelRCReturn(rc, rc);
+    }
+
+    /* The KVM guest clock can stall SMP guests with the userspace APIC.
+       Keep hardware acceleration and let the guest use its native timers. */
+    if (fCoreboot && !pVM->nem.s.fKvmApic && pVM->cCpus > 1)
+    {
+        PCFGMNODE pGim = CFGMR3GetChild(CFGMR3GetRoot(pVM), "/GIM");
+        if (pGim)
+        {
+            char szProvider[64];
+            int rc = CFGMR3QueryStringDef(pGim, "Provider", szProvider, sizeof(szProvider), "None");
+            AssertLogRelRCReturn(rc, rc);
+            if (!strcmp(szProvider, "KVM"))
+            {
+                rc = CFGMR3RemoveValue(pGim, "Provider");
+                AssertLogRelRCReturn(rc, rc);
+                rc = CFGMR3InsertString(pGim, "Provider", "None");
+                AssertLogRelRCReturn(rc, rc);
+                LogRel(("NEM: Using native guest timers for Libreboot SMP on KVM.\n"));
+            }
+        }
+    }
 
     /*
      * Create the VCpus.
@@ -1356,6 +1353,22 @@ static int nemHCLnxExportState(PVM pVM, PVMCPU pVCpu, PCPUMCTX pCtx, struct kvm_
                 KvmEvents.interrupt.nr       = bTrapNo;
                 KvmEvents.interrupt.injected = 1;
                 TRPMResetTrap(pVCpu);
+
+                /* With the in-kernel APIC, HLT blocks inside KVM_RUN. KVM doesn't wake
+                   a halted vCPU for an interrupt which is already marked as injected,
+                   so the vector would never be delivered. */
+                if (pVM->nem.s.fKvmApic)
+                {
+                    struct kvm_mp_state MpState = { KVM_MP_STATE_RUNNABLE };
+                    int rcLnx = ioctl(pVCpu->nem.s.fdVCpu, KVM_GET_MP_STATE, &MpState);
+                    AssertLogRelMsgReturn(rcLnx == 0, ("rcLnx=%d errno=%d\n", rcLnx, errno), VERR_NEM_IPE_3);
+                    if (MpState.mp_state == KVM_MP_STATE_HALTED)
+                    {
+                        MpState.mp_state = KVM_MP_STATE_RUNNABLE;
+                        rcLnx = ioctl(pVCpu->nem.s.fdVCpu, KVM_SET_MP_STATE, &MpState);
+                        AssertLogRelMsgReturn(rcLnx == 0, ("rcLnx=%d errno=%d\n", rcLnx, errno), VERR_NEM_IPE_3);
+                    }
+                }
                 STAM_REL_COUNTER_INC(&pVCpu->nem.s.StatExportPendingInterrupt);
             }
             else
@@ -1735,8 +1748,8 @@ static VBOXSTRICTRC nemHCLnxHandleInterruptFF(PVM pVM, PVMCPU pVCpu, struct kvm_
         Log8(("Queuing NMI on %u\n", pVCpu->idCpu));
     }
 
-    /* Acknowledge a vector only when the userspace interrupt slot is free.
-       KVM manages readiness internally with the split irqchip. */
+    /* Acknowledge a vector only when KVM can accept it. With the split irqchip
+       this also covers LINT0, which SeaBIOS relies on for the legacy PIC timer. */
     int iPendingIrq = -1;
     /*
      * APIC or PIC interrupt?
@@ -1746,7 +1759,7 @@ static VBOXSTRICTRC nemHCLnxHandleInterruptFF(PVM pVM, PVMCPU pVCpu, struct kvm_
         if (pRun->s.regs.regs.rflags & X86_EFL_IF)
         {
             if (   KvmEvents.interrupt.shadow == 0
-                && (pVM->nem.s.fKvmApic || pRun->ready_for_interrupt_injection))
+                && pRun->ready_for_interrupt_injection)
             {
                 /*
                  * If CR8 is in KVM, update the VBox copy so PDMGetInterrupt will
@@ -1797,6 +1810,7 @@ static VBOXSTRICTRC nemHCLnxHandleInterruptFF(PVM pVM, PVMCPU pVCpu, struct kvm_
         Irq.irq = iPendingIrq;
         rcLnx = ioctl(pVCpu->nem.s.fdVCpu, KVM_INTERRUPT, &Irq);
         AssertLogRelMsgReturn(rcLnx == 0, ("rcLnx=%d errno=%d\n", rcLnx, errno), VERR_NEM_IPE_5);
+        pRun->ready_for_interrupt_injection = 0; /* The slot is taken until the next exit. */
     }
     return VINF_SUCCESS;
 }

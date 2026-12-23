@@ -1524,8 +1524,7 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
             if (fLibreboot)
             {
                 InsertConfigInteger(pBiosCfg, "CorebootMode", 1);
-                if (   osTypeId.equals(GUEST_OS_ID_STR_X86("Windows7"))
-                    || osTypeId.equals(GUEST_OS_ID_STR_X64("Windows7")))
+                if (fWinGuest)
                     InsertConfigInteger(pBiosCfg, "LibrebootVga", 1);
                 PCFGMNODE pVga = pVMM->pfnCFGMR3GetChild(pDevices, "vga/0/Config");
                 if (pVga)
