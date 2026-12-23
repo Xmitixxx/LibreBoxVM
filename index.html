@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LibreBoxVM</title>
+<meta name="description" content="LibreBoxVM is an open-source fork of VirtualBox OSE with CPU and GPU profiles, Libreboot firmware and QEMU sessions. Previews for Linux and Windows x64.">
+<meta name="theme-color" content="#2b0a23">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<nav aria-label="Main"><a class="brand" href="#top"><img src="favicon.svg" width="32" height="32" alt="">LibreBoxVM</a>
+<a class="opt" href="#features">Features</a><a class="opt" href="#faq">FAQ</a><a href="#download">Download</a><a href="https://github.com/Xmitixxx/LibreBoxVM">GitHub</a></nav>
+<main id="top">
+<section class="band hero"><div class="in">
+<div><h1>VirtualBox, with the hardware settings opened up</h1>
+<p>LibreBoxVM is an open-source fork that lets you rename the virtual CPU, boot with Libreboot and launch QEMU sessions from the same settings window.</p>
+<div class="acts"><a class="btn" href="#download">Download the preview</a><a class="btn alt" href="https://github.com/Xmitixxx/LibreBoxVM">View the source</a></div>
+<small>Alpha software for Linux and Windows x64. Use it with test VMs.</small></div>
+<div class="mon"><div class="tabs" aria-label="Choose a screenshot">
+<button aria-pressed="true" data-i="libreboot" data-a="Libreboot 25.06 GRUB menu running in a virtual machine">Libreboot</button>
+<button aria-pressed="false" data-i="debian" data-a="Debian 13 GNOME desktop running in a virtual machine">Debian 13</button>
+<button aria-pressed="false" data-i="windows11" data-a="Windows 11 first-run setup running in a virtual machine">Windows 11</button></div>
+<div class="scr"><img id="screen" src="libreboot.webp" width="600" height="450" alt="Libreboot 25.06 GRUB menu running in a virtual machine"></div><div class="foot"></div></div>
+</div></section>
+
+<section class="band lab" id="cpu"><div class="in">
+<div><h2>Pick the CPU name your VM reports</h2>
+<p>The catalog holds 6,437 processors, from the Pentium era to the Wii U. Try one here and copy the command.</p>
+<label for="q">Search the catalog</label><input id="q" type="search" autocomplete="off" placeholder="Ryzen 9, Itanium, Cell…">
+<ul id="hits" aria-label="Matching processors"></ul><p id="count" role="status">Loading the catalog…</p></div>
+<div><div class="quick" aria-label="Examples"></div>
+<div class="term"><div>What a Linux guest shows (illustration)</div><pre>$ lscpu | grep "Model name"
+Model name:  <b id="name">IBM Espresso (Nintendo Wii U)</b></pre><hr>
+<div>Run with the VM powered off</div><pre id="cmd">./vbox modifyvm TestVM --x86-cpu-brand "IBM Espresso (Nintendo Wii U)"</pre>
+<button class="copy" id="copy">Copy command</button></div>
+<p>Only the name changes. The VM keeps the host's x86 instructions, so a Wii U label won't run Wii U software or make anything faster.</p></div>
+</div></section>
+
+<section class="band" id="features"><div class="in"><h2>What the fork adds</h2>
+<div class="feat">
+<figure class="shot"><img src="manager.webp" width="491" height="237" loading="lazy" alt="LibreBoxVM manager listing several Windows and Debian test machines"><figcaption><h3>The manager you already know</h3><p>Your VM list, settings and VBoxManage commands work as they do in VirtualBox. The new options appear in Settings when you switch to Expert mode.</p></figcaption></figure>
+<div><h3>Libreboot firmware</h3><p>Boot x86 VMs with a bundled Libreboot 25.06 ROM instead of the built-in BIOS. It includes SeaBIOS, GRUB and Memtest. Support is experimental.</p></div>
+<div><h3>CPU and GPU profiles</h3><p>Choose a name from the list or type your own. The GPU name is a firmware label: the guest still uses the virtual graphics card and its driver.</p></div>
+<div><h3>QEMU sessions</h3><p>Start a separate x86, Arm or RISC-V session with VirtIO devices and a serial console. Disk writes are temporary by default. QEMU is installed separately.</p></div>
+<div><h3>Your own ROM files</h3><p>Point a VM at a custom BIOS or EFI image, then clear the path to return to the built-in firmware.</p></div>
+<div><h3>Safer Windows guests</h3><p>Windows VMs keep the original CPU vendor when a profile could stop them from booting. Your saved settings stay as they are.</p></div>
+<div><h3>39 languages</h3><p>The added menus and warnings follow the language you select in Preferences.</p></div>
+</div></div></section>
+
+<section class="band get" id="download"><div class="in"><h2>Download 0.1.0-alpha.13</h2>
+<div class="two">
+<div><h3>Linux x86-64</h3><ol><li>Install Qt 6.12 with Qt Help and Qt State Machine.</li><li>Check that your user can access KVM.</li><li>Extract the archive and run <code>./vbox gui</code>.</li></ol>
+<a class="btn" href="https://github.com/Xmitixxx/LibreBoxVM/releases/download/v0.1.0-alpha.13/LibreBoxVM-Libreboot-SMP-linux-amd64.tar.gz">Download .tar.gz (60 MB)</a></div>
+<div><h3>Windows x64</h3><ol><li>Turn on Windows Hypervisor Platform, then restart.</li><li>Use a PC without VirtualBox installed.</li><li>Extract the ZIP and run <code>Setup.cmd</code> as administrator.</li><li>Open <code>VirtualBox.exe</code> from <code>C:\Program Files\LibreBoxVM Preview</code>.</li></ol>
+<a class="btn" href="https://github.com/Xmitixxx/LibreBoxVM/releases/download/v0.1.0-alpha.13/LibreBoxVM-Windows-x64-alpha.13.zip">Download .zip (67 MB)</a></div></div>
+<p class="note">The Windows build is unsigned, and its packaged installer has not been tested end to end. Checksums and older builds are on the <a href="https://github.com/Xmitixxx/LibreBoxVM/releases">releases page</a>.</p></div></section>
+
+<section class="band" id="faq"><div class="in"><h2>Before you install</h2><div class="faq">
+<details open><summary>Is it ready for everyday use?</summary><p>No. It is an alpha preview, so keep important VMs on a stable hypervisor and back up any disk you test with.</p></details>
+<details><summary>Can I upgrade with a saved VM?</summary><p>Resume it in the old build and shut it down fully first. Older saved states may fail to resume.</p></details>
+<details><summary>Which firmware should I use for Windows?</summary><p>Use the built-in BIOS for Windows 7. Windows 11 needs UEFI, TPM 2.0 and Secure Boot. In alpha.13, Windows 7 loses video under Libreboot on the tested Windows host.</p></details>
+<details><summary>My VM stopped booting after I chose a CPU profile. What now?</summary><p>Power it off, set the vendor ID mode to Original, save and start it again.</p></details>
+<details><summary>What is missing from the previews?</summary><p>Guest Additions and host kernel drivers are not included. On Windows, USB filters and bridged networking are also absent, so use NAT. 3D acceleration, PCI passthrough and macOS hosts still need validation.</p></details>
+<details><summary>Is this an Oracle product?</summary><p>No. LibreBoxVM is independent and has no affiliation with Oracle. Report problems with these builds to the fork, not to VirtualBox.</p></details>
+</div></div></section>
+</main>
+<footer><div class="in"><p>LibreBoxVM is maintained by Xmitixxx. VirtualBox code is licensed under <a href="https://github.com/Xmitixxx/LibreBoxVM/blob/main/COPYING">GNU GPL v3</a>. CPU names are adapted from <a href="https://github.com/GetTechAPI/TechAPI">TechAPI</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Screenshots come from development builds.</p>
+<p><a href="https://github.com/Xmitixxx/LibreBoxVM/blob/main/doc/manual/Xmitixxx.md">Configuration guide</a></p></div></footer>
+<script src="app.js"></script></body></html>
