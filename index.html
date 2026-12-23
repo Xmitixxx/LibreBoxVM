@@ -39,7 +39,7 @@ Model name:  <b id="name">IBM Espresso (Nintendo Wii U)</b></pre><hr>
 <section class="band" id="features"><div class="in"><h2>What the fork adds</h2>
 <div class="feat">
 <figure class="shot"><img src="manager.webp" width="491" height="237" loading="lazy" alt="LibreBoxVM manager listing several Windows and Debian test machines"><figcaption><h3>The manager you already know</h3><p>Your VM list, settings and VBoxManage commands work as they do in VirtualBox. The new options appear in Settings when you switch to Expert mode.</p></figcaption></figure>
-<div><h3>Libreboot firmware</h3><p>Boot x86 VMs with a bundled Libreboot 25.06 ROM instead of the built-in BIOS. It includes SeaBIOS, GRUB and Memtest. Support is experimental.</p></div>
+<div><h3>Libreboot firmware</h3><p>Boot x86 VMs with a bundled Libreboot 25.06 ROM instead of the built-in BIOS. It includes SeaBIOS, GRUB and Memtest. Support is experimental and limited to four virtual CPUs.</p></div>
 <div><h3>CPU and GPU profiles</h3><p>Choose a name from the list or type your own. The GPU name is a firmware label: the guest still uses the virtual graphics card and its driver.</p></div>
 <div><h3>QEMU sessions</h3><p>Start a separate x86, Arm or RISC-V session with VirtIO devices and a serial console. Disk writes are temporary by default. QEMU is installed separately.</p></div>
 <div><h3>Your own ROM files</h3><p>Point a VM at a custom BIOS or EFI image, then clear the path to return to the built-in firmware.</p></div>
@@ -47,18 +47,18 @@ Model name:  <b id="name">IBM Espresso (Nintendo Wii U)</b></pre><hr>
 <div><h3>39 languages</h3><p>The added menus and warnings follow the language you select in Preferences.</p></div>
 </div></div></section>
 
-<section class="band get" id="download"><div class="in"><h2>Download 0.1.0-alpha.13</h2>
+<section class="band get" id="download"><div class="in"><h2>Download 0.1.0-alpha.14</h2>
 <div class="two">
 <div><h3>Linux x86-64</h3><ol><li>Install Qt 6.12 with Qt Help and Qt State Machine.</li><li>Check that your user can access KVM.</li><li>Extract the archive and run <code>./vbox gui</code>.</li></ol>
-<a class="btn" href="https://github.com/Xmitixxx/LibreBoxVM/releases/download/v0.1.0-alpha.13/LibreBoxVM-Libreboot-SMP-linux-amd64.tar.gz">Download .tar.gz (60 MB)</a></div>
+<a class="btn" href="https://github.com/Xmitixxx/LibreBoxVM/releases/download/v0.1.0-alpha.14/virtualbox-gui-linux-amd64.tar.gz">Download .tar.gz (62 MB)</a></div>
 <div><h3>Windows x64</h3><ol><li>Turn on Windows Hypervisor Platform, then restart.</li><li>Use a PC without VirtualBox installed.</li><li>Extract the ZIP and run <code>Setup.cmd</code> as administrator.</li><li>Open <code>VirtualBox.exe</code> from <code>C:\Program Files\LibreBoxVM Preview</code>.</li></ol>
-<a class="btn" href="https://github.com/Xmitixxx/LibreBoxVM/releases/download/v0.1.0-alpha.13/LibreBoxVM-Windows-x64-alpha.13.zip">Download .zip (67 MB)</a></div></div>
-<p class="note">The Windows build is unsigned, and its packaged installer has not been tested end to end. Checksums and older builds are on the <a href="https://github.com/Xmitixxx/LibreBoxVM/releases">releases page</a>.</p></div></section>
+<a class="btn" href="https://github.com/Xmitixxx/LibreBoxVM/releases/download/v0.1.0-alpha.14/LibreBoxVM-Windows-x64.zip">Download .zip (67 MB)</a></div></div>
+<p class="note">The Windows build is unsigned. Its setup was tested automatically, but no VM has been started with this exact build. Checksums, release notes and older builds are on the <a href="https://github.com/Xmitixxx/LibreBoxVM/releases">releases page</a>.</p></div></section>
 
 <section class="band" id="faq"><div class="in"><h2>Before you install</h2><div class="faq">
 <details open><summary>Is it ready for everyday use?</summary><p>No. It is an alpha preview, so keep important VMs on a stable hypervisor and back up any disk you test with.</p></details>
 <details><summary>Can I upgrade with a saved VM?</summary><p>Resume it in the old build and shut it down fully first. Older saved states may fail to resume.</p></details>
-<details><summary>Which firmware should I use for Windows?</summary><p>Use the built-in BIOS for Windows 7. Windows 11 needs UEFI, TPM 2.0 and Secure Boot. In alpha.13, Windows 7 loses video under Libreboot on the tested Windows host.</p></details>
+<details><summary>Which firmware should I use for Windows?</summary><p>Use the built-in BIOS for Windows 7, which can freeze at startup under UEFI. Windows 11 needs UEFI, TPM 2.0 and Secure Boot. On Windows hosts, UEFI can stall with more than one virtual CPU, so give the VM only one.</p></details>
 <details><summary>My VM stopped booting after I chose a CPU profile. What now?</summary><p>Power it off, set the vendor ID mode to Original, save and start it again.</p></details>
 <details><summary>What is missing from the previews?</summary><p>Guest Additions and host kernel drivers are not included. On Windows, USB filters and bridged networking are also absent, so use NAT. 3D acceleration, PCI passthrough and macOS hosts still need validation.</p></details>
 <details><summary>Is this an Oracle product?</summary><p>No. LibreBoxVM is independent and has no affiliation with Oracle. Report problems with these builds to the fork, not to VirtualBox.</p></details>
