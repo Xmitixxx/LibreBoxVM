@@ -1524,8 +1524,25 @@ int Console::i_configConstructorX86(PUVM pUVM, PVM pVM, PCVMMR3VTABLE pVMM, Auto
             if (fLibreboot)
             {
                 InsertConfigInteger(pBiosCfg, "CorebootMode", 1);
-                if (fWinGuest)
-                    InsertConfigInteger(pBiosCfg, "LibrebootVga", 1);
+                /* Windows, installers and live systems need the VBE modes of the VGA option ROM. The GRUB menu of
+                   Libreboot draws to the framebuffer set up by coreboot, which the option ROM turns off, so other
+                   guests only get it when there is a disc to boot from. They also start with a replaced image. */
+                bool fLibrebootVga = fWinGuest;
+                if (!fLibrebootVga)
+                {
+                    com::SafeIfaceArray<IMediumAttachment> attachments;
+                    hrc = pMachine->COMGETTER(MediumAttachments)(ComSafeArrayAsOutParam(attachments)); H();
+                    for (size_t i = 0; i < attachments.size() && !fLibrebootVga; ++i)
+                    {
+                        DeviceType_T enmType = DeviceType_Null;
+                        ComPtr<IMedium> ptrMedium;
+                        hrc = attachments[i]->COMGETTER(Type)(&enmType);                    H();
+                        hrc = attachments[i]->COMGETTER(Medium)(ptrMedium.asOutParam());    H();
+                        fLibrebootVga = enmType == DeviceType_DVD && ptrMedium.isNotNull();
+                    }
+                }
+                if (fLibrebootVga)
+                    InsertConfigInteger(pBiosCfg, "LibrebootVga", fWinGuest ? 1 : 2);
                 PCFGMNODE pVga = pVMM->pfnCFGMR3GetChild(pDevices, "vga/0/Config");
                 if (pVga)
                     InsertConfigInteger(pVga, "NoVgaBios", 1);

@@ -1811,15 +1811,16 @@ static DECLCALLBACK(int)  pcbiosConstruct(PPDMDEVINS pDevIns, int iInstance, PCF
         if (RT_FAILURE(rc))
             return rc;
 
-        bool fLibrebootVga;
-        rc = pHlp->pfnCFGMQueryBoolDef(pCfg, "LibrebootVga", &fLibrebootVga, false);
+        /* 0: no VGA option ROM, 1: required, 2: used if this is the bundled image. */
+        uint8_t uLibrebootVga;
+        rc = pHlp->pfnCFGMQueryU8Def(pCfg, "LibrebootVga", &uLibrebootVga, 0);
         if (RT_FAILURE(rc))
             return rc;
         if (pThis->fCorebootMode)
         {
-            if (pcbiosPrepareLibreboot(pThis->pu8PcBios, pThis->cbPcBios, fLibrebootVga))
-                LogRel(("PcBios: Libreboot ACPI S5 enabled%s\n", fLibrebootVga ? " with Windows VGA" : ""));
-            else if (fLibrebootVga)
+            if (pcbiosPrepareLibreboot(pThis->pu8PcBios, pThis->cbPcBios, uLibrebootVga != 0))
+                LogRel(("PcBios: Libreboot ACPI S5 enabled%s\n", uLibrebootVga ? " with VGA option ROM" : ""));
+            else if (uLibrebootVga == 1)
                 return PDMDEV_SET_ERROR(pDevIns, VERR_NOT_SUPPORTED,
                                         N_("Windows VGA compatibility requires the bundled Libreboot 25.06 ROM. "
                                            "Restore the bundled ROM or select the built-in BIOS."));
