@@ -17,7 +17,7 @@ AppVersion={#AppVersion}
 AppVerName=LibreBoxVM {#AppVersion}
 AppPublisher=LibreBoxVM project
 AppPublisherURL=https://xmitixxx.github.io/LibreBoxVM/
-AppSupportURL=https://github.com/Xmitixxx/LibreBoxVM/issues
+AppSupportURL=https://xmitixxx.github.io/LibreBoxVM/
 AppUpdatesURL=https://github.com/Xmitixxx/LibreBoxVM/releases
 DefaultDirName={autopf}\LibreBoxVM
 ; Machine-wide COM servers must stay in a folder which only administrators can change.
@@ -190,18 +190,18 @@ begin
     RegQueryStringValue(HKCR64, 'CLSID\' + Clsid + '\LocalServer32', '', Result);
 end;
 
-procedure RemovePreview;
+{ Removes a release which Setup.cmd installed. When installing over it instead, uninstalling would leave its folders
+  behind, because the uninstaller only removes the folders which this setup created. }
+procedure RemoveOldRelease(const Dir: String);
 var
-  Dir: String;
   Code: Integer;
 begin
-  Dir := PreviewDir;
-  if not FileExists(Dir + '\VBoxSVC.exe') then
+  if not FileExists(Dir + '\VBoxSVC.exe') or FileExists(Dir + '\unins000.exe') then
     Exit;
   Exec(ExpandConstant('{sys}\regsvr32.exe'), '/s /u "' + Dir + '\VBoxProxyStub.dll"', Dir, SW_HIDE, ewWaitUntilTerminated, Code);
   Exec(ExpandConstant('{sys}\regsvr32.exe'), '/s /u "' + Dir + '\VBoxC.dll"', Dir, SW_HIDE, ewWaitUntilTerminated, Code);
   Exec(Dir + '\VBoxSVC.exe', '/UnregServer', Dir, SW_HIDE, ewWaitUntilTerminated, Code);
-  { Only remove what the preview installed. The folder stays if it has anything else in it. }
+  { Only remove what Setup.cmd installed. The folder stays if it has anything else in it. }
   DelTree(Dir + '\*.dll', False, True, False);
   DelTree(Dir + '\*.exe', False, True, False);
   DelTree(Dir + '\*.fd', False, True, False);
@@ -233,7 +233,10 @@ begin
   else if CheckRunning(ExpandConstant('{app}')) or CheckRunning(PreviewDir) then
     Result := CustomMessage('Running')
   else
-    RemovePreview;
+  begin
+    RemoveOldRelease(PreviewDir);
+    RemoveOldRelease(ExpandConstant('{app}'));
+  end;
 end;
 
 procedure Register(const Filename, Params, Name: String);
