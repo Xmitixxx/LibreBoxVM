@@ -10,6 +10,10 @@ from pathlib import Path
 
 import pefile
 
+# VirtualBox.exe has more imports than the default limit, beyond which pefile
+# silently drops the remaining DLLs.
+pefile.MAX_IMPORT_SYMBOLS = 0x100000
+
 ROOT = Path(__file__).resolve().parents[5]
 PLUGINS = ('platforms/qwindows', 'styles/qmodernwindowsstyle', 'imageformats/qsvg', 'imageformats/qico',
            'imageformats/qjpeg', 'iconengines/qsvgicon', 'tls/qschannelbackend',

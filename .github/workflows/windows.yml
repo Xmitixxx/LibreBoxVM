@@ -119,6 +119,22 @@ jobs:
           VBoxManage showvminfo CI || exit /b 1
           VBoxManage unregistervm CI --delete || exit /b 1
 
+      - name: Start the manager
+        run: |
+          # A missing DLL stops the process before Qt loads its platform plugin.
+          $p = Start-Process "$env:ProgramFiles\LibreBoxVM Preview\VirtualBox.exe" -PassThru
+          for ($i = 0; $i -lt 30; $i++) {
+            Start-Sleep 2
+            if ($p.HasExited) { throw "VirtualBox.exe exited with code $($p.ExitCode)" }
+            $modules = (Get-Process -Id $p.Id -ErrorAction SilentlyContinue).Modules.ModuleName
+            if ($modules -contains 'qwindows.dll') { break }
+          }
+          if ($modules -notcontains 'qwindows.dll') { throw 'VirtualBox.exe did not load the Qt platform plugin' }
+          Start-Sleep 10
+          if ($p.HasExited) { throw "VirtualBox.exe exited with code $($p.ExitCode)" }
+          "Running, window title: $((Get-Process -Id $p.Id).MainWindowTitle)"
+          Stop-Process -Id $p.Id
+
       - uses: actions/upload-artifact@v7
         with:
           name: LibreBoxVM-Windows-x64
