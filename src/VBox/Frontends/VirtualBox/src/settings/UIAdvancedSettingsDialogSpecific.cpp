@@ -533,7 +533,7 @@ void UIAdvancedSettingsDialogMachine::recorrelate(UISettingsPage *pSettingsPage)
             UIMachineSettingsDisplay *pDisplayPage = qobject_cast<UIMachineSettingsDisplay*>(m_pSelector->idToPage(MachineSettingsPageType_Display));
             UIMachineSettingsSystem *pSystemPage = qobject_cast<UIMachineSettingsSystem*>(m_pSelector->idToPage(MachineSettingsPageType_System));
             if (pGeneralPage && pSystemPage && !pGeneralPage->guestOSTypeId().isEmpty())
-                pSystemPage->setWindowsGuest(gpGlobalSession->guestOSTypeManager().isWindows(pGeneralPage->guestOSTypeId()));
+                pSystemPage->setGuestType(pGeneralPage->guestOSTypeId());
             if (pGeneralPage && pDisplayPage)
                 pDisplayPage->setGuestOSTypeId(pGeneralPage->guestOSTypeId());
             break;

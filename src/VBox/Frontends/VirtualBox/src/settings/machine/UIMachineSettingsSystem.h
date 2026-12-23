@@ -64,7 +64,7 @@ public:
 
     QWidget *boardSession() const { return m_pBoardSession; }
     QWidget *processorSession() const { return m_pProcessorSession; }
-    void setWindowsGuest(bool enabled);
+    void setGuestType(const QString &strType);
     QPushButton *leanButton() const;
     bool confirmOverrides() const;
 

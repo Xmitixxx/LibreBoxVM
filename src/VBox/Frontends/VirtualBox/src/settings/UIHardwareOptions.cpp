@@ -310,7 +310,7 @@ bool UISystemOverrides::operator==(const UISystemOverrides &other) const
 
 void UISystemOverrides::load(CMachine &machine)
 {
-    windows = gpGlobalSession->guestOSTypeManager().isWindows(machine.GetOSTypeId());
+    guestType = machine.GetOSTypeId();
     x86 = machine.GetPlatform().GetArchitecture() == KPlatformArchitecture_x86;
     if (x86)
     {
@@ -370,6 +370,16 @@ UIProcessorOptions::UIProcessorOptions(QWidget *pParent, QWidget *pBoard)
                        QT_TRANSLATE_NOOP("UIHardwareOptions", "Built-in BIOS"), true, m_pLibreboot);
     m_pEfi = addField(pBoot, QT_TRANSLATE_NOOP("UIHardwareOptions", "EFI ROM"),
                       QT_TRANSLATE_NOOP("UIHardwareOptions", "Built-in EFI"), true);
+    m_pBootHint = new QLabel;
+    m_pBootHint->setWordWrap(true);
+    pBoot->addRow(QString(), m_pBootHint);
+    translateWith(m_pBootHint, [this]()
+    {
+        QString secureBoot = QCoreApplication::translate("UIMotherboardFeaturesEditor", "&Secure Boot");
+        m_pBootHint->setText(QStringLiteral("⚠ Windows 11 → UEFI + TPM 2.0 + %1").arg(secureBoot.remove('&')));
+    });
+    connect(m_pLibreboot, &QCheckBox::toggled, this, &UIProcessorOptions::updateBootHint);
+    updateBootHint();
     QVBoxLayout *pLayout = new QVBoxLayout(this);
     pLayout->setContentsMargins(0, 0, 0, 0);
     m_pIdentity = new QWidget;
@@ -409,9 +419,11 @@ UIProcessorOptions::UIProcessorOptions(QWidget *pParent, QWidget *pBoard)
     pLayout->addWidget(m_pLean, 0, Qt::AlignLeft);
 }
 
-void UIProcessorOptions::setWindowsGuest(bool enabled)
+void UIProcessorOptions::setGuestType(const QString &strType)
 {
-    m_fWindows = enabled;
+    m_strGuestType = strType;
+    m_fWindows = gpGlobalSession->guestOSTypeManager().isWindows(strType);
+    updateBootHint();
     updateVendor();
 }
 
@@ -447,11 +459,17 @@ void UIProcessorOptions::enableEfi(bool enabled)
 {
     m_pFirmware->setEnabled(enabled);
     m_pLibreboot->setEnabled(!enabled);
+    updateBootHint();
+}
+
+void UIProcessorOptions::updateBootHint()
+{
+    m_pBootHint->setVisible(m_strGuestType == "Windows11_64" && !m_pFirmware->isEnabled() && m_pLibreboot->isChecked());
 }
 
 void UIProcessorOptions::setValues(const UISystemOverrides &data)
 {
-    setWindowsGuest(data.windows);
+    setGuestType(data.guestType);
     m_fX86 = data.x86;
     m_pIdentity->setVisible(data.x86);
     populateFirmware();
@@ -468,7 +486,7 @@ UISystemOverrides UIProcessorOptions::values() const
 {
     UISystemOverrides data;
     data.x86 = m_fX86;
-    data.windows = m_fWindows;
+    data.guestType = m_strGuestType;
     data.brand = m_pBrand->text();
     data.vendorMode = m_pVendorMode->currentData().toString();
     data.bios = m_pLibreboot->isChecked() ? QString("Libreboot") : m_pBios->text();

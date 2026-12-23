@@ -17,7 +17,7 @@ mkdir -p "$base/bin/components"
 cp COPYING COPYING.CDDL COPYING.LIB LICENSE.txt doc/manual/Xmitixxx.md "$base/"
 cp -r doc/manual/en_US/dita/licensing/vbox-base "$base/licenses"
 cp "$src"/{VBoxManage,VBoxSVC,VBoxHeadless,VBoxEmulate.py,.autoreg} "$base/bin/"
-cp "$src"/{VBoxDD,VBoxDD2,VBoxDDU,VBoxRT,VBoxVMM,VBoxXPCOM,VBoxXPCOMIPCD,VBoxSharedClipboard,VBoxSharedFolders,VBoxGuestPropSvc,VBoxGuestControlSvc,VBoxHostChannel,VBoxDragAndDropSvc}.so "$base/bin/"
+cp "$src"/{VBoxDD,VBoxDD2,VBoxDDU,VBoxDxVk,VBoxRT,VBoxVMM,VBoxXPCOM,VBoxXPCOMIPCD,VBoxSharedClipboard,VBoxSharedFolders,VBoxGuestPropSvc,VBoxGuestControlSvc,VBoxHostChannel,VBoxDragAndDropSvc}.so "$base/bin/"
 cp "$src"/Libreboot-amd64.rom "$src"/VBoxEFI-{amd64,x86}.fd "$base/bin/"
 cp "$src"/components/{VBoxC.so,VBoxSVCM.so,VBoxXPCOMIPCC.so,VirtualBox_XPCOM.xpt,VBoxXPCOMBase.xpt} "$base/bin/components/"
 if [[ ${2:-} == --gui ]]; then

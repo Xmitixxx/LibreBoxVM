@@ -23,7 +23,7 @@ struct UISystemOverrides
     QString brand, vendorMode, bios, efi;
     KFirmwareType firmware = KFirmwareType_EFI;
     bool x86 = false;
-    bool windows = false;
+    QString guestType;
 
     bool operator==(const UISystemOverrides &other) const;
     void load(CMachine &machine);
@@ -37,13 +37,15 @@ public:
     void setValues(const UISystemOverrides &data);
     UISystemOverrides values() const;
     bool confirmChanges(const UISystemOverrides &old) const;
-    void setWindowsGuest(bool enabled);
+    void setGuestType(const QString &strType);
     void enableEfi(bool enabled);
     QPushButton *leanButton() const { return m_pLean; }
 
 private:
     void populateFirmware();
     void updateVendor();
+    void updateBootHint();
+    QLabel *m_pBootHint;
     QLabel *m_pVendor;
     QCheckBox *m_pLibreboot;
     QLineEdit *m_pBrand, *m_pBios, *m_pEfi;
@@ -51,6 +53,7 @@ private:
     QPushButton *m_pLean;
     QWidget *m_pIdentity;
     bool m_fX86 = false;
+    QString m_strGuestType;
     bool m_fWindows = false;
 };
 

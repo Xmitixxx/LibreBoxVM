@@ -956,9 +956,9 @@ void UIMachineSettingsSystem::cleanup()
     m_pCache = 0;
 }
 
-void UIMachineSettingsSystem::setWindowsGuest(bool enabled)
+void UIMachineSettingsSystem::setGuestType(const QString &strType)
 {
-    m_pProcessorOptions->setWindowsGuest(enabled);
+    m_pProcessorOptions->setGuestType(strType);
 }
 
 QPushButton *UIMachineSettingsSystem::leanButton() const
