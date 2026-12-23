@@ -16,7 +16,7 @@ const button = name => {
 function pick(name) {
   chosen = name;
   $('name').textContent = name;
-  $('cmd').textContent = `./vbox modifyvm TestVM --x86-cpu-brand "${name}"`;
+  $('cmd').textContent = `libreboxvm modifyvm TestVM --x86-cpu-brand "${name}"`;
   $('copy').textContent = 'Copy command';
   document.querySelectorAll('#hits button').forEach(b => b.setAttribute('aria-pressed', b.textContent === name));
 }
