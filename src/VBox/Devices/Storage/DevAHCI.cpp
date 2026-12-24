@@ -996,6 +996,16 @@ static void ahciPortResetFinish(PPDMDEVINS pDevIns, PAHCI pThis, PAHCIPORT pAhci
     bool fAllTasksCanceled = ahciR3CancelActiveTasks(pAhciPortR3);
     Assert(fAllTasksCanceled); NOREF(fAllTasksCanceled);
 
+    /*
+     * Account for the tasks which finished after the guest stopped the port. The guest
+     * reuses the slots now and would otherwise see its new tasks as finished right away.
+     */
+    int const rcLock = PDMDevHlpCritSectEnter(pDevIns, &pThis->lock, VERR_IGNORED);
+    PDM_CRITSECT_RELEASE_ASSERT_RC_DEV(pDevIns, &pThis->lock, rcLock);
+    pAhciPort->regCI   &= ~ASMAtomicXchgU32(&pAhciPort->u32TasksFinished, 0);
+    pAhciPort->regSACT &= ~ASMAtomicXchgU32(&pAhciPort->u32QueuedTasksFinished, 0);
+    PDMDevHlpCritSectLeave(pDevIns, &pThis->lock);
+
     /* Signature for SATA device. */
     if (pAhciPort->fATAPI)
         pAhciPort->regSIG = AHCI_PORT_SIG_ATAPI;
@@ -1059,12 +1069,21 @@ static void ahciIoThreadKick(PPDMDEVINS pDevIns, PAHCIPORT pAhciPort)
 static VBOXSTRICTRC PortCmdIssue_w(PPDMDEVINS pDevIns, PAHCI pThis, PAHCIPORT pAhciPort, uint32_t iReg, uint32_t u32Value)
 {
     ahciLog(("%s: write u32Value=%#010x\n", __FUNCTION__, u32Value));
-    RT_NOREF(pThis, iReg);
+    RT_NOREF(iReg);
+
+    /*
+     * Another vCPU may be reading or writing the CI and SACT registers right now
+     * (interrupt handler), so every update of them is done owning the lock.
+     */
+    int rc = PDMDevHlpCritSectEnter(pDevIns, &pThis->lock, VINF_IOM_R3_MMIO_WRITE);
+    if (rc != VINF_SUCCESS)
+        return rc;
 
     /* Update the CI register first. */
     uint32_t uCIValue = ASMAtomicXchgU32(&pAhciPort->u32TasksFinished, 0);
     pAhciPort->regCI &= ~uCIValue;
 
+    bool fKick = false;
     if (   (pAhciPort->regCMD & AHCI_PORT_CMD_CR)
         && u32Value > 0)
     {
@@ -1074,25 +1093,40 @@ static VBOXSTRICTRC PortCmdIssue_w(PPDMDEVINS pDevIns, PAHCI pThis, PAHCIPORT pA
          */
         u32Value &= ~pAhciPort->regCI;
 
+        /*
+         * The tasks must be visible in CI before the worker thread gets to know about
+         * them. It could otherwise finish them before CI is updated, and the bits would
+         * then stay set forever: the guest waits for the tasks until it times out and
+         * resets the port.
+         */
+        pAhciPort->regCI |= u32Value;
         ASMAtomicOrU32(&pAhciPort->u32TasksNew, u32Value);
 
-        /* Send a notification to R3 if u32TasksNew was 0 before our write. */
-        if (ASMAtomicReadBool(&pAhciPort->fWrkThreadSleeping))
-            ahciIoThreadKick(pDevIns, pAhciPort);
-        else
-            ahciLog(("%s: Worker thread busy, no need to kick.\n", __FUNCTION__));
+        /* Send a notification to R3 if the worker thread isn't already processing tasks. */
+        fKick = ASMAtomicReadBool(&pAhciPort->fWrkThreadSleeping);
     }
     else
+    {
         ahciLog(("%s: Nothing to do (CMD=%08x).\n", __FUNCTION__, pAhciPort->regCMD));
+        pAhciPort->regCI |= u32Value;
+    }
 
-    pAhciPort->regCI |= u32Value;
+    PDMDevHlpCritSectLeave(pDevIns, &pThis->lock);
+
+    /* Done after leaving the lock because the worker thread might preempt us. */
+    if (fKick)
+        ahciIoThreadKick(pDevIns, pAhciPort);
 
     return VINF_SUCCESS;
 }
 
 static VBOXSTRICTRC PortCmdIssue_r(PPDMDEVINS pDevIns, PAHCI pThis, PAHCIPORT pAhciPort, uint32_t iReg, uint32_t *pu32Value)
 {
-    RT_NOREF(pDevIns, pThis, iReg);
+    RT_NOREF(iReg);
+
+    int rc = PDMDevHlpCritSectEnter(pDevIns, &pThis->lock, VINF_IOM_R3_MMIO_READ);
+    if (rc != VINF_SUCCESS)
+        return rc;
 
     uint32_t uCIValue = ASMAtomicXchgU32(&pAhciPort->u32TasksFinished, 0);
     ahciLog(("%s: read regCI=%#010x uCIValue=%#010x\n", __FUNCTION__, pAhciPort->regCI, uCIValue));
@@ -1100,22 +1134,32 @@ static VBOXSTRICTRC PortCmdIssue_r(PPDMDEVINS pDevIns, PAHCI pThis, PAHCIPORT pA
     pAhciPort->regCI &= ~uCIValue;
     *pu32Value = pAhciPort->regCI;
 
+    PDMDevHlpCritSectLeave(pDevIns, &pThis->lock);
     return VINF_SUCCESS;
 }
 
 static VBOXSTRICTRC PortSActive_w(PPDMDEVINS pDevIns, PAHCI pThis, PAHCIPORT pAhciPort, uint32_t iReg, uint32_t u32Value)
 {
     ahciLog(("%s: write u32Value=%#010x\n", __FUNCTION__, u32Value));
-    RT_NOREF(pDevIns, pThis, iReg);
+    RT_NOREF(iReg);
+
+    int rc = PDMDevHlpCritSectEnter(pDevIns, &pThis->lock, VINF_IOM_R3_MMIO_WRITE);
+    if (rc != VINF_SUCCESS)
+        return rc;
 
     pAhciPort->regSACT |= u32Value;
 
+    PDMDevHlpCritSectLeave(pDevIns, &pThis->lock);
     return VINF_SUCCESS;
 }
 
 static VBOXSTRICTRC PortSActive_r(PPDMDEVINS pDevIns, PAHCI pThis, PAHCIPORT pAhciPort, uint32_t iReg, uint32_t *pu32Value)
 {
-    RT_NOREF(pDevIns, pThis, iReg);
+    RT_NOREF(iReg);
+
+    int rc = PDMDevHlpCritSectEnter(pDevIns, &pThis->lock, VINF_IOM_R3_MMIO_READ);
+    if (rc != VINF_SUCCESS)
+        return rc;
 
     uint32_t u32TasksFinished = ASMAtomicXchgU32(&pAhciPort->u32QueuedTasksFinished, 0);
     pAhciPort->regSACT &= ~u32TasksFinished;
@@ -1125,6 +1169,7 @@ static VBOXSTRICTRC PortSActive_r(PPDMDEVINS pDevIns, PAHCI pThis, PAHCIPORT pAh
 
     *pu32Value = pAhciPort->regSACT;
 
+    PDMDevHlpCritSectLeave(pDevIns, &pThis->lock);
     return VINF_SUCCESS;
 }
 
@@ -1346,8 +1391,12 @@ static VBOXSTRICTRC PortCmd_w(PPDMDEVINS pDevIns, PAHCI pThis, PAHCIPORT pAhciPo
         {
             ahciLog(("%s: Engine stops\n", __FUNCTION__));
             /* Clear command issue register. */
+            int rc = PDMDevHlpCritSectEnter(pDevIns, &pThis->lock, VINF_IOM_R3_MMIO_WRITE);
+            if (rc != VINF_SUCCESS)
+                return rc;
             pAhciPort->regCI = 0;
             pAhciPort->regSACT = 0;
+            PDMDevHlpCritSectLeave(pDevIns, &pThis->lock);
             /* Clear current command slot. */
             pAhciPort->u32CurrentCommandSlot = 0;
             u32Value &= ~AHCI_PORT_CMD_CR;
@@ -1715,11 +1764,13 @@ static VBOXSTRICTRC HbaInterruptStatus_r(PPDMDEVINS pDevIns, PAHCI pThis, uint32
         return rc;
 
     uint32_t u32PortsInterrupted = ASMAtomicXchgU32(&pThis->u32PortsInterrupted, 0);
-
-    PDMDevHlpCritSectLeave(pDevIns, &pThis->lock);
     Log(("%s: read regHbaIs=%#010x u32PortsInterrupted=%#010x\n", __FUNCTION__, pThis->regHbaIs, u32PortsInterrupted));
 
+    /* Still owning the lock, a write on another vCPU could get lost otherwise. */
     pThis->regHbaIs |= u32PortsInterrupted;
+    *pu32Value = pThis->regHbaIs;
+
+    PDMDevHlpCritSectLeave(pDevIns, &pThis->lock);
 
 #ifdef LOG_ENABLED
     Log(("%s:", __FUNCTION__));
@@ -1731,8 +1782,6 @@ static VBOXSTRICTRC HbaInterruptStatus_r(PPDMDEVINS pDevIns, PAHCI pThis, uint32
     }
     Log(("\n"));
 #endif
-
-    *pu32Value = pThis->regHbaIs;
 
     return VINF_SUCCESS;
 }
