@@ -2249,6 +2249,28 @@ DECLHIDDEN(int) nemR3NativeInit(PVM pVM, bool fFallback, bool fForced)
 }
 
 
+/**
+ * Keeps the number of variable-range MTRRs reported by CPUM within what Hyper-V
+ * implements.
+ *
+ * Hyper-V handles the MTRR MSRs itself and raises \#GP(0), without telling us,
+ * when the guest goes beyond the ones it implements.  However, IA32_MTRR_CAP may
+ * also be read via IEM, which executes the instructions following a frequent
+ * exit (EMHistoryExec).  EDK2 does CPUID + RDMSR to get the count, so when the
+ * two disagree it eventually uses the wrong one and hangs in its \#GP handler.
+ *
+ * @param   pVM                 The cross context VM structure.
+ * @param   pVCpu               The cross context virtual CPU structure.
+ */
+static void nemR3WinLimitVarMtrrs(PVM pVM, PVMCPU pVCpu)
+{
+    PCPUMCTXMSRS const pCtxMsrs = CPUMQueryGuestCtxMsrsPtr(pVCpu);
+    uint64_t const     uMtrrCap = pCtxMsrs->msr.MtrrCap;
+    if ((uMtrrCap & MSR_IA32_MTRR_CAP_VCNT_MASK) > pVM->nem.s.cVarMtrrs)
+        pCtxMsrs->msr.MtrrCap = (uMtrrCap & ~MSR_IA32_MTRR_CAP_VCNT_MASK) | pVM->nem.s.cVarMtrrs;
+}
+
+
 DECLHIDDEN(int) nemR3NativeInitAfterCPUM(PVM pVM)
 {
     /*
@@ -2401,6 +2423,24 @@ DECLHIDDEN(int) nemR3NativeInitAfterCPUM(PVM pVM)
     }
     pVM->nem.s.fCreatedEmts = true;
 
+    /* Count the variable-range MTRRs and make CPUM report as many.  We don't rely on
+       WHvX64RegisterMsrMtrrCap here as it isn't accessible on older builds. */
+    uint8_t cVarMtrrs = 0;
+    while (cVarMtrrs < CPUMCTX_MAX_MTRRVAR_COUNT)
+    {
+        WHV_REGISTER_NAME const enmName = (WHV_REGISTER_NAME)(WHvX64RegisterMsrMtrrPhysBase0 + cVarMtrrs);
+        WHV_REGISTER_VALUE      Value;
+        RT_ZERO(Value);
+        hrc = WHvGetVirtualProcessorRegisters(hPartition, 0 /*VpIndex*/, &enmName, 1, &Value);
+        if (FAILED(hrc))
+            break;
+        cVarMtrrs++;
+    }
+    LogRel(("NEM: Hyper-V implements %u variable-range MTRRs%s\n", cVarMtrrs, cVarMtrrs ? "" : ", assuming 8"));
+    pVM->nem.s.cVarMtrrs = cVarMtrrs ? cVarMtrrs : 8;
+    for (VMCPUID idCpu = 0; idCpu < pVM->cCpus; idCpu++)
+        nemR3WinLimitVarMtrrs(pVM, pVM->apCpusR3[idCpu]);
+
     /* Determine the size of the xsave area if supported. */
     if (pVM->nem.s.fXsaveSupported)
     {
@@ -2509,8 +2549,11 @@ DECLHIDDEN(void) nemR3NativeResetCpu(PVMCPU pVCpu, bool fInitIpi)
         pVM->nem.s.fA20Fixed   = true;
     }
 #else
-    RT_NOREF(pVCpu, fInitIpi);
+    RT_NOREF(fInitIpi);
 #endif
+
+    /* Saved states from older versions may have brought back a higher count. */
+    nemR3WinLimitVarMtrrs(pVCpu->CTX_SUFF(pVM), pVCpu);
 }
 
 

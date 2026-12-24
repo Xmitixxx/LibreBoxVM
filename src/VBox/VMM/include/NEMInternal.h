@@ -282,6 +282,8 @@ typedef struct NEM
 #  endif
     /** Size of the xsave area returned by Hyper-V, required for setting the state. */
     uint32_t                    cbXSaveArea;
+    /** Number of variable-range MTRRs implemented by Hyper-V. */
+    uint8_t                     cVarMtrrs;
 # endif
     /** The reported CPU vendor.   */
     CPUMCPUVENDOR               enmCpuVendor;
