@@ -49,7 +49,7 @@ This unsigned preview uses Windows Hypervisor Platform. Use NAT for networking. 
 1. Download `libreboxvm-linux-amd64.tar.gz` from the [GitHub releases page](https://github.com/Xmitixxx/LibreBoxVM/releases).
 2. Extract the archive to a permanent folder and run `./install.sh` from it. This adds the `libreboxvm` command and a menu entry for your user. You can also run `./libreboxvm` without installing.
 
-The package requires Qt 6.12, including Qt Help and Qt State Machine. Native VM execution requires access to KVM. Optional QEMU sessions require Python 3 and the appropriate `qemu-system-*` executables.
+The package includes Qt and needs glibc 2.34 or later. It was tested on Debian 12 and 13, Ubuntu 22.04 and 24.04, Fedora 44 and Arch Linux. Native VM execution requires access to KVM. Optional QEMU sessions require Python 3 and the appropriate `qemu-system-*` executables.
 
 Both previews exclude the Guest Additions ISO and host kernel drivers. 3D acceleration, physical PCI passthrough and macOS host support still need validation. Command-line tools and libraries keep their VBox names for compatibility.
 

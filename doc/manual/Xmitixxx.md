@@ -50,7 +50,7 @@ The only ROM change is the CBFS `bootorder` payload at offset `0x15ece4`. Replac
 
 ## Linux graphical interface
 
-Extract `libreboxvm-linux-amd64.tar.gz` and run `./libreboxvm` inside the extracted directory. Run `./install.sh` to add the `libreboxvm` command and a menu entry for your user, and `./install.sh --remove` to undo it. Install Qt libraries compatible with the Qt 6.12 build, including Qt Help and State Machine. On Arch Linux, the relevant packages are `qt6-base`, `qt6-tools`, and `qt6-scxml`. To inspect missing libraries, run `LD_LIBRARY_PATH="$PWD/bin" ldd bin/UICommon.so`. For QEMU sessions, install Python 3 and put the desired `qemu-system-*` executables on your PATH.
+Extract `libreboxvm-linux-amd64.tar.gz` and run `./libreboxvm` inside the extracted directory. Run `./install.sh` to add the `libreboxvm` command and a menu entry for your user, and `./install.sh --remove` to undo it. The archive includes Qt 6.8 in `bin/qt` and needs glibc 2.34 or later. To inspect missing libraries, run `LD_LIBRARY_PATH="$PWD/bin" ldd bin/UICommon.so`. For QEMU sessions, install Python 3 and put the desired `qemu-system-*` executables on your PATH.
 
 In **Settings**, **OK** saves the permanent settings together and **Cancel** discards your edits.
 
@@ -144,4 +144,4 @@ src/VBox/Installer/linux/package-headless-preview.sh dist
 
 To verify a new platform manually, start a disposable VM from a known image, check PCI and CPUID identifiers in the guest, test COM1 output, and restore the defaults. Test BIOS and EFI boot separately and verify that the source disk is unchanged after a temporary QEMU session.
 
-For the graphical archive, enable Qt 6 during configuration and also build `VirtualBox`, `VirtualBoxVM`, `UICommon`, `VBoxKeyboard`, `VirtualBox-inst-nls`, and `VirtualBoxProfiles`. `VBoxSVC` must be built with `VBOX_WITH_QTGUI=1`, or it refuses to start a VM in a window. Then run `src/VBox/Installer/linux/package-headless-preview.sh dist --gui`. When building with Qt 6.12, some Manager sources may require additional explicit includes.
+For the graphical archive, enable Qt 6 during configuration and also build `VirtualBox`, `VirtualBoxVM`, `UICommon`, `VBoxKeyboard`, `VirtualBox-inst-nls`, and `VirtualBoxProfiles`. `VBoxSVC` must be built with `VBOX_WITH_QTGUI=1`, or it refuses to start a VM in a window. Then run `src/VBox/Installer/linux/package-headless-preview.sh dist --gui`. The released archive is built on Ubuntu 22.04 with GCC 12 and the official Qt 6.8.3 binaries. To include them, install `patchelf` and set `LB_QT` to their `gcc_64` folder when you run the script. When building with Qt 6.12, some Manager sources may require additional explicit includes.

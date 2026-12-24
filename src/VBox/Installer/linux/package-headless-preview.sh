@@ -3,7 +3,7 @@
 # Assemble the unprivileged x86-64 preview after building the driverless targets.
 # SPDX-License-Identifier: GPL-3.0-only
 set -euo pipefail
-src=out/linux.amd64/release/bin
+src=${LB_BIN:-out/linux.amd64/release/bin}
 name=libreboxvm-cli-linux-amd64
 dest=${1:?Pass an output directory}
 if [[ ${2:-} == --gui ]]; then
@@ -31,6 +31,33 @@ if [[ ${2:-} == --gui ]]; then
     cp "$src"/{VirtualBox,VirtualBoxVM,UICommon.so,VBoxKeyboard.so,cpu-models.txt,gpu-models.txt} "$base/bin/"
     cp -r "$src/nls" "$base/bin/"
     strip --strip-debug "$base/bin"/{VirtualBox,VirtualBoxVM}
+    # Bundle the Qt the files were built with, so that the version of the distribution doesn't matter.
+    if [[ -n ${LB_QT:-} ]]; then
+        qt=$base/bin/qt
+        mkdir -p "$qt"/{lib,plugins}
+        for plugin in platforms/libqxcb xcbglintegrations/libqxcb-{egl,glx}-integration platformthemes/libqxdgdesktopportal \
+                      imageformats/libq{svg,ico,jpeg,gif} iconengines/libqsvgicon sqldrivers/libqsqlite \
+                      platforminputcontexts/lib{compose,ibus}platforminputcontextplugin; do
+            install -D "$LB_QT/plugins/$plugin.so" "$qt/plugins/$plugin.so"
+        done
+        # Copy the Qt and ICU libraries, and the X11 helpers that distributions don't always install.
+        deps=$(LD_LIBRARY_PATH="$base/bin:$LB_QT/lib" ldd "$base/bin"/{VirtualBox,VirtualBoxVM,UICommon.so} $(find "$qt/plugins" -name '*.so'))
+        if grep 'not found' <<< "$deps"; then
+            echo "Install the libraries above first." >&2
+            exit 1
+        fi
+        awk '$2 == "=>" && $1 ~ /^lib(Qt6|icu|xcb-(cursor|icccm|image|keysyms|render-util|util|xkb)\.|xkbcommon)/ { print $3 }' <<< "$deps" | sort -u |
+            while read -r lib; do cp -L "$lib" "$qt/lib/"; done
+        cat > "$qt/README.txt" <<QT
+Unmodified libraries used by the windows of LibreBoxVM. You can replace them with your own build.
+Qt $(basename "$(dirname "$LB_QT")"), GNU LGPL version 3. Source: https://download.qt.io/archive/qt/
+ICU, Unicode License. xcb-util, libxcb and libxkbcommon, MIT License. Source: https://packages.ubuntu.com/jammy/
+See the licenses folder for the license texts.
+QT
+        printf '[Paths]\nPrefix = qt\n' > "$base/bin/qt.conf"
+        patchelf --set-rpath '$ORIGIN:$ORIGIN/qt/lib' "$base/bin"/{VirtualBox,VirtualBoxVM,UICommon.so,VBoxKeyboard.so}
+        for lib in "$qt"/lib/lib{xcb-,xkbcommon}*; do patchelf --set-rpath '$ORIGIN' "$lib"; done
+    fi
 fi
 strip --strip-debug "$base/bin"/{VBoxManage,VBoxHeadless,VBoxSVC,*.so,components/*.so}
 cat > "$base/libreboxvm" <<'LAUNCH'
