@@ -1682,6 +1682,15 @@ int emR3ForcedActions(PVM pVM, PVMCPU pVCpu, int rc)
                 STAM_REL_PROFILE_STOP(&pVCpu->em.s.StatForcedActions, a);
                 return rc2;
             }
+#ifdef VBOX_VMM_TARGET_X86
+            /* When an INIT IPI has reset the CPU, a HLT or an earlier reason for rescheduling it no
+               longer matters.  They would take precedence over VINF_EM_WAIT_SIPI here, and the CPU
+               would end up halted instead of waiting for the startup IPI. */
+            if (   (pVCpu->em.s.enmState == EMSTATE_WAIT_SIPI || pVCpu->em.s.enmState == EMSTATE_HALTED)
+                && (rc == VINF_EM_HALT || (rc >= VINF_EM_RESCHEDULE_REM && rc <= VINF_EM_RESCHEDULE))
+                && (rc2 == VINF_EM_WAIT_SIPI || rc2 == VINF_EM_RESCHEDULE))
+                rc = rc2;
+#endif
             UPDATE_RC();
             /** @todo HACK ALERT! The following test is to make sure EM+TM
              * thinks the VM is stopped/reset before the next VM state change

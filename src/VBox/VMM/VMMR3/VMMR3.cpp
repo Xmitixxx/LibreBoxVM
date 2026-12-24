@@ -1405,6 +1405,11 @@ static DECLCALLBACK(int) vmmR3SendInitIpi(PVM pVM, VMCPUID idCpu)
     HMR3ResetCpu(pVCpu);
     NEMR3ResetCpu(pVCpu, true /*fInitIpi*/);
 
+    /* EMR3ResetCpu only does this for halted CPUs.  Do it for running ones too, so that the
+       startup IPI isn't ignored if it's already waiting behind us in the request queue. */
+    if (EMGetState(pVCpu) != EMSTATE_SUSPENDED)
+        EMSetState(pVCpu, EMSTATE_WAIT_SIPI);
+
     /* This will trickle up on the target EMT. */
     return VINF_EM_WAIT_SIPI;
 }

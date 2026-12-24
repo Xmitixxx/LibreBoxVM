@@ -87,10 +87,11 @@ VMM_INT_DECL(EMSTATE) EMGetPrevState(PVMCPU pVCpu)
 VMM_INT_DECL(void)    EMSetState(PVMCPU pVCpu, EMSTATE enmNewState)
 {
     /*
-     * Only allowed combination, except for NEM where we use it to set the
-     * state explicitely for saved state compatibility:
+     * Only allowed combination, except for INIT IPIs and for NEM where we use
+     * it to set the state explicitely for saved state compatibility:
      */
     Assert(   VM_IS_NEM_ENABLED(pVCpu->CTX_SUFF(pVM))
+           || enmNewState == EMSTATE_WAIT_SIPI
            || (pVCpu->em.s.enmState == EMSTATE_WAIT_SIPI && enmNewState == EMSTATE_HALTED));
     pVCpu->em.s.enmState = enmNewState;
 }
