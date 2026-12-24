@@ -108,6 +108,8 @@ struct NvramStore::Data
 #ifdef VBOX_COM_INPROC
           , cRefs(0)
           , fSsmSaved(false)
+#else
+          , fModified(false)
 #endif
 #ifdef VBOX_WITH_FULL_VM_ENCRYPTION
           , mpKeyStore(NULL)
@@ -129,6 +131,10 @@ struct NvramStore::Data
     ComObjPtr<NvramStore>              pPeer;
     /** The UEFI variable store. */
     const ComObjPtr<UefiVariableStore> pUefiVarStore;
+    /** Set if the NVRAM content was changed through the API and still has to be
+     * written to the backing file. The VM process writes the same file when the
+     * VM stops, so an unmodified copy might be outdated and must not be saved. */
+    bool                               fModified;
 #endif
 
 #ifdef VBOX_WITH_FULL_VM_ENCRYPTION
@@ -334,14 +340,7 @@ void NvramStore::uninit()
 #endif
 
     /* Delete the NVRAM content. */
-    NvramStoreIter it = m->mapNvram.begin();
-    while (it != m->mapNvram.end())
-    {
-        RTVfsFileRelease(it->second);
-        it++;
-    }
-
-    m->mapNvram.clear();
+    i_unloadStore();
     m->bd.free();
 
 #ifdef VBOX_WITH_FULL_VM_ENCRYPTION
@@ -389,29 +388,18 @@ HRESULT NvramStore::getUefiVariableStore(ComPtr<IUefiVariableStore> &aUefiVarSto
     /* We need a write lock because of the lazy initialization. */
     AutoWriteLock wlock(this COMMA_LOCKVAL_SRC_POS);
 
-    /* Check if we have to create the UEFI variable store object */
+    /* Load the current NVRAM content first. */
     HRESULT hrc = S_OK;
-    if (!m->pUefiVarStore)
+    int vrc = i_ensureStoreLoaded(strPath.c_str());
+    if (RT_FAILURE(vrc))
+        hrc = setError(E_FAIL, tr("Loading the NVRAM store failed (%Rrc)\n"), vrc);
+    else if (m->mapNvram.find("efi/nvram") == m->mapNvram.end())
+        hrc = setError(VBOX_E_OBJECT_NOT_FOUND, tr("The UEFI NVRAM file is not existing for this machine"));
+    /* Check if we have to create the UEFI variable store object */
+    else if (!m->pUefiVarStore)
     {
-        /* Load the NVRAM file first if it isn't already. */
-        if (!m->mapNvram.size())
-        {
-            int vrc = i_loadStore(strPath.c_str());
-            if (RT_FAILURE(vrc))
-                hrc = setError(E_FAIL, tr("Loading the NVRAM store failed (%Rrc)\n"), vrc);
-        }
-
-        if (SUCCEEDED(hrc))
-        {
-            NvramStoreIter it = m->mapNvram.find("efi/nvram");
-            if (it != m->mapNvram.end())
-            {
-                unconst(m->pUefiVarStore).createObject();
-                m->pUefiVarStore->init(this, m->pParent);
-            }
-            else
-                hrc = setError(VBOX_E_OBJECT_NOT_FOUND, tr("The UEFI NVRAM file is not existing for this machine"));
-        }
+        unconst(m->pUefiVarStore).createObject();
+        m->pUefiVarStore->init(this, m->pParent);
     }
 
     if (SUCCEEDED(hrc))
@@ -476,11 +464,10 @@ HRESULT NvramStore::initUefiVariableStore(ULONG aSize)
     if (m->pParent->i_getFirmwareType() == FirmwareType_BIOS)
         return setError(VBOX_E_NOT_SUPPORTED, tr("The selected firmware type doesn't support a UEFI variable store"));
 
-    /* Load the NVRAM file first if it isn't already. */
+    /* Load the current NVRAM content first. */
     HRESULT hrc = S_OK;
-    if (!m->mapNvram.size())
     {
-        int vrc = i_loadStore(strPath.c_str());
+        int vrc = i_ensureStoreLoaded(strPath.c_str());
         if (RT_FAILURE(vrc))
             hrc = setError(E_FAIL, tr("Loading the NVRAM store failed (%Rrc)\n"), vrc);
     }
@@ -523,6 +510,7 @@ HRESULT NvramStore::initUefiVariableStore(ULONG aSize)
         else
             return setError(E_FAIL, tr("Failed to initialize the UEFI variable store (%Rrc)"), vrc);
 
+        m->fModified = true;
         m->pParent->i_setModified(Machine::IsModified_NvramStore);
     }
 
@@ -550,6 +538,40 @@ Utf8Str NvramStore::i_getNonVolatileStorageFile()
     NvramStore::getNonVolatileStorageFile(strTmp);
     return strTmp;
 }
+
+
+/**
+ * Releases the NVRAM content held in memory.
+ */
+void NvramStore::i_unloadStore(void)
+{
+    for (NvramStoreIter it = m->mapNvram.begin(); it != m->mapNvram.end(); ++it)
+        RTVfsFileRelease(it->second);
+    m->mapNvram.clear();
+}
+
+
+#ifndef VBOX_COM_INPROC
+/**
+ * Makes sure the current NVRAM content is loaded.
+ *
+ * The VM process and the other sessions write the backing file too, so whatever
+ * was loaded earlier is read again unless it contains changes to be saved.
+ *
+ * @returns VBox status code.
+ * @param   pszPath             The path of the backing file.
+ *
+ * @note    Caller must hold the write lock.
+ */
+int NvramStore::i_ensureStoreLoaded(const char *pszPath)
+{
+    if (m->fModified)
+        return VINF_SUCCESS;
+
+    i_unloadStore();
+    return i_loadStore(pszPath);
+}
+#endif
 
 
 /**
@@ -619,7 +641,7 @@ int NvramStore::i_loadStoreFromTar(RTVFSFSSTREAM hVfsFssTar)
             {
                 case RTFS_TYPE_FILE:
                 {
-                    LogRel(("NvramStore: Loading '%s' from archive\n", pszName));
+                    LogRelMax(32, ("NvramStore: Loading '%s' from archive\n", pszName));
                     RTVFSIOSTREAM hVfsIosEntry = RTVfsObjToIoStream(hVfsObj);
                     Assert(hVfsIosEntry != NIL_RTVFSIOSTREAM);
 
@@ -1290,6 +1312,11 @@ int NvramStore::i_saveStore(void)
                 vrc = i_saveStoreAsTar(strPath.c_str());
         }
         /* else: No NVRAM content to store so we are done here. */
+
+#ifndef VBOX_COM_INPROC
+        if (RT_SUCCESS(vrc))
+            m->fModified = false;
+#endif
     }
 
     return vrc;
@@ -1397,7 +1424,10 @@ HRESULT NvramStore::i_retainUefiVarStore(PRTVFS phVfs, bool fReadonly)
         {
             *phVfs = hVfsEfiVarStore;
             if (!fReadonly)
+            {
+                m->fModified = true;
                 m->pParent->i_setModified(Machine::IsModified_NvramStore);
+            }
         }
         else
             hrc = setError(E_FAIL, tr("Opening the UEFI variable store failed (%Rrc)"), vrc);
@@ -1471,9 +1501,14 @@ HRESULT NvramStore::i_saveSettings(settings::NvramSettings &data)
     data.strKeyStore  = m->bd->strKeyStore;
 #endif
 
-    int vrc = i_saveStore();
-    if (RT_FAILURE(vrc))
-        return setError(E_FAIL, tr("Failed to save the NVRAM content to disk (%Rrc)"), vrc);
+    /* Never write back an unmodified copy, that would undo everything the guest has
+       stored since it was loaded (boot entries, TPM state). */
+    if (m->fModified)
+    {
+        int vrc = i_saveStore();
+        if (RT_FAILURE(vrc))
+            return setError(E_FAIL, tr("Failed to save the NVRAM content to disk (%Rrc)"), vrc);
+    }
 
     return S_OK;
 }
@@ -1727,7 +1762,9 @@ DECLCALLBACK(int) NvramStore::i_SsmSaveExec(PPDMDRVINS pDrvIns, PSSMHANDLE pSSM)
         RTMemFree(pvData);
     AssertRCReturn(vrc, vrc);
 
-    pThis->pNvramStore->m->fSsmSaved = true;
+    /* After taking a snapshot the VM continues, so the content still has to be
+       written to the backing file when the VM stops. */
+    pThis->pNvramStore->m->fSsmSaved = pHlp->pfnSSMHandleGetAfter(pSSM) != SSMAFTER_CONTINUE;
     return pHlp->pfnSSMPutU32(pSSM, UINT32_MAX); /* sanity/terminator */
 }
 

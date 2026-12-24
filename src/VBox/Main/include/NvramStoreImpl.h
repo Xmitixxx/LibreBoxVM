@@ -119,6 +119,10 @@ private:
     // Wrapped NVRAM store members
     HRESULT initUefiVariableStore(ULONG aSize);
 
+    void i_unloadStore(void);
+#ifndef VBOX_COM_INPROC
+    int i_ensureStoreLoaded(const char *pszPath);
+#endif
     int i_loadStoreFromTar(RTVFSFSSTREAM hVfsFssTar);
     int i_loadStoreFromDir(RTVFSDIR hVfsDir, const char *pszNamespace);
     int i_saveStoreAsTar(const char *pszPath);
