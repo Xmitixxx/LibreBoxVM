@@ -892,6 +892,33 @@ DECL_FORCE_INLINE(uint64_t) tmTimerPollReturnHit(PVM pVM, PVMCPU pVCpu, PVMCPU p
 
 
 /**
+ * Worker for tmTimerPollInternal that raises the timer force action flag.
+ *
+ * The timer EMT must be told when another EMT raises the flag: nothing else
+ * makes it leave guest execution when NEM is used, and tmR3TimerCallback skips
+ * the wake-up when the flag is already set.  All the timers of the VM would
+ * then be stuck until the guest happens to cause an exit on that CPU.
+ *
+ * @param   pVCpu       The cross context virtual CPU structure of the calling EMT.
+ * @param   pVCpuDst    The cross context virtual CPU structure of the dedicated
+ *                      timer EMT.
+ */
+DECLINLINE(void) tmTimerPollRaiseFF(PVMCPUCC pVCpu, PVMCPUCC pVCpuDst)
+{
+    if (!VMCPU_FF_IS_SET(pVCpuDst, VMCPU_FF_TIMER))
+    {
+        Log5(("TMAll(%u): FF: 0 -> 1\n", __LINE__));
+        VMCPU_FF_SET(pVCpuDst, VMCPU_FF_TIMER);
+#ifdef IN_RING3
+        if (pVCpu != pVCpuDst)
+            VMR3NotifyCpuFFU(pVCpuDst->pUVCpu, VMNOTIFYFF_FLAGS_DONE_REM | VMNOTIFYFF_FLAGS_POKE);
+#endif
+    }
+    RT_NOREF_PV(pVCpu);
+}
+
+
+/**
  * Common worker for TMTimerPollGIP and TMTimerPoll.
  *
  * This function is called before FFs are checked in the inner execution EM loops.
@@ -941,11 +968,7 @@ DECL_FORCE_INLINE(uint64_t) tmTimerPollInternal(PVMCC pVM, PVMCPUCC pVCpu, uint6
     const int64_t   i64Delta1  = u64Expire1 - u64Now;
     if (i64Delta1 <= 0)
     {
-        if (!VMCPU_FF_IS_SET(pVCpuDst, VMCPU_FF_TIMER))
-        {
-            Log5(("TMAll(%u): FF: %d -> 1\n", __LINE__, VMCPU_FF_IS_SET(pVCpuDst, VMCPU_FF_TIMER)));
-            VMCPU_FF_SET(pVCpuDst, VMCPU_FF_TIMER);
-        }
+        tmTimerPollRaiseFF(pVCpu, pVCpuDst);
         LogFlow(("TMTimerPoll: expire1=%'RU64 <= now=%'RU64\n", u64Expire1, u64Now));
         return tmTimerPollReturnHit(pVM, pVCpu, pVCpuDst, u64Now, pu64Delta, &pVM->tm.s.StatPollVirtual);
     }
@@ -983,12 +1006,8 @@ DECL_FORCE_INLINE(uint64_t) tmTimerPollInternal(PVMCC pVM, PVMCPUCC pVCpu, uint6
                     return tmTimerPollReturnOtherCpu(pVM, u64Now, pu64Delta);
                 }
 
-                if (    !pVM->tm.s.fRunningQueues
-                    &&  !VMCPU_FF_IS_SET(pVCpuDst, VMCPU_FF_TIMER))
-                {
-                    Log5(("TMAll(%u): FF: %d -> 1\n", __LINE__, VMCPU_FF_IS_SET(pVCpuDst, VMCPU_FF_TIMER)));
-                    VMCPU_FF_SET(pVCpuDst, VMCPU_FF_TIMER);
-                }
+                if (!pVM->tm.s.fRunningQueues)
+                    tmTimerPollRaiseFF(pVCpu, pVCpuDst);
 
                 STAM_COUNTER_INC(&pVM->tm.s.StatPollSimple);
                 LogFlow(("TMTimerPoll: expire2=%'RU64 <= now=%'RU64\n", u64Expire2, u64Now));
@@ -1079,12 +1098,8 @@ DECL_FORCE_INLINE(uint64_t) tmTimerPollInternal(PVMCC pVM, PVMCPUCC pVCpu, uint6
     int64_t i64Delta2 = u64Expire2 - u64VirtualSyncNow;
     if (i64Delta2 <= 0)
     {
-        if (    !pVM->tm.s.fRunningQueues
-            &&  !VMCPU_FF_IS_SET(pVCpuDst, VMCPU_FF_TIMER))
-        {
-            Log5(("TMAll(%u): FF: %d -> 1\n", __LINE__, VMCPU_FF_IS_SET(pVCpuDst, VMCPU_FF_TIMER)));
-            VMCPU_FF_SET(pVCpuDst, VMCPU_FF_TIMER);
-        }
+        if (!pVM->tm.s.fRunningQueues)
+            tmTimerPollRaiseFF(pVCpu, pVCpuDst);
         STAM_COUNTER_INC(&pVM->tm.s.StatPollVirtualSync);
         LogFlow(("TMTimerPoll: expire2=%'RU64 <= now=%'RU64\n", u64Expire2, u64Now));
         return tmTimerPollReturnHit(pVM, pVCpu, pVCpuDst, u64Now, pu64Delta, &pVM->tm.s.StatPollVirtualSync);
