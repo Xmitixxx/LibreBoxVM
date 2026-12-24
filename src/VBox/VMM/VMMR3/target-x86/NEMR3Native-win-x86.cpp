@@ -5339,6 +5339,25 @@ static VBOXSTRICTRC nemHCWinRunGC(PVMCC pVM, PVMCPUCC pVCpu)
     }
 
     /*
+     * EM moves a pending NMI to TRPM when it has to service a timer or an interrupt at the
+     * same time (see emR3ForcedActions).  Only the force flags are checked below, so turn the
+     * NMI back into one or it will never reach the guest.
+     */
+    if (   TRPMHasTrap(pVCpu)
+        && !pVM->nem.s.fLocalApicEmulation)
+    {
+        uint8_t   bVector  = 0;
+        TRPMEVENT enmEvent = TRPM_32BIT_HACK;
+        int const rc       = TRPMQueryTrap(pVCpu, &bVector, &enmEvent);
+        if (RT_SUCCESS(rc) && enmEvent == TRPM_NMI)
+        {
+            Log8(("NEM/%u: Taking the NMI back from TRPM\n", pVCpu->idCpu));
+            TRPMResetTrap(pVCpu);
+            VMCPU_FF_SET(pVCpu, VMCPU_FF_INTERRUPT_NMI);
+        }
+    }
+
+    /*
      * The run loop.
      *
      * Current approach to state updating to use the sledgehammer and sync

@@ -1371,6 +1371,14 @@ static int nemHCLnxExportState(PVM pVM, PVMCPU pVCpu, PCPUMCTX pCtx, struct kvm_
                 }
                 STAM_REL_COUNTER_INC(&pVCpu->nem.s.StatExportPendingInterrupt);
             }
+            else if (enmType == TRPM_NMI)
+            {
+                /* EM moves a pending NMI to TRPM when it has to service a timer or an
+                   interrupt at the same time (see emR3ForcedActions). */
+                KvmEvents.flags      |= KVM_VCPUEVENT_VALID_NMI_PENDING;
+                KvmEvents.nmi.pending = 1;
+                TRPMResetTrap(pVCpu);
+            }
             else
                 AssertFailed();
         }
