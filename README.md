@@ -36,13 +36,13 @@ Select the correct Windows version in the VM settings before starting the VM. Li
 ### Windows x64
 
 1. Enable hardware virtualization in the host firmware and uninstall any other VirtualBox installation. The two programs cannot be installed side by side.
-2. Download and run `LibreBoxVM-Setup-x64.exe` from [GitHub Releases](https://github.com/Xmitixxx/LibreBoxVM/releases). The preview is unsigned, so Windows may show a warning.
+2. Download and run `LibreBoxVM-Setup-x64.exe` from [GitHub Releases](https://github.com/Xmitixxx/LibreBoxVM/releases). The preview is unsigned, so Windows may show a warning. If **Smart App Control** is on, Windows 11 blocks it.
 3. Leave **Turn on Windows Hypervisor Platform** selected if setup offers it, and restart Windows when asked.
 4. Open **LibreBoxVM** from the Start menu, or press Windows+R and type `libreboxvm`.
 
 To upgrade, shut down your VMs, close the manager and run the new setup. Uninstall LibreBoxVM from the Windows settings. Your VMs are kept in both cases.
 
-This unsigned preview uses Windows Hypervisor Platform. Use NAT for networking. The package excludes USB filter and bridged networking drivers. For a new Windows 7 x64 VM, select **Windows 7 (64-bit)** and use the legacy BIOS. On the tested Windows host, UEFI stalled with two virtual CPUs. One virtual CPU worked with UEFI. Keep the existing firmware type on installed systems that depend on it.
+This unsigned preview uses Windows Hypervisor Platform. Use NAT for networking. The package excludes USB filter and bridged networking drivers. For a new Windows 7 x64 VM, select **Windows 7 (64-bit)** and use the legacy BIOS, because Windows 7 can freeze at startup under UEFI. Keep the existing firmware type on installed systems that depend on it.
 
 ### Linux x86-64
 
