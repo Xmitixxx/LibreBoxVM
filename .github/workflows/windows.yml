@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  LB_VERSION: 0.1.0-alpha.16
+  LB_VERSION: 0.1.0-alpha.17
   LB: C:/LB
   LB_MSYS: C:/msys64/ucrt64/bin
   LB_QT: C:/LB/Qt/6.8.3/msvc2022_64
@@ -174,8 +174,17 @@ jobs:
             Install 0
             if (Test-Path $preview) { throw 'The preview folder is still there' }
             Manage --version
-            if ($old -eq 'alpha.14') { Uninstall }
+            Uninstall
           }
+
+          "== Upgrade from the previous installer"
+          curl.exe -fsSL --retry 3 https://github.com/Xmitixxx/LibreBoxVM/releases/download/v0.1.0-alpha.16/LibreBoxVM-Setup-x64.exe -o "$env:RUNNER_TEMP\old.exe"
+          if ($LASTEXITCODE) { throw 'Cannot download alpha.16' }
+          $p = Start-Process "$env:RUNNER_TEMP\old.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS=""' -Wait -PassThru
+          if ($p.ExitCode) { throw "Setup exit code of alpha.16: $($p.ExitCode)" }
+          Install 0
+          Manage --version
+          if (-not (Test-Path "$dir\UnattendedTemplates\*")) { throw 'The unattended installation templates are missing' }
 
           "== Upgrade over itself, keeping the VMs"
           Manage createvm --name CI --ostype Windows10_64 --basefolder "$env:RUNNER_TEMP\vms" --register
