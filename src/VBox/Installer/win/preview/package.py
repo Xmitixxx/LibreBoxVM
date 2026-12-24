@@ -68,7 +68,8 @@ def main():
     absent = [name for name in REQUIRED if not (app / name).exists()]
     if absent:
         raise SystemExit('Missing from the build: ' + ', '.join(absent))
-    shutil.copytree(args.bin / 'nls', app / 'nls')
+    for folder in ('nls', 'UnattendedTemplates'):
+        shutil.copytree(args.bin / folder, app / folder)
     copy(ROOT / 'src/VBox/Frontends/VBoxManage/VBoxEmulate.py', app)
 
     for plugin in PLUGINS:

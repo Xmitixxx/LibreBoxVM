@@ -24,6 +24,8 @@ cp -r doc/manual/en_US/dita/licensing/vbox-base "$base/licenses"
 cp "$src"/{VBoxManage,VBoxSVC,VBoxHeadless,VBoxEmulate.py,.autoreg} "$base/bin/"
 cp "$src"/{VBoxDD,VBoxDD2,VBoxDDU,VBoxDxVk,VBoxRT,VBoxVMM,VBoxXPCOM,VBoxXPCOMIPCD,VBoxSharedClipboard,VBoxSharedFolders,VBoxGuestPropSvc,VBoxGuestControlSvc,VBoxHostChannel,VBoxDragAndDropSvc}.so "$base/bin/"
 cp "$src"/Libreboot-amd64.rom "$src"/VBoxEFI-{amd64,x86}.fd "$base/bin/"
+# Used by "VBoxManage unattended" and, by default, by the New VM wizard.
+cp -r "$src/UnattendedTemplates" "$base/bin/"
 cp "$src"/components/{VBoxC.so,VBoxSVCM.so,VBoxXPCOMIPCC.so,VirtualBox_XPCOM.xpt,VBoxXPCOMBase.xpt} "$base/bin/components/"
 if [[ ${2:-} == --gui ]]; then
     cp "$src"/{VirtualBox,VirtualBoxVM,UICommon.so,VBoxKeyboard.so,cpu-models.txt,gpu-models.txt} "$base/bin/"

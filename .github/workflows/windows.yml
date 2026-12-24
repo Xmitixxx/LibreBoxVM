@@ -99,7 +99,7 @@ jobs:
           set KBUILD_HOST_ARCH=amd64
           set "CL=/I%LB%/whp /I%LB%/wdk/c/Include/10.0.26100.0/um"
           set "PATH=%GITHUB_WORKSPACE%\kBuild\kBuild\bin\win.amd64;%LB_QT:/=\%\bin;%PATH%"
-          kmk -j%NUMBER_OF_PROCESSORS% VBOX_WITH_DRIVERLESS_FORCED=1 KBUILD_TYPE=release LibrebootFirmware VBoxManage VBoxSVC VBoxHeadless VBoxRT VBoxVMM VBoxDD VBoxDD2 VBoxDDU VirtualBox VirtualBoxVM UICommon VBoxC VBoxProxyStub VirtualBoxProfiles VirtualBox-inst-nls VBoxSharedClipboard VBoxSharedFolders VBoxGuestPropSvc VBoxGuestControlSvc VBoxHostChannel VBoxDragAndDropSvc > build.log 2>&1
+          kmk -j%NUMBER_OF_PROCESSORS% VBOX_WITH_DRIVERLESS_FORCED=1 KBUILD_TYPE=release LibrebootFirmware VBoxManage VBoxSVC VBoxHeadless VBoxRT VBoxVMM VBoxDD VBoxDD2 VBoxDDU VirtualBox VirtualBoxVM UICommon VBoxC VBoxProxyStub VirtualBoxProfiles VirtualBox-inst-nls VBoxSharedClipboard VBoxSharedFolders VBoxGuestPropSvc VBoxGuestControlSvc VBoxHostChannel VBoxDragAndDropSvc VBoxUnattendedTemplates > build.log 2>&1
           if errorlevel 1 (
             findstr /i /c:"error C" /c:"error LNK" /c:"fatal error" /c:"error:" /c:"***" /c:"No rule" build.log
             powershell -NoProfile -Command "Get-Content build.log -Tail 60"

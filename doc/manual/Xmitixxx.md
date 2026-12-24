@@ -134,7 +134,7 @@ export KBUILD_PATH="$PWD/kBuild/kBuild"
 export PATH="$KBUILD_PATH/bin/linux.amd64:$PATH"
 python3 configure.py --disable-qt --disable-openwatcom --disable-makeself --with-libstdc++-path=/usr/include/c++/16
 . ./env.sh
-kmk -j8 VBOX_GCC_WERR=-Wno-error=maybe-uninitialized VBOX_YASM_Wno-segreg-in-64bit= VBOX_SVN_REV=115404 KBUILD_TYPE=release VBOX_WITH_DRIVERLESS_FORCED=1 VBOX_WITHOUT_ADDITIONS=1 VBOX_WITHOUT_DOCS=1 VBOX_WITHOUT_TESTCASES=1 LibrebootFirmware VBoxManage VBoxEmulate VBoxSVC VBoxC VBoxDD VBoxDxVk VBoxHeadless VBoxXPCOMIPCD VBoxXPCOMIPCC VBoxXPCOMBase-xpt-inst VBoxXPCOM-autoreg VBoxSVCM VBoxDD2 VBoxVMM VBoxSharedClipboard VBoxSharedFolders VBoxGuestPropSvc VBoxGuestControlSvc VBoxHostChannel VBoxDragAndDropSvc
+kmk -j8 VBOX_GCC_WERR=-Wno-error=maybe-uninitialized VBOX_YASM_Wno-segreg-in-64bit= VBOX_SVN_REV=115404 KBUILD_TYPE=release VBOX_WITH_DRIVERLESS_FORCED=1 VBOX_WITHOUT_ADDITIONS=1 VBOX_WITHOUT_DOCS=1 VBOX_WITHOUT_TESTCASES=1 LibrebootFirmware VBoxManage VBoxEmulate VBoxSVC VBoxC VBoxDD VBoxDxVk VBoxHeadless VBoxXPCOMIPCD VBoxXPCOMIPCC VBoxXPCOMBase-xpt-inst VBoxXPCOM-autoreg VBoxSVCM VBoxDD2 VBoxVMM VBoxSharedClipboard VBoxSharedFolders VBoxGuestPropSvc VBoxGuestControlSvc VBoxHostChannel VBoxDragAndDropSvc VBoxUnattendedTemplates
 export PATH="$PWD/out/linux.amd64/release/bin:$PATH"
 export LD_LIBRARY_PATH="$PWD/out/linux.amd64/release/bin"
 python3 -B src/VBox/Frontends/VBoxManage/tstVBoxEmulate.py
