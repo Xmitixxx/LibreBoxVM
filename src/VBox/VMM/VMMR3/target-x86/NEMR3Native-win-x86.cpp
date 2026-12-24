@@ -5358,6 +5358,23 @@ static VBOXSTRICTRC nemHCWinRunGC(PVMCC pVM, PVMCPUCC pVCpu)
     }
 
     /*
+     * PDMGetInterrupt clears the force flag when the TPR masks the pending interrupt, counting on
+     * an interrupt window to get back to it.  There is none when it was EM that asked, or when the
+     * run loop was left before executing the guest, so have the APIC signal the interrupt again.
+     * It would otherwise stay pending until the next exit, however far away that is.
+     */
+    if (   !pVM->nem.s.fLocalApicEmulation
+        && !VMCPU_FF_IS_SET(pVCpu, VMCPU_FF_INTERRUPT_APIC))
+    {
+        uint8_t   bTpr         = 0;
+        uint8_t   bPendingIntr = 0;
+        bool      fPendingIntr = false;
+        int const rc           = PDMApicGetTpr(pVCpu, &bTpr, &fPendingIntr, &bPendingIntr);
+        if (RT_SUCCESS(rc) && fPendingIntr)
+            PDMApicSetTpr(pVCpu, bTpr);
+    }
+
+    /*
      * The run loop.
      *
      * Current approach to state updating to use the sledgehammer and sync
