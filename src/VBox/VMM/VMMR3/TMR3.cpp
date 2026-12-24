@@ -1066,7 +1066,7 @@ static uint64_t tmR3CalibrateTSC(void)
     unsigned                i;
     for (i = 0; i < RT_ELEMENTS(au64Samples); i++)
     {
-        RTMSINTERVAL    cMillies;
+        uint64_t        cNsElapsed;
         int             cTries   = 5;
         uint64_t        u64Start = ASMReadTSC();
         uint64_t        u64End;
@@ -1075,15 +1075,23 @@ static uint64_t tmR3CalibrateTSC(void)
         do
         {
             RTThreadSleep(s_auSleep[i]);
+            RTTimeNanoTS();             /* Fill the caches so the next call is as fast as the one above. */
             u64End = ASMReadTSC();
             EndTS  = RTTimeNanoTS();
-            cMillies = (RTMSINTERVAL)((EndTS - StartTS + 500000) / 1000000);
-        } while (   cMillies == 0       /* the sleep may be interrupted... */
-                 || (cMillies < 20 && --cTries > 0));
+            cNsElapsed = EndTS - StartTS;
+        } while (   cNsElapsed < RT_NS_1MS  /* the sleep may be interrupted... */
+                 || (cNsElapsed < 20 * RT_NS_1MS && --cTries > 0));
         uint64_t    u64Diff = u64End - u64Start;
 
-        au64Samples[i] = (u64Diff * 1000) / cMillies;
-        AssertMsg(cTries > 0, ("cMillies=%d i=%d\n", cMillies, i));
+        /* Don't round the time to milliseconds.  Paravirtualized guests derive their clock from this
+           frequency, so an error of just 0.1% makes them drift by more than a minute per day. */
+        while (cNsElapsed > UINT32_MAX)
+        {
+            cNsElapsed >>= 1;
+            u64Diff    >>= 1;
+        }
+        au64Samples[i] = ASMMultU64ByU32DivByU32(u64Diff, RT_NS_1SEC, (uint32_t)cNsElapsed);
+        AssertMsg(cTries > 0, ("cNsElapsed=%RU64 i=%d\n", cNsElapsed, i));
     }
 
     /*
