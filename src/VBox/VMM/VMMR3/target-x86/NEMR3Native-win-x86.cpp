@@ -5166,6 +5166,25 @@ static VBOXSTRICTRC nemR3WinHandleExit(PVMCC pVM, PVMCPUCC pVCpu, WHV_RUN_VP_EXI
 
 
 /**
+ * Drops the exception Hyper-V has yet to deliver, if any, before we inject an interrupt.
+ *
+ * Execution can get canceled while Hyper-V is delivering an exception to the guest, typically because
+ * the host has to page in the guest stack first.  Hyper-V then delivers the exception on the next run,
+ * no matter that we redirected the guest to an interrupt handler in the meantime.  The guest ends up
+ * with an exception frame claiming that the interrupt handler raised the exception, which is fatal.
+ *
+ * The exception isn't lost.  RIP still points to the instruction that raised it and which will be
+ * restarted when the interrupt handler returns.
+ *
+ * @param   pVCpu           The cross context per CPU structure.
+ */
+DECLINLINE(void) nemHCWinDropPendingException(PVMCPUCC pVCpu)
+{
+    pVCpu->cpum.GstCtx.fExtrn &= ~CPUMCTX_EXTRN_NEM_WIN_EVENT_INJECT;
+}
+
+
+/**
  * Deals with pending interrupt related force flags, may inject interrupt.
  *
  * @returns VBox strict status code.
@@ -5221,6 +5240,7 @@ static VBOXSTRICTRC nemHCWinHandleInterruptFF(PVMCC pVM, PVMCPUCC pVCpu, uint8_t
             if (rcStrict == VINF_SUCCESS)
             {
                 VMCPU_FF_CLEAR(pVCpu, VMCPU_FF_INTERRUPT_NMI);
+                nemHCWinDropPendingException(pVCpu);
                 IEMTlbInvalidateAll(pVCpu);
                 rcStrict = IEMInjectTrap(pVCpu, X86_XCPT_NMI, TRPM_HARDWARE_INT, 0, 0, 0);
                 Log8(("Injected NMI on %u (%d)\n", pVCpu->idCpu, VBOXSTRICTRC_VAL(rcStrict) ));
@@ -5249,6 +5269,7 @@ static VBOXSTRICTRC nemHCWinHandleInterruptFF(PVMCC pVM, PVMCPUCC pVCpu, uint8_t
                 if (RT_SUCCESS(rc))
                 {
                     Log8(("Injecting interrupt %#x on %u: %04x:%08RX64 efl=%#x\n", bInterrupt, pVCpu->idCpu, pVCpu->cpum.GstCtx.cs.Sel, pVCpu->cpum.GstCtx.rip, pVCpu->cpum.GstCtx.eflags.u));
+                    nemHCWinDropPendingException(pVCpu);
                     IEMTlbInvalidateAll(pVCpu);
                     rcStrict = IEMInjectTrap(pVCpu, bInterrupt, TRPM_HARDWARE_INT, 0, 0, 0);
                     Log8(("Injected interrupt %#x on %u (%d)\n", bInterrupt, pVCpu->idCpu, VBOXSTRICTRC_VAL(rcStrict) ));
