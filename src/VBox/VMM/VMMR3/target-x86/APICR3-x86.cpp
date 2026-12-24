@@ -729,8 +729,24 @@ static DECLCALLBACK(void) apicR3TimerCallback(PPDMDEVINS pDevIns, TMTIMERHANDLE 
             pXApicPage->timer_ccr.u32CurrentCount = uInitialCount;
             if (uInitialCount)
             {
-                Log2(("APIC%u: apicR3TimerCallback: Re-arming timer. uInitialCount=%#RX32\n", pVCpu->idCpu, uInitialCount));
-                apicStartTimer(pVCpu, uInitialCount);
+                /*
+                 * A masked timer cannot interrupt the guest, only its count is visible, so expire
+                 * after a whole number of periods instead of after each one. While restarting,
+                 * Windows leaves such timers running at 64 kHz on the CPUs it has stopped. Keeping
+                 * up with these prevented the last EMT, which services all the timers, from getting
+                 * back to executing guest code. See also apicGetTimerCcr() and apicSetLvtEntry().
+                 */
+                uint32_t cPeriods = 1;
+                if (XAPIC_LVT_IS_MASKED(uLvtTimer))
+                {
+                    uint64_t const cTicksPeriod = (uint64_t)uInitialCount << apicCommonGetTimerShift(pXApicPage);
+                    uint64_t const cTicksMin    = PDMDevHlpTimerFromMilli(pDevIns, hTimer, 10);
+                    if (cTicksPeriod < cTicksMin)
+                        cPeriods = (uint32_t)(cTicksMin / cTicksPeriod);
+                }
+                Log2(("APIC%u: apicR3TimerCallback: Re-arming timer. uInitialCount=%#RX32 cPeriods=%u\n", pVCpu->idCpu,
+                      uInitialCount, cPeriods));
+                apicStartTimer(pVCpu, uInitialCount * cPeriods);
             }
             break;
         }

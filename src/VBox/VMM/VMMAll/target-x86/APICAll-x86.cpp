@@ -1228,6 +1228,20 @@ static VBOXSTRICTRC apicSetTimerDcr(PVMCPUCC pVCpu, uint32_t uTimerDcr)
 
 
 /**
+ * Checks if the APIC timer is in periodic mode and cannot raise interrupts.
+ *
+ * @returns @c true if it is, @c false otherwise.
+ * @param   pXApicPage      The xAPIC page.
+ */
+DECLINLINE(bool) apicIsTimerMaskedPeriodic(PCXAPICPAGE pXApicPage)
+{
+    uint32_t const uLvtTimer = pXApicPage->lvt_timer.all.u32LvtTimer;
+    return XAPIC_LVT_IS_MASKED(uLvtTimer)
+        && XAPIC_LVT_GET_TIMER_MODE(uLvtTimer) == XAPICTIMERMODE_PERIODIC;
+}
+
+
+/**
  * Gets the timer's Current Count Register (CCR).
  *
  * @returns VBox status code.
@@ -1272,7 +1286,10 @@ static VBOXSTRICTRC apicGetTimerCcr(PPDMDEVINS pDevIns, PVMCPUCC pVCpu, int rcBu
             uint64_t const cTicksElapsed = PDMDevHlpTimerGet(pDevIns, hTimer) - pApicCpu->u64TimerInitial;
             PDMDevHlpTimerUnlockClock(pDevIns, hTimer);
             uint8_t  const uTimerShift   = apicCommonGetTimerShift(pXApicPage);
-            uint64_t const uDelta        = cTicksElapsed >> uTimerShift;
+            uint64_t       uDelta        = cTicksElapsed >> uTimerShift;
+            /* Several periods may have passed when the timer is masked, see apicR3TimerCallback(). */
+            if (apicIsTimerMaskedPeriodic(pXApicPage))
+                uDelta %= uInitialCount;
             if (uInitialCount > uDelta)
                 *puValue = uInitialCount - uDelta;
         }
@@ -1334,10 +1351,11 @@ static VBOXSTRICTRC apicSetTimerIcr(PPDMDEVINS pDevIns, PVMCPUCC pVCpu, int rcBu
  *
  * @returns Strict VBox status code.
  * @param   pVCpu           The cross context virtual CPU structure.
+ * @param   rcBusy          The busy return code for the timer critical section.
  * @param   offLvt          The LVT entry offset in the xAPIC page.
  * @param   uLvt            The LVT value to set.
  */
-static VBOXSTRICTRC apicSetLvtEntry(PVMCPUCC pVCpu, uint16_t offLvt, uint32_t uLvt)
+static VBOXSTRICTRC apicSetLvtEntry(PVMCPUCC pVCpu, int rcBusy, uint16_t offLvt, uint32_t uLvt)
 {
     VMCPU_ASSERT_EMT(pVCpu);
 
@@ -1406,6 +1424,37 @@ static VBOXSTRICTRC apicSetLvtEntry(PVMCPUCC pVCpu, uint16_t offLvt, uint32_t uL
         apicSetError(pVCpu, XAPIC_ESR_SEND_ILLEGAL_VECTOR);
 
     Log2(("APIC%u: apicSetLvtEntry: offLvt=%#RX16 uLvt=%#RX32\n", pVCpu->idCpu, offLvt, uLvt));
+
+    /*
+     * A masked periodic timer may be skipping periods, see apicR3TimerCallback().
+     * Make it expire at the end of the current one again, as it may get unmasked here.
+     */
+    if (   offLvt == XAPIC_OFF_LVT_TIMER
+        && apicIsTimerMaskedPeriodic(pXApicPage))
+    {
+        PPDMDEVINS          pDevIns  = VMCPU_TO_DEVINS(pVCpu);
+        PAPICCPU            pApicCpu = VMCPU_TO_APICCPU(pVCpu);
+        TMTIMERHANDLE const hTimer   = pApicCpu->hTimer;
+        VBOXSTRICTRC        rc       = PDMDevHlpTimerLockClock(pDevIns, hTimer, rcBusy);
+        if (rc != VINF_SUCCESS)
+            return rc;
+
+        uint32_t const uInitialCount = pXApicPage->timer_icr.u32InitialCount;
+        if (   uInitialCount
+            && PDMDevHlpTimerIsActive(pDevIns, hTimer))
+        {
+            uint8_t  const uTimerShift  = apicCommonGetTimerShift(pXApicPage);
+            uint64_t const cTicksPeriod = (uint64_t)uInitialCount << uTimerShift;
+            uint64_t const uNow         = PDMDevHlpTimerGet(pDevIns, hTimer);
+            pApicCpu->u64TimerInitial = uNow - (uNow - pApicCpu->u64TimerInitial) % cTicksPeriod;
+            PDMDevHlpTimerSet(pDevIns, hTimer, pApicCpu->u64TimerInitial + cTicksPeriod);
+            apicHintTimerFreq(pDevIns, pApicCpu, uInitialCount, uTimerShift);
+        }
+
+        apicWriteRaw32(pXApicPage, offLvt, uLvt);
+        PDMDevHlpTimerUnlockClock(pDevIns, hTimer);
+        return VINF_SUCCESS;
+    }
 
     apicWriteRaw32(pXApicPage, offLvt, uLvt);
     return VINF_SUCCESS;
@@ -1610,7 +1659,7 @@ DECLINLINE(VBOXSTRICTRC) apicWriteRegister(PPDMDEVINS pDevIns, PVMCPUCC pVCpu, u
         case XAPIC_OFF_LVT_LINT1:
         case XAPIC_OFF_LVT_ERROR:
         {
-            rcStrict = apicSetLvtEntry(pVCpu, offReg, uValue);
+            rcStrict = apicSetLvtEntry(pVCpu, VINF_IOM_R3_MMIO_WRITE, offReg, uValue);
             break;
         }
 
@@ -1936,7 +1985,7 @@ static DECLCALLBACK(VBOXSTRICTRC) apicWriteMsr(PVMCPUCC pVCpu, uint32_t u32Reg, 
             case MSR_IA32_X2APIC_LVT_LINT1:
             case MSR_IA32_X2APIC_LVT_ERROR:
             {
-                rcStrict = apicSetLvtEntry(pVCpu, X2APIC_GET_XAPIC_OFF(u32Reg), u32Value);
+                rcStrict = apicSetLvtEntry(pVCpu, VINF_CPUM_R3_MSR_WRITE, X2APIC_GET_XAPIC_OFF(u32Reg), u32Value);
                 break;
             }
 
